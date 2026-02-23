@@ -1,0 +1,4 @@
+﻿2025-05-18 09:20:25 [INFO] Start Data Gathering Process..
+2025-05-18 11:14:11 [INFO] Start Data Gathering Process..
+2025-05-18 11:31:13 [INFO] Start Data Gathering Process..
+2025-05-18 11:31:27 [INFO] Start Data Gathering Process..

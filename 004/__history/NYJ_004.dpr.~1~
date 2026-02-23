@@ -1,0 +1,30 @@
+program NYJ_004;
+
+uses
+  Vcl.Forms,
+  CommonTypes in '..\003\CommonTypes.pas',
+  MenuPanel_YJ in '..\003\MenuPanel_YJ.pas',
+  DtMdl in '..\003\DtMdl.pas' {Dm: TDataModule},
+  Yj_003u in '..\003\Yj_003u.pas' {MainF},
+  Th_ReadElec003 in '..\003\Th_ReadElec003.pas',
+  Th_ReadTemp003 in '..\003\Th_ReadTemp003.pas',
+  Th_ReadFlow003 in '..\003\Th_ReadFlow003.pas',
+  Th_WriteElec003 in '..\003\Th_WriteElec003.pas',
+  Th_WriteTemp003 in '..\003\Th_WriteTemp003.pas',
+  ElectricData in '..\003\ElectricData.pas' {EDataF},
+  TempData in '..\003\TempData.pas' {TDataF},
+  FileLogger in '..\003\FileLogger.pas',
+  Settings in '..\003\Settings.pas' {SetF},
+  Vcl.Themes,
+  Vcl.Styles;
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.Title := '히트펌프 모니터링 시스템';
+  Application.CreateForm(TDm, Dm);
+  Application.CreateForm(TMainF, MainF);
+  Application.Run;
+end.

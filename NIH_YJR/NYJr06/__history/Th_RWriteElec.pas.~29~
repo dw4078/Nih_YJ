@@ -1,0 +1,563 @@
+﻿unit Th_RWriteElec;
+
+interface
+
+uses
+  CommonTypes, DtMdl, CommonLog,
+  System.Classes, System.SysUtils, System.SyncObjs, System.Generics.Collections,
+  Math, DateUtils,
+  DBAccess, Uni, Data.DB, MemDS, UniProvider, MySQLUniProvider;
+
+type
+  // q_elec(Localhost) -> SaveElecData(Remote) 전송 스레드
+  // - Localhost DB의 q_elec에서 sent_at IS NULL 레코드를 배치(LIMIT 50)로 가져와 전송
+  // - Remote DB에도 동일한 SaveElecData 프로시저가 존재한다고 가정하고 CALL 수행
+  // - 전송 성공 시 Localhost q_elec.sent_at = NOW() 로 마킹
+  // - 전송 완료 레코드 삭제는 "DB EVENT (7일 후 삭제)"로 처리 (이 스레드는 삭제하지 않음)
+  TTh_RWriteElec = class(TThread)
+  private
+   // Remote DB
+    WConnR: TUniConnection;
+    QryR:   TUniQuery;   // CALL SaveElecData
+
+    // Local DB (Queue)
+    WConnL:   TUniConnection;
+    QryLFetch: TUniQuery; // q_elec에서 sent_at IS NULL 배치 조회
+    QryLMark:  TUniQuery; // 전송 성공 후 sent_at 갱신
+
+    FLogProc: TLogProc;
+    FStopEvent: TEvent;
+
+    // settings
+    const FETCH_LIMIT = 50;
+    const POLL_IDLE_MS = 50;
+    const POLL_BUSY_MS = 5;
+
+    procedure InitConnections;
+    procedure FreeConnections;
+
+    procedure PrepareRemoteCallSQL;
+    procedure PrepareLocalFetchSQL;
+    procedure PrepareLocalMarkSQL;
+
+    procedure ReconnectIfNeeded;
+
+    procedure BindFloatOrNull(const Q: TUniQuery; const PName: string; const V: Double);
+    function  FieldAsFloatOrNaN(const F: TField): Double;
+
+    function  FetchBatch(out RowsFetched: Integer): Boolean;
+    function  ReadRowToElecData(const DS: TDataSet; out D: TTPElec): Boolean;
+
+    function  SendOneToRemote(const D: TTPElec): Boolean;
+    function  MarkSentLocal(const D: TTPElec): Boolean;
+
+  protected
+    procedure Execute; override;
+
+  public
+    constructor Create(ALogProc: TLogProc);
+    destructor Destroy; override;
+    procedure TerminateThread;
+  end;
+
+implementation
+
+{ helpers }
+
+procedure SafeDisconnect(Conn: TUniConnection);
+begin
+  if not Assigned(Conn) then
+    Exit;
+  try
+    if Conn.Connected then
+      Conn.Disconnect;
+  except
+    // ignore
+  end;
+end;
+
+{ TTh_RWriteElec }
+
+constructor TTh_RWriteElec.Create(ALogProc: TLogProc);
+begin
+  inherited Create(False);   // 바로 실행
+  FreeOnTerminate := False;
+  FLogProc := ALogProc;
+
+  FStopEvent := TEvent.Create(nil, True, False, '');
+
+  InitConnections;
+end;
+
+destructor TTh_RWriteElec.Destroy;
+begin
+  FStopEvent.SetEvent;
+
+  FreeConnections;
+
+  FreeAndNil(FStopEvent);
+  inherited;
+end;
+
+
+procedure TTh_RWriteElec.TerminateThread;
+begin
+  FStopEvent.SetEvent;
+  Terminate;
+end;
+
+procedure TTh_RWriteElec.InitConnections;
+begin
+  // Local (queue DB)
+  WConnL := TUniConnection.Create(nil);
+  with WConnL do
+  begin
+    ProviderName := 'MySQL';
+    Server       := 'localhost';
+    Database     := 'yj2503';
+    Username     := 'yj2503';
+    Password     := '*yj2503';
+    Port         := MySQL_PORT;
+    LoginPrompt  := False;
+  end;
+
+  QryLFetch := TUniQuery.Create(nil);
+  QryLFetch.Connection := WConnL;
+
+  QryLMark := TUniQuery.Create(nil);
+  QryLMark.Connection := WConnL;
+
+  // Remote (target DB)
+  WConnR := TUniConnection.Create(nil);
+  with WConnR do
+  begin
+    ProviderName := 'MySQL';
+    Server       := RDb_IP;      // DtMdl의 원격 DB IP 상수 사용
+    Database     := 'yj2503';
+    Username     := 'yj2503';
+    Password     := '*yj2503';
+    Port         := MySQL_PORT;
+    LoginPrompt  := False;
+  end;
+
+  QryR := TUniQuery.Create(nil);
+  QryR.Connection := WConnR;
+
+  // Connect & Prepare
+  try
+    WConnL.Connect;
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'RWriteElec', 'InitConn: Local DB 연결 실패', E.Message);
+  end;
+
+  try
+    WConnR.Connect;
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'RWriteElec', 'InitConn: Remote DB 연결 실패', E.Message);
+  end;
+
+  PrepareRemoteCallSQL;
+  PrepareLocalFetchSQL;
+  PrepareLocalMarkSQL;
+end;
+
+procedure TTh_RWriteElec.FreeConnections;
+begin
+  FreeAndNil(QryR);
+  FreeAndNil(QryLMark);
+  FreeAndNil(QryLFetch);
+
+  SafeDisconnect(WConnR);
+  SafeDisconnect(WConnL);
+
+  FreeAndNil(WConnR);
+  FreeAndNil(WConnL);
+end;
+
+procedure TTh_RWriteElec.PrepareRemoteCallSQL;
+begin
+  // Remote DB에도 동일한 SaveElecData 프로시저가 있다고 가정.
+  // (Schema 명시는 상황에 맞게: 보통 Database가 yj2503이므로 `SaveElecData`만 써도 됩니다.
+  //  명시가 필요한 경우 yj2503.SaveElecData 로 사용)
+  QryR.SQL.Text :=
+    'CALL SaveElecData(' +
+    ':p_TblName, :p_Rec, ' +
+    ':p_V1n, :p_V2n, :p_V3n, :p_I1, :p_I2, :p_I3, ' +
+    ':p_Act1, :p_Act2, :p_Act3, :p_Rec1, :p_Rec2, :p_Rec3, ' +
+    ':p_App1, :p_App2, :p_App3, :p_pf1, :p_pf2, :p_pf3, ' +
+    ':p_Ang1, :p_Ang2, :p_Ang3, :p_V12, :p_V23, :p_V31, ' +
+    ':p_Freq, :p_TotAct, :p_TotRec, :p_TotApp, :p_TotPF, :p_TotAng, ' +
+    ':p_SumI, :p_AvgVLN, :p_AvgVLL, :p_AvgI, :p_INeut, ' +
+    ':p_ThdV1, :p_ThdV2, :p_ThdV3, :p_ThdI1, :p_ThdI2, :p_ThdI3, :p_ThdVAvg, :p_ThdIAvg, ' +
+    ':p_TotActEng, :p_TotRecEng, :p_TotAppEng)';
+
+  try
+    QryR.Prepare;
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'RWriteElec', 'Remote SaveElecData Prepare 실패', E.Message);
+  end;
+end;
+
+procedure TTh_RWriteElec.PrepareLocalFetchSQL;
+begin
+  // NOTE:
+  // - LIMIT 파라미터 바인딩은 드라이버/옵션에 따라 이슈가 있을 수 있으므로 상수로 고정(50)하여 SQL에 직접 삽입.
+  // - 정렬 기준은 운영 편의상 Rec, tbl_name.
+  QryLFetch.SQL.Text :=
+    'SELECT ' +
+    ' tbl_name, Rec,' +
+    ' V1n,V2n,V3n,I1,I2,I3,Act1,Act2,Act3,Rec1,Rec2,Rec3,App1,App2,App3,' +
+    ' pf1,pf2,pf3,Ang1,Ang2,Ang3,V12,V23,V31,Freq,TotAct,TotRec,TotApp,TotPF,TotAng,' +
+    ' SumI,AvgVLN,AvgVLL,AvgI,INeut,ThdV1,ThdV2,ThdV3,ThdI1,ThdI2,ThdI3,ThdVAvg,ThdIAvg,' +
+    ' TotActEng,TotRecEng,TotAppEng ' +
+    'FROM q_elec ' +
+    'WHERE sent_at IS NULL ' +
+    'ORDER BY Rec, tbl_name ' +
+    'LIMIT ' + IntToStr(FETCH_LIMIT);
+
+  try
+    QryLFetch.Prepare;
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'RWriteElec', 'Local q_elec Fetch Prepare 실패', E.Message);
+  end;
+end;
+
+procedure TTh_RWriteElec.PrepareLocalMarkSQL;
+begin
+  // 전송 성공 시 sent_at=NOW() 마킹
+  // (중복/경합 방지를 위해 sent_at IS NULL 조건 포함)
+  QryLMark.SQL.Text :=
+    'UPDATE q_elec ' +
+    'SET sent_at = NOW() ' +
+    'WHERE sent_at IS NULL AND tbl_name = :tbl_name AND Rec = :Rec';
+
+  try
+    QryLMark.Prepare;
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'RWriteElec', 'Local q_elec Mark Prepare 실패', E.Message);
+  end;
+end;
+
+procedure TTh_RWriteElec.ReconnectIfNeeded;
+begin
+  // Local
+  if Assigned(WConnL) and (not WConnL.Connected) then
+  begin
+    try
+      WConnL.Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'RWriteElec', 'Local DB 재연결 실패', E.Message);
+    end;
+  end;
+
+  // Remote
+  if Assigned(WConnR) and (not WConnR.Connected) then
+  begin
+    try
+      WConnR.Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'RWriteElec', 'Remote DB 재연결 실패', E.Message);
+    end;
+  end;
+end;
+
+
+procedure TTh_RWriteElec.BindFloatOrNull(const Q: TUniQuery; const PName: string; const V: Double);
+begin
+  if IsNan(V) then
+    Q.ParamByName(PName).Clear
+  else
+    Q.ParamByName(PName).AsFloat := V;
+end;
+
+function TTh_RWriteElec.FieldAsFloatOrNaN(const F: TField): Double;
+begin
+  if (F = nil) or F.IsNull then
+    Result := NaN
+  else
+    Result := F.AsFloat;
+end;
+
+function TTh_RWriteElec.ReadRowToElecData(const DS: TDataSet; out D: TTPElec): Boolean;
+begin
+  Result := False;
+  if (DS = nil) or DS.IsEmpty then
+    Exit;
+
+  // 필수
+  D.TblName := DS.FieldByName('tbl_name').AsString;
+  D.Rec     := DS.FieldByName('Rec').AsDateTime;
+
+  // 값들 (NULL -> NaN)
+  D.V1n := FieldAsFloatOrNaN(DS.FieldByName('V1n'));
+  D.V2n := FieldAsFloatOrNaN(DS.FieldByName('V2n'));
+  D.V3n := FieldAsFloatOrNaN(DS.FieldByName('V3n'));
+
+  D.I1  := FieldAsFloatOrNaN(DS.FieldByName('I1'));
+  D.I2  := FieldAsFloatOrNaN(DS.FieldByName('I2'));
+  D.I3  := FieldAsFloatOrNaN(DS.FieldByName('I3'));
+
+  D.Act1 := FieldAsFloatOrNaN(DS.FieldByName('Act1'));
+  D.Act2 := FieldAsFloatOrNaN(DS.FieldByName('Act2'));
+  D.Act3 := FieldAsFloatOrNaN(DS.FieldByName('Act3'));
+
+  D.Rec1 := FieldAsFloatOrNaN(DS.FieldByName('Rec1'));
+  D.Rec2 := FieldAsFloatOrNaN(DS.FieldByName('Rec2'));
+  D.Rec3 := FieldAsFloatOrNaN(DS.FieldByName('Rec3'));
+
+  D.App1 := FieldAsFloatOrNaN(DS.FieldByName('App1'));
+  D.App2 := FieldAsFloatOrNaN(DS.FieldByName('App2'));
+  D.App3 := FieldAsFloatOrNaN(DS.FieldByName('App3'));
+
+  D.pf1  := FieldAsFloatOrNaN(DS.FieldByName('pf1'));
+  D.pf2  := FieldAsFloatOrNaN(DS.FieldByName('pf2'));
+  D.pf3  := FieldAsFloatOrNaN(DS.FieldByName('pf3'));
+
+  D.Ang1 := FieldAsFloatOrNaN(DS.FieldByName('Ang1'));
+  D.Ang2 := FieldAsFloatOrNaN(DS.FieldByName('Ang2'));
+  D.Ang3 := FieldAsFloatOrNaN(DS.FieldByName('Ang3'));
+
+  D.V12  := FieldAsFloatOrNaN(DS.FieldByName('V12'));
+  D.V23  := FieldAsFloatOrNaN(DS.FieldByName('V23'));
+  D.V31  := FieldAsFloatOrNaN(DS.FieldByName('V31'));
+
+  D.Freq   := FieldAsFloatOrNaN(DS.FieldByName('Freq'));
+  D.TotAct := FieldAsFloatOrNaN(DS.FieldByName('TotAct'));
+  D.TotRec := FieldAsFloatOrNaN(DS.FieldByName('TotRec'));
+  D.TotApp := FieldAsFloatOrNaN(DS.FieldByName('TotApp'));
+  D.TotPF  := FieldAsFloatOrNaN(DS.FieldByName('TotPF'));
+  D.TotAng := FieldAsFloatOrNaN(DS.FieldByName('TotAng'));
+
+  D.SumI   := FieldAsFloatOrNaN(DS.FieldByName('SumI'));
+  D.AvgVLN := FieldAsFloatOrNaN(DS.FieldByName('AvgVLN'));
+  D.AvgVLL := FieldAsFloatOrNaN(DS.FieldByName('AvgVLL'));
+  D.AvgI   := FieldAsFloatOrNaN(DS.FieldByName('AvgI'));
+  D.INeut  := FieldAsFloatOrNaN(DS.FieldByName('INeut'));
+
+  D.ThdV1   := FieldAsFloatOrNaN(DS.FieldByName('ThdV1'));
+  D.ThdV2   := FieldAsFloatOrNaN(DS.FieldByName('ThdV2'));
+  D.ThdV3   := FieldAsFloatOrNaN(DS.FieldByName('ThdV3'));
+  D.ThdI1   := FieldAsFloatOrNaN(DS.FieldByName('ThdI1'));
+  D.ThdI2   := FieldAsFloatOrNaN(DS.FieldByName('ThdI2'));
+  D.ThdI3   := FieldAsFloatOrNaN(DS.FieldByName('ThdI3'));
+  D.ThdVAvg := FieldAsFloatOrNaN(DS.FieldByName('ThdVAvg'));
+  D.ThdIAvg := FieldAsFloatOrNaN(DS.FieldByName('ThdIAvg'));
+
+  D.TotActEng := FieldAsFloatOrNaN(DS.FieldByName('TotActEng'));
+  D.TotRecEng := FieldAsFloatOrNaN(DS.FieldByName('TotRecEng'));
+  D.TotAppEng := FieldAsFloatOrNaN(DS.FieldByName('TotAppEng'));
+
+  Result := True;
+end;
+
+function TTh_RWriteElec.SendOneToRemote(const D: TTPElec): Boolean;
+begin
+  Result := False;
+
+  if (WConnR = nil) or (QryR = nil) then
+    Exit;
+
+  ReconnectIfNeeded;
+  if not WConnR.Connected then
+    Exit;
+
+  // 필수
+  QryR.ParamByName('p_TblName').AsString := D.TblName;
+  QryR.ParamByName('p_Rec').AsDateTime   := D.Rec;
+
+  // NULL 처리
+  BindFloatOrNull(QryR, 'p_V1n', D.V1n);   BindFloatOrNull(QryR, 'p_V2n', D.V2n);   BindFloatOrNull(QryR, 'p_V3n', D.V3n);
+  BindFloatOrNull(QryR, 'p_I1',  D.I1);    BindFloatOrNull(QryR, 'p_I2',  D.I2);    BindFloatOrNull(QryR, 'p_I3',  D.I3);
+
+  BindFloatOrNull(QryR, 'p_Act1', D.Act1); BindFloatOrNull(QryR, 'p_Act2', D.Act2); BindFloatOrNull(QryR, 'p_Act3', D.Act3);
+  BindFloatOrNull(QryR, 'p_Rec1', D.Rec1); BindFloatOrNull(QryR, 'p_Rec2', D.Rec2); BindFloatOrNull(QryR, 'p_Rec3', D.Rec3);
+  BindFloatOrNull(QryR, 'p_App1', D.App1); BindFloatOrNull(QryR, 'p_App2', D.App2); BindFloatOrNull(QryR, 'p_App3', D.App3);
+
+  BindFloatOrNull(QryR, 'p_pf1',  D.pf1);  BindFloatOrNull(QryR, 'p_pf2',  D.pf2);  BindFloatOrNull(QryR, 'p_pf3',  D.pf3);
+  BindFloatOrNull(QryR, 'p_Ang1', D.Ang1); BindFloatOrNull(QryR, 'p_Ang2', D.Ang2); BindFloatOrNull(QryR, 'p_Ang3', D.Ang3);
+
+  BindFloatOrNull(QryR, 'p_V12', D.V12);   BindFloatOrNull(QryR, 'p_V23', D.V23);   BindFloatOrNull(QryR, 'p_V31', D.V31);
+
+  BindFloatOrNull(QryR, 'p_Freq', D.Freq);
+  BindFloatOrNull(QryR, 'p_TotAct', D.TotAct);
+  BindFloatOrNull(QryR, 'p_TotRec', D.TotRec);
+  BindFloatOrNull(QryR, 'p_TotApp', D.TotApp);
+  BindFloatOrNull(QryR, 'p_TotPF',  D.TotPF);
+  BindFloatOrNull(QryR, 'p_TotAng', D.TotAng);
+
+  BindFloatOrNull(QryR, 'p_SumI',   D.SumI);
+  BindFloatOrNull(QryR, 'p_AvgVLN', D.AvgVLN);
+  BindFloatOrNull(QryR, 'p_AvgVLL', D.AvgVLL);
+  BindFloatOrNull(QryR, 'p_AvgI',   D.AvgI);
+  BindFloatOrNull(QryR, 'p_INeut',  D.INeut);
+
+  BindFloatOrNull(QryR, 'p_ThdV1', D.ThdV1); BindFloatOrNull(QryR, 'p_ThdV2', D.ThdV2); BindFloatOrNull(QryR, 'p_ThdV3', D.ThdV3);
+  BindFloatOrNull(QryR, 'p_ThdI1', D.ThdI1); BindFloatOrNull(QryR, 'p_ThdI2', D.ThdI2); BindFloatOrNull(QryR, 'p_ThdI3', D.ThdI3);
+  BindFloatOrNull(QryR, 'p_ThdVAvg', D.ThdVAvg);
+  BindFloatOrNull(QryR, 'p_ThdIAvg', D.ThdIAvg);
+
+  BindFloatOrNull(QryR, 'p_TotActEng', D.TotActEng);
+  BindFloatOrNull(QryR, 'p_TotRecEng', D.TotRecEng);
+  BindFloatOrNull(QryR, 'p_TotAppEng', D.TotAppEng);
+
+  try
+    QryR.ExecSQL;
+    Result := True;
+  except
+    on E: Exception do
+    begin
+      SendLog(FLogProc, etError, 'RWriteElec',
+        'Remote SaveElecData 호출 오류 (Tbl=' + D.TblName + ', Rec=' + FormatDateTime('yyyy-mm-dd hh:nn:ss', D.Rec) + ')',
+        E.Message);
+      Result := False;
+    end;
+  end;
+end;
+
+function TTh_RWriteElec.MarkSentLocal(const D: TTPElec): Boolean;
+begin
+  Result := False;
+
+  if (WConnL = nil) or (QryLMark = nil) then
+    Exit;
+
+  ReconnectIfNeeded;
+  if not WConnL.Connected then
+    Exit;
+
+  try
+    QryLMark.ParamByName('tbl_name').AsString := D.TblName;
+    QryLMark.ParamByName('Rec').AsDateTime    := D.Rec;
+    QryLMark.ExecSQL;
+    Result := (QryLMark.RowsAffected > 0);
+  except
+    on E: Exception do
+    begin
+      SendLog(FLogProc, etError, 'RWriteElec',
+        'Local q_elec sent_at 갱신 실패 (Tbl=' + D.TblName + ', Rec=' + FormatDateTime('yyyy-mm-dd hh:nn:ss', D.Rec) + ')',
+        E.Message);
+      Result := False;
+    end;
+  end;
+end;
+
+function TTh_RWriteElec.FetchBatch(out RowsFetched: Integer): Boolean;
+begin
+  RowsFetched := 0;
+  Result := False;
+
+  if (WConnL = nil) or (QryLFetch = nil) then
+    Exit;
+
+  ReconnectIfNeeded;
+  if not WConnL.Connected then
+    Exit;
+
+  try
+    if QryLFetch.Active then
+      QryLFetch.Close;
+
+    QryLFetch.Open;
+    RowsFetched := QryLFetch.RecordCount;
+    Result := True;
+  except
+    on E: Exception do
+    begin
+      SendLog(FLogProc, etError, 'RWriteElec', 'Local q_elec Fetch(Open) 실패', E.Message);
+      Result := False;
+    end;
+  end;
+end;
+
+procedure TTh_RWriteElec.Execute;
+var
+  RowsFetched: Integer;
+  D: TTPElec;
+  SentOK, MarkOK: Boolean;
+  SentCount, LoopCount: Integer;
+begin
+  Dm.RDbErr := False;
+  SentCount := 0;
+  LoopCount := 0;
+
+  while not Terminated do
+  begin
+    if FStopEvent.WaitFor(0) = wrSignaled then
+      Break;
+
+    Inc(LoopCount);
+
+    RowsFetched := 0;
+    if not FetchBatch(RowsFetched) then
+    begin
+      // Local fetch 자체가 실패하면 잠깐 쉼
+      Sleep(500);
+      Continue;
+    end;
+
+    if (RowsFetched <= 0) or QryLFetch.IsEmpty then
+    begin
+      Sleep(POLL_IDLE_MS);
+      Continue;
+    end;
+
+    // 배치 처리
+    QryLFetch.First;
+    while (not QryLFetch.Eof) and (not Terminated) do
+    begin
+      if FStopEvent.WaitFor(0) = wrSignaled then
+        Break;
+
+      if not ReadRowToElecData(QryLFetch, D) then
+      begin
+        QryLFetch.Next;
+        Continue;
+      end;
+
+      // 1) Remote 전송
+      SentOK := SendOneToRemote(D);
+      if SentOK then
+      begin
+        // 2) Local 마킹
+        MarkOK := MarkSentLocal(D);
+        if not MarkOK then
+        begin
+          // 마킹 실패는 중복전송 위험이 있으므로 경고 로그는 반드시 남김
+          SendLog(FLogProc, etWarning, 'RWriteElec',
+            'Remote 저장 성공했지만 Local sent_at 마킹 실패 (중복 전송 가능)',
+            D.TblName + ' ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', D.Rec));
+        end
+        else
+          Inc(SentCount);
+      end
+      else
+      begin
+        // Remote 실패면 Local 레코드는 그대로 두고 다음 루프에서 재시도
+        // Remote가 불안정할 때 과도한 재시도를 줄이기 위해 잠깐 backoff
+        Sleep(200);
+      end;
+
+      QryLFetch.Next;
+      Sleep(POLL_BUSY_MS);
+    end;
+
+    // 큐가 계속 쌓일 때 감시용 로그(필요 시)
+    if (LoopCount mod 200 = 0) then
+    begin
+      // RecordCount는 LIMIT이 있으므로 "현재 배치 크기" 정도만 의미
+      SendLog(FLogProc, etInfo, 'RWriteElec',
+        Format('Loop=%d, LastBatch=%d, SentCount=%d', [LoopCount, RowsFetched, SentCount]), '');
+    end;
+  end;
+end;
+
+
+end.
+

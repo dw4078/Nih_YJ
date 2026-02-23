@@ -1,0 +1,189 @@
+DROP PROCEDURE IF EXISTS yj2503.Fix_Flows_With_Prev_10x_OnDate;
+CREATE PROCEDURE yj2503.`Fix_Flows_With_Prev_10x_OnDate`(IN input_date DATE)
+BEGIN
+    DECLARE done INT DEFAULT FALSE;
+    DECLARE v_rec TIMESTAMP;
+    DECLARE v_flow1, v_flow2, v_flow3, v_flow4, v_flow5 FLOAT;
+    DECLARE v_aflow1, v_aflow2, v_aflow3, v_aflow4, v_aflow5 FLOAT;
+    DECLARE v_ec, v_ph FLOAT;
+    DECLARE prev_flow1, prev_flow2, prev_flow3, prev_flow4, prev_flow5 FLOAT;
+    DECLARE prev_aflow1, prev_aflow2, prev_aflow3, prev_aflow4, prev_aflow5 FLOAT;
+    DECLARE prev_ec, prev_ph FLOAT;
+    DECLARE first_record BOOLEAN DEFAULT TRUE;
+
+    -- 입력 날짜의 레코드를 시간순으로 읽기 위한 커서
+    DECLARE cur CURSOR FOR
+        SELECT Rec, FLOW1, FLOW2, FLOW3, FLOW4, FLOW5,
+               AFLOW1, AFLOW2, AFLOW3, AFLOW4, AFLOW5, EC, PH
+        FROM t0188002
+        WHERE DATE(Rec) = input_date
+        ORDER BY Rec;
+
+    -- 커서 종료 조건
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    -- 변수 초기화
+    SET prev_flow1 = 0; SET prev_flow2 = 0; SET prev_flow3 = 0;
+    SET prev_flow4 = 0; SET prev_flow5 = 0;
+    SET prev_aflow1 = 0; SET prev_aflow2 = 0; SET prev_aflow3 = 0;
+    SET prev_aflow4 = 0; SET prev_aflow5 = 0;
+    SET prev_ec = 0; SET prev_ph = 0;
+
+    -- 커서 열기
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_rec, v_flow1, v_flow2, v_flow3, v_flow4, v_flow5,
+                       v_aflow1, v_aflow2, v_aflow3, v_aflow4, v_aflow5,
+                       v_ec, v_ph;
+
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- 첫 번째 레코드 처리
+        IF first_record THEN
+            -- NULL 값은 0으로 초기화
+            SET v_flow1 = IFNULL(v_flow1, 0);
+            SET v_flow2 = IFNULL(v_flow2, 0);
+            SET v_flow3 = IFNULL(v_flow3, 0);
+            SET v_flow4 = IFNULL(v_flow4, 0);
+            SET v_flow5 = IFNULL(v_flow5, 0);
+            SET v_aflow1 = IFNULL(v_aflow1, 0);
+            SET v_aflow2 = IFNULL(v_aflow2, 0);
+            SET v_aflow3 = IFNULL(v_aflow3, 0);
+            SET v_aflow4 = IFNULL(v_aflow4, 0);
+            SET v_aflow5 = IFNULL(v_aflow5, 0);
+            SET v_ec = IFNULL(v_ec, 0);
+            SET v_ph = IFNULL(v_ph, 0);
+
+            SET first_record = FALSE;
+        ELSE
+            -- FLOW1~FLOW5, EC, PH 처리
+            SET v_flow1 = IF(v_flow1 IS NULL, prev_flow1,
+                            IF(v_flow1 >= prev_flow1 * 10 OR v_flow1 <= prev_flow1 * 0.1,
+                               prev_flow1, v_flow1));
+            SET v_flow2 = IF(v_flow2 IS NULL, prev_flow2,
+                            IF(v_flow2 >= prev_flow2 * 10 OR v_flow2 <= prev_flow2 * 0.1,
+                               prev_flow2, v_flow2));
+            SET v_flow3 = IF(v_flow3 IS NULL, prev_flow3,
+                            IF(v_flow3 >= prev_flow3 * 10 OR v_flow3 <= prev_flow3 * 0.1,
+                               prev_flow3, v_flow3));
+            SET v_flow4 = IF(v_flow4 IS NULL, prev_flow4,
+                            IF(v_flow4 >= prev_flow4 * 10 OR v_flow4 <= prev_flow4 * 0.1,
+                               prev_flow4, v_flow4));
+            SET v_flow5 = IF(v_flow5 IS NULL, prev_flow5,
+                            IF(v_flow5 >= prev_flow5 * 10 OR v_flow5 <= prev_flow5 * 0.1,
+                               prev_flow5, v_flow5));
+            SET v_ec = IF(v_ec IS NULL, prev_ec,
+                         IF(v_ec >= prev_ec * 10 OR v_ec <= prev_ec * 0.1,
+                            prev_ec, v_ec));
+            SET v_ph = IF(v_ph IS NULL, prev_ph,
+                         IF(v_ph >= prev_ph * 10 OR v_ph <= prev_ph * 0.1,
+                            prev_ph, v_ph));
+
+            -- AFLOW1~AFLOW5 처리 (누적 값)
+            SET v_aflow1 = IF(v_aflow1 IS NULL OR v_aflow1 < prev_aflow1, prev_aflow1, v_aflow1);
+            SET v_aflow2 = IF(v_aflow2 IS NULL OR v_aflow2 < prev_aflow2, prev_aflow2, v_aflow2);
+            SET v_aflow3 = IF(v_aflow3 IS NULL OR v_aflow3 < prev_aflow3, prev_aflow3, v_aflow3);
+            SET v_aflow4 = IF(v_aflow4 IS NULL OR v_aflow4 < prev_aflow4, prev_aflow4, v_aflow4);
+            SET v_aflow5 = IF(v_aflow5 IS NULL OR v_aflow5 < prev_aflow5, prev_aflow5, v_aflow5);
+        END IF;
+
+        -- 레코드 업데이트
+        UPDATE t0188002
+        SET FLOW1 = v_flow1,
+            FLOW2 = v_flow2,
+            FLOW3 = v_flow3,
+            FLOW4 = v_flow4,
+            FLOW5 = v_flow5,
+            AFLOW1 = v_aflow1,
+            AFLOW2 = v_aflow2,
+            AFLOW3 = v_aflow3,
+            AFLOW4 = v_aflow4,
+            AFLOW5 = v_aflow5,
+            EC = v_ec,
+            PH = v_ph
+        WHERE Rec = v_rec;
+
+        -- 직전 값 저장
+        SET prev_flow1 = v_flow1;
+        SET prev_flow2 = v_flow2;
+        SET prev_flow3 = v_flow3;
+        SET prev_flow4 = v_flow4;
+        SET prev_flow5 = v_flow5;
+        SET prev_aflow1 = v_aflow1;
+        SET prev_aflow2 = v_aflow2;
+        SET prev_aflow3 = v_aflow3;
+        SET prev_aflow4 = v_aflow4;
+        SET prev_aflow5 = v_aflow5;
+        SET prev_ec = v_ec;
+        SET prev_ph = v_ph;
+    END LOOP;
+
+    -- 커서 닫기
+    CLOSE cur;
+END;
+
+위의 코드는 다음과 같은 구조의 mysql 57 테이블에 대해서 
+CREATE TABLE `t0188002` (
+  `Rec` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `FLOW1` float DEFAULT NULL,
+  `FLOW2` float DEFAULT NULL,
+  `FLOW3` float DEFAULT NULL,
+  `FLOW4` float DEFAULT NULL,
+  `FLOW5` float DEFAULT NULL,
+  `AFLOW1` float DEFAULT NULL,
+  `AFLOW2` float DEFAULT NULL,
+  `AFLOW3` float DEFAULT NULL,
+  `AFLOW4` float DEFAULT NULL,
+  `AFLOW5` float DEFAULT NULL,
+  `EC` float DEFAULT NULL,
+  `PH` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+A. Flow1 ~ Flow5, Ec, Ph컬럼에 대해서   
+    규칙:
+      1) 현재값이 직전값에 비해 10배 이상 증가(>=10×) 또는 10 배 이상 감소 ( x1 = x - 10x )면 -> 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 그 외 -> 그대로 둠
+
+B. AFlow1 ~ AFlow5 컬럼에 대해서는 누적 값이므로 
+    규칙:
+      1) 현재값이 직전값에 보다 작으면 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 그 외 -> 그대로 둠
+의 조건에서
+
+1. 날짜를 인자로 받아 해당 날짜의 데이터 모두에 대해서 실행을 하고
+2. 만일 맨처음 레코드 직전의 데이터가 없거나 Null인 경우를 제외하고는 직전의 
+   데이터를 받아옴 
+
+규칙을 적용하여 작성 한 저장 프로시져 입니다.
+
+그런데 다음의 테이블에 대해서도
+
+CREATE TABLE `t0188001` (
+  `Rec` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `TEMP1` float DEFAULT NULL,
+  `TEMP2` float DEFAULT NULL,
+  `TEMP3` float DEFAULT NULL,
+  `TEMP4` float DEFAULT NULL,
+  `TEMP5` float DEFAULT NULL,
+  `TEMP6` float DEFAULT NULL,
+  `TEMP7` float DEFAULT NULL,
+  `TEMP8` float DEFAULT NULL,
+  `TEMP9` float DEFAULT NULL,
+  `TEMP10` float DEFAULT NULL,
+  `DTIME` float DEFAULT NULL,
+  `DTEMP` float DEFAULT NULL,
+  `DFLOW` float DEFAULT NULL,
+  `DENG` float DEFAULT NULL,
+  `SCAL` float DEFAULT NULL,
+  `COP` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+Temp1 ~	 temp10 의 컬럼에 대해서 위의 A. Flow1 ~ Flow5, Ec, Ph컬럼과 동일한 조건을 적용하는 
+저장 프로시져 Fix_Temps_With_Prev_10x_OnDate를 만들고 싶습니다

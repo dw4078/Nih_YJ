@@ -1,0 +1,440 @@
+﻿unit Th_TempWorker;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, IdTCPClient, IdGlobal, CommonTypes, CommonLog,
+  System.Generics.Collections, Vcl.Forms, SyncObjs;
+
+type
+  PSensorInfo = ^TSensorInfo;
+
+  TTh_TempWorker = class(TThread)
+  private
+    FMainForm: TForm;
+    FIP: string;
+    FLogProc: TLogProc;
+    FCycleTimestamp: TDateTime;
+    FCompleteEvent: TEvent;
+    FWorkSensors: TArray<PSensorInfo>;
+
+    procedure DoCycle(ACycleTime: TDateTime);
+    function ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+      StartReg, Count: Integer; var Data: array of Word; const WkTtl: string): Boolean;
+
+    procedure MapTempData(Sensor: PSensorInfo; const RecTime: TDateTime; const Data1: single);
+    procedure MapFlowData(Sensor: PSensorInfo; const RecTime: TDateTime; const Data1: single);
+
+    procedure BuildWorkSensors;
+    function ProcessTempSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+    function ProcessFlowSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+    function ConnectSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+
+  protected
+    procedure Execute; override;
+  public
+    function GetCompleteEvent: TEvent;
+    procedure ResetCompleteEvent;
+    constructor Create(AMainForm: TForm; const AIP: string; ALogProc: TLogProc);reintroduce;
+
+    destructor Destroy; override;
+    procedure TriggerCycle(ACycleTime: TDateTime);
+    property CompleteEvent: TEvent read FCompleteEvent;
+  end;
+
+implementation
+
+uses
+  DtMdl, Yj_005u, ModbusUtils, Th_Manager;
+
+constructor TTh_TempWorker.Create(AMainForm: TForm; const AIP: string; ALogProc: TLogProc);
+begin
+  inherited Create(True);
+  FreeOnTerminate := False;
+  FCompleteEvent := TEvent.Create(nil, True, False, ''); // 수동 리셋, 비신호 상태
+  FMainForm := AMainForm;
+
+  FIP := AIP;
+  FLogProc := ALogProc;
+
+  FCompleteEvent := TEvent.Create(nil, True, False, '');
+  BuildWorkSensors;
+end;
+
+destructor TTh_TempWorker.Destroy;
+begin
+  FCompleteEvent.Free;
+  inherited;
+end;
+
+procedure TTh_TempWorker.BuildWorkSensors;
+var
+  i: Integer;
+  TempList: TList<PSensorInfo>;
+begin
+  TempList := TList<PSensorInfo>.Create;
+  try
+    for i := 0 to High(Dm.Sensors) do
+      if Dm.Sensors[i].IP_ADDR = FIP then
+        TempList.Add(@Dm.Sensors[i]);
+    FWorkSensors := TempList.ToArray;
+  finally
+    TempList.Free;
+  end;
+end;
+
+procedure TTh_TempWorker.Execute;
+begin
+  while not Terminated do
+    Sleep(1000);
+end;
+
+procedure TTh_TempWorker.TriggerCycle(ACycleTime: TDateTime);
+var
+  Info: TIpStatusInfo;
+begin
+  if not Dm.FIpMap.TryGetValue(FIP, Info) then Exit;
+
+  if not (Info.IsAvailable or (Info.RetryCount > 0)) then
+  begin
+    SendLog(FLogProc, etWarning, 'TempWorker',
+      Format('수집 스킵됨: IP=%s, IsAvailable=False, RetryCount=%d', [FIP, Info.RetryCount]), '');
+    Exit;
+  end;
+
+  FCompleteEvent.ResetEvent;
+
+  TThread.Queue(nil,
+    procedure
+    begin
+      if not Terminated then
+        DoCycle(ACycleTime);
+    end);
+end;
+
+procedure TTh_TempWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+
+  Client: TIdTCPClient;
+  RetryCount, ConnectErr: Integer;
+  WkTtl: string;
+
+begin
+  FCycleTimestamp := ACycleTime;
+  SendLog(FLogProc, etInfo, 'TempWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+  Client := TIdTCPClient.Create(nil);
+
+  try
+
+    for i := 0 to High(FWorkSensors) do
+    begin
+      Sensor := FWorkSensors[i];
+      SuccessNet := ConnectSensor(Sensor, Client);
+
+      if SuccessNet then
+      begin
+//        SendLog(FLogProc, etInfo, 'TempWorker',
+//                Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+        // 추가 작업 (예: 데이터 읽기)
+      end
+      else
+      begin
+        Inc(Sensor^.ERRCNT);
+        SendLog(FLogProc, etError, 'TempWorker',
+                Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+        Continue;
+      end;
+
+      if Sensor^.ERRCNT >= 3 then
+      begin
+        if Dm.FIpMap.TryGetValue(Sensor^.IP_ADDR, Info) and Info.IsAvailable then
+        begin
+          // 네트워크는 복구된 상태이므로 ERRCNT 초기화하고 재시도 허용
+          Sensor^.ERRCNT := 0;
+          SendLog(FLogProc, etInfo, 'TempWorker',
+                  Format('[%s][ID=%d] 네트워크 복구됨, 데이터 수집 재시도 시작', [Sensor^.IP_ADDR, Sensor^.TAG_ID]), '');
+        end
+        else
+        begin
+          SendLog(FLogProc, etWarning, 'TempWorker',
+                  Format('[%s][ID=%d] Skipped due to errors', [Sensor^.IP_ADDR, Sensor^.TAG_ID]), '');
+          Continue;
+        end;
+      end;
+
+//    SendLog(etInfo, 'TempWorker',
+//            Format('After [%s][ID=%d][ErrCnt=%d]', [Sensor^.IP_ADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+      if Sensor^.TAG_TYPE = 7 then
+        SuccessData := ProcessTempSensor(Sensor, Client)
+      else if Sensor^.TAG_TYPE = 4 then
+        SuccessData := ProcessFlowSensor(Sensor, Client);
+
+      if SuccessData then
+        Sensor^.ERRCNT := 0
+      else
+        Inc(Sensor^.ERRCNT);
+
+      if Client.Connected then
+        Client.Disconnect;
+    end;
+
+  finally
+    Client.Free;
+  end;
+
+    //IP정보 갱신
+  AnySuccess := False;
+
+  for i := 0 to High(FWorkSensors) do
+  begin
+    Sensor := FWorkSensors[i];
+    if Sensor^.ERRCNT = 0 then
+    begin
+      AnySuccess := True;
+      Break; // 하나라도 성공하면 루프 종료
+    end;
+//    else
+//      Inc(Sensor^.ERRCNT);
+  end;
+
+  // 단일 IP 상태 갱신
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+  begin
+    if AnySuccess then
+    begin
+      Info.IsAvailable := True;
+      Info.RetryCount := 0;
+      Info.LastChecked := Now;
+      SendLog(FLogProc, etInfo, 'TempWorker',
+              Format('[%s][ID=%d] Info.IsAvailable := True', [Sensor^.IP_ADDR, Sensor^.TAG_ID]), '');
+    end
+    else
+    begin
+      Inc(Info.RetryCount);
+      Info.LastChecked := Now;
+      Info.LastFailedTime := Now;
+//      if Info.RetryCount >= 3 then
+        Info.IsAvailable := False;
+      SendLog(FLogProc, etInfo, 'TempWorker',
+              Format('[%s][ID=%d] Info.IsAvailable := False', [Sensor^.IP_ADDR, Sensor^.TAG_ID]), '');
+    end;
+    Dm.FIpMap[FIP] := Info;
+  end;
+
+  // 완료 신호
+  FCompleteEvent.SetEvent;
+end;
+
+function TTh_TempWorker.ConnectSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+var
+  ConnectErr: Integer;
+  WkTtl: string;
+begin
+  Result := False;
+  ConnectErr := 0;
+  WkTtl := Format('Sensor [%s]', [Sensor^.TAG_NAME]);
+
+  Client.Host := Sensor^.IP_ADDR;
+  Client.Port := Sensor^.TAG_PORT;
+  Client.ConnectTimeout := 3000;
+  Client.ReadTimeout := 3000;
+
+  while (ConnectErr < 3) and (not Client.Connected) do
+  begin
+    try
+      Client.Connect;
+      Result := True;
+      Exit;
+    except
+      on E: Exception do
+      begin
+        Inc(ConnectErr);
+        SendLog(FLogProc, etError, 'TempWorker',
+                Format(WkTtl + ' Connect failed [%d/%d]', [ConnectErr, 3]), E.Message);
+        if ConnectErr >= 3 then
+          Exit(False);
+        Sleep(500);
+      end;
+    end;
+  end;
+end;
+
+function TTh_TempWorker.ProcessTempSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+var
+  Data1: array[0..1] of Word;
+  Success: Boolean;
+  RetryCount, ConnectErr: Integer;
+  Info: TIpStatusInfo;
+  WkTtl: string;
+  temp1 : Single;
+begin
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IP_ADDR + ')';
+
+  RetryCount := 0;
+
+  while (RetryCount < MAX_TOTAL_RETRIES) and (not Terminated) do
+  begin
+
+    Success := ReadRegisters(Client, Sensor^.TAG_ID, 1, 1, Data1, WkTtl);
+
+    if Success then
+    begin
+      temp1 := Data1[0] / 10;
+
+      Sensor^.ERRCNT := 0;
+      MapTempData(Sensor, FCycleTimestamp, temp1);
+
+      SendLog(FLogProc, etData, 'TempWorker', Format('%s  Data1 Read Success >> %.2f ',[WkTtl, Temp1]), '');
+
+      Result := True;
+      Break;
+    end;
+
+    Inc(RetryCount);
+    Sleep(DELAY_MS);
+
+  end;
+end;
+
+function TTh_TempWorker.ProcessFlowSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+var
+  Data1: array[0..1] of Word;
+  Success: Boolean;
+  RetryCount, ConnectErr: Integer;
+  Info: TIpStatusInfo;
+  WkTtl: string;
+  temp1, temp2 : Single;
+begin
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IP_ADDR + ')';
+
+  RetryCount := 0;
+
+  while (RetryCount < MAX_TOTAL_RETRIES) and (not Terminated) do
+  begin
+
+    Success := ReadRegisters(Client, Sensor^.TAG_ID, $22, 2, Data1, WkTtl);
+
+    if Success then
+    begin
+      temp1 := WordsToFloat(Data1[0], Data1[1]);
+
+      Sensor^.ERRCNT := 0;
+      MapFlowData(Sensor, FCycleTimestamp, temp1);
+
+      SendLog(FLogProc, etData, 'TempWorker', Format('%s  Data1 Read Success >> %.2f ',[WkTtl, Temp1]), '');
+      Result := True;
+      Break;
+    end;
+
+    Inc(RetryCount);
+    Sleep(DELAY_MS);
+
+  end;
+end;
+
+
+procedure TTh_TempWorker.MapTempData(Sensor: PSensorInfo; const RecTime: TDateTime; const Data1: single);
+begin
+  GTempData.TblName := Sensor^.TBL_NAME;
+  GTempData.Rec := RecTime;
+
+  case Sensor.TAG_ID of
+    1: // TEMP1, TEMP3, TEMP5, TEMP7, TEMP9
+      case Sensor.TAG_GROUP of
+        2: Dm.SetTempValue(1,Data1);
+        3: Dm.SetTempValue(3,Data1);
+        4: Dm.SetTempValue(5,Data1);
+        5: Dm.SetTempValue(7,Data1);
+        6: Dm.SetTempValue(9,Data1);
+      end;
+    2: // TEMP2, TEMP4, TEMP6, TEMP8, TEMP10
+      case Sensor.TAG_GROUP of
+        2: Dm.SetTempValue(2,Data1);
+        3: Dm.SetTempValue(4,Data1);
+        4: Dm.SetTempValue(6,Data1);
+        5: Dm.SetTempValue(8,Data1);
+        6: Dm.SetTempValue(10,Data1);
+      end;
+  end;
+end;
+
+procedure TTh_TempWorker.MapFlowData(Sensor: PSensorInfo; const RecTime: TDateTime; const Data1: single);
+begin
+  GFlowData.TblName := Sensor^.TBL_NAME;
+  GFlowData.Rec := RecTime;
+
+  case Sensor.TAG_GROUP of
+    2: Dm.SetFlowValue(1,Data1);
+    3: Dm.SetFlowValue(2,Data1);
+    4: Dm.SetFlowValue(3,Data1);
+    5: Dm.SetFlowValue(4,Data1);
+    6: Dm.SetFlowValue(5,Data1);
+  end;
+end;
+
+
+function TTh_TempWorker.ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+  StartReg, Count: Integer; var Data: array of Word; const WkTtl: string): Boolean;
+var
+  Request, Response: TIdBytes;
+  i, ByteCount: Integer;
+  CRCReceived, CRCCalc: Word;
+  RetryCount: Integer;
+begin
+  Result := False;
+  RetryCount := 0;
+  while RetryCount < MAX_TOTAL_RETRIES do
+  begin
+    try
+      Request := BuildModbusRequest(READ_HOLDING, SlaveID, StartReg, Count);
+      Client.IOHandler.InputBuffer.Clear;
+      Client.IOHandler.Write(Request);
+
+      Client.IOHandler.ReadBytes(Response, 3, False);
+      ByteCount := Response[2];
+      Client.IOHandler.ReadBytes(Response, ByteCount + 2, True);
+
+      CRCCalc := ModbusCRC16(Copy(Response, 0, Length(Response) - 2));
+      CRCReceived := Response[Length(Response) - 2] + (Response[Length(Response) - 1] shl 8);
+
+      if CRCCalc <> CRCReceived then
+        Exit;
+      //  raise Exception.Create('CRC mismatch');
+
+      for i := 0 to Count - 1 do
+        Data[i] := (Response[3 + i * 2] shl 8) + Response[4 + i * 2];
+//      Data := (Response[3] shl 8) + Response[4];
+
+      Result := True;
+      Exit;
+    except
+      on E: Exception do
+      begin
+        Inc(RetryCount);
+        SendLog(FLogProc, etError, 'ReadRegisters', Format('%s: %s (Retry %d)', [WkTtl, E.Message, RetryCount]),'');
+        Sleep(DELAY_MS);
+      end;
+    end;
+  end;
+end;
+
+function TTh_TempWorker.GetCompleteEvent: TEvent;
+begin
+  Result := FCompleteEvent;
+end;
+
+procedure TTh_TempWorker.ResetCompleteEvent;
+begin
+  FCompleteEvent.ResetEvent;
+end;
+
+end.
+

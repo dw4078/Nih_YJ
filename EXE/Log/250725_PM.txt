@@ -1,0 +1,210 @@
+﻿2025-07-25 12:00:44 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:00:45 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 12:00:46 [INFO] MainF: All DataQueues are empty!
+2025-07-25 12:02:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:02:56 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 12:02:57 [INFO] MainF: All DataQueues are empty!
+2025-07-25 12:39:05 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:39:06 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 12:39:06 [INFO] MainF: All DataQueues are empty!
+2025-07-25 12:49:04 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:49:06 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 12:49:06 [INFO] MainF: All DataQueues are empty!
+2025-07-25 12:52:33 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:52:33 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 12:52:42 [INFO] MainF: Thread Manager Start
+2025-07-25 12:52:42 [INFO] Manager: Cycle started :Start: 2025-07-25 12:52:42, Next: 2025-07-25 12:57:42, Interval: 300000 ms
+2025-07-25 12:52:46 [ERROR] ElecWorker: Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-07-25 12:52:49 [ERROR] ElecWorker: Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-07-25 12:52:49 [ERROR] ElecWorker: Sensor [전체전력] connection failed after 2 retries
+2025-07-25 12:52:49 [ERROR] ElecWorker: Sensor [전체전력] connection failed
+2025-07-25 12:52:53 [ERROR] ElecWorker: Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-07-25 12:52:56 [ERROR] ElecWorker: Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-07-25 12:52:56 [ERROR] ElecWorker: Sensor [열풍기] connection failed after 2 retries
+2025-07-25 12:52:56 [ERROR] ElecWorker: Sensor [열풍기] connection failed
+2025-07-25 12:53:00 [ERROR] ElecWorker: Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-07-25 12:53:04 [ERROR] ElecWorker: Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-07-25 12:53:04 [ERROR] ElecWorker: Sensor [히트펌프] connection failed after 2 retries
+2025-07-25 12:53:04 [ERROR] ElecWorker: Sensor [히트펌프] connection failed
+2025-07-25 12:53:04 [ERROR] ElecWorker: [172.30.1.86] Network marked as unavailable [Retry=1]
+2025-07-25 12:53:07 [ERROR] TempWorker: Sensor [온도센서1] Connection failed [1/2] - Connect timed out.
+2025-07-25 12:53:11 [ERROR] TempWorker: Sensor [온도센서1] Connection failed [2/2] - Connect timed out.
+2025-07-25 12:53:11 [ERROR] TempWorker: Sensor [온도센서1] Connection failed after 2 retries
+2025-07-25 12:53:11 [ERROR] TempWorker: Sensor [온도센서1] connection failed
+2025-07-25 12:57:58 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:57:59 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 12:57:59 [INFO] MainF: All DataQueues are empty!
+2025-07-25 12:59:15 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 12:59:16 [INFO] MainF: BtnStopClick 호출됨
+2025-07-25 12:59:16 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 12:59:16 [INFO] MainF: All DataQueues are empty!
+2025-07-25 13:03:44 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 13:03:48 [INFO] MainF: BtnStopClick 호출됨
+2025-07-25 13:03:48 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 13:03:49 [INFO] MainF: All DataQueues are empty!
+2025-07-25 13:03:58 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 13:03:59 [INFO] MainF: BtnStopClick 호출됨
+2025-07-25 13:03:59 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 13:03:59 [INFO] MainF: All DataQueues are empty!
+2025-07-25 13:57:07 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 13:57:09 [INFO] MainF: BtnStopClick 호출됨
+2025-07-25 13:57:09 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 13:57:09 [INFO] MainF: All DataQueues are empty!
+2025-07-25 13:57:49 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 13:57:52 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 13:57:52 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:05:20 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:05:21 [WARNING] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, YMaxVal 45858.80
+2025-07-25 14:05:21 [WARNING] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, YMaxVal 45858.80
+2025-07-25 14:05:21 [WARNING] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, YMaxVal 45858.80
+2025-07-25 14:05:23 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:05:23 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:12:51 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:12:51 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:12:51 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:12:51 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:12:51 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:12:52 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:15:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:15:22 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:15:22 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:15:22 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:15:22 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:15:22 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:21:45 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:21:45 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:21:45 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:21:45 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:21:47 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:21:47 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:28:31 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:28:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:28:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:28:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:28:35 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:28:35 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:31:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:31:21 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:31:21 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:31:21 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:31:25 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:31:25 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:34:33 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:34:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:34:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:34:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:34:34 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:34:35 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:38:59 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:38:59 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:38:59 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:38:59 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:39:02 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:39:03 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:39:46 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:39:47 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:39:47 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:39:47 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:39:47 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:39:47 [INFO] MainF: All DataQueues are empty!
+2025-07-25 14:44:27 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 14:44:28 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:44:28 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:44:28 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 14:44:28 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 14:44:28 [INFO] MainF: All DataQueues are empty!
+2025-07-25 15:00:35 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 15:00:35 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:00:35 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:00:35 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:00:36 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 15:00:36 [INFO] MainF: All DataQueues are empty!
+2025-07-25 15:08:33 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 15:08:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:08:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:08:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:08:35 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 15:08:35 [INFO] MainF: All DataQueues are empty!
+2025-07-25 15:48:05 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 15:48:05 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:48:05 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:48:05 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:48:07 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 15:48:07 [INFO] MainF: All DataQueues are empty!
+2025-07-25 15:59:31 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 15:59:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:59:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:59:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 15:59:32 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 15:59:32 [INFO] MainF: All DataQueues are empty!
+2025-07-25 19:07:25 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 19:07:25 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:07:25 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:07:25 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:07:27 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 19:07:27 [INFO] MainF: All DataQueues are empty!
+2025-07-25 19:09:52 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 19:09:52 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:09:52 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:09:52 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:09:54 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 19:09:58 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 19:09:58 [INFO] MainF: All DataQueues are empty!
+2025-07-25 19:15:33 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 19:15:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:15:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:15:33 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:15:38 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 19:15:43 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 19:15:43 [INFO] MainF: All DataQueues are empty!
+2025-07-25 19:18:32 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 19:18:32 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:18:32 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:18:32 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:18:35 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 19:18:35 [INFO] MainF: All DataQueues are empty!
+2025-07-25 19:24:36 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 19:24:36 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:24:36 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:24:36 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 19:24:38 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 19:24:38 [INFO] MainF: All DataQueues are empty!
+2025-07-25 20:26:31 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 20:26:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:26:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:26:31 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:26:32 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 20:26:32 [INFO] MainF: All DataQueues are empty!
+2025-07-25 20:26:57 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 20:26:57 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:26:57 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:26:57 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:26:59 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 20:27:00 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 20:27:01 [INFO] MainF: All DataQueues are empty!
+2025-07-25 20:27:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 20:27:22 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:27:22 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:27:22 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:27:22 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 20:27:31 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 20:27:31 [INFO] MainF: All DataQueues are empty!
+2025-07-25 20:27:48 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 20:27:48 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:27:48 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:27:48 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:27:51 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 20:27:51 [INFO] MainF: All DataQueues are empty!
+2025-07-25 20:30:17 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 20:30:17 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:30:17 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:30:17 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:30:20 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 20:30:21 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 20:30:21 [INFO] MainF: All DataQueues are empty!
+2025-07-25 20:35:45 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 20:35:46 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:35:46 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:35:46 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-25 20:35:47 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 20:35:47 [INFO] MainF: All DataQueues are empty!

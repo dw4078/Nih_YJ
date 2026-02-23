@@ -1,0 +1,14 @@
+﻿2025-07-14 21:00:31 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:00:35 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:00:36 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:00:39 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:00:41 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:00:42 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:00:57 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:01:02 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:01:03 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:01:04 [ERROR] MainF: Application Exception:  - Error reading EDataF.OnPaint: Invalid property value
+2025-07-14 21:48:19 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-14 21:48:22 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-14 21:48:26 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-14 21:48:28 [ERROR] MainF: Application Exception:  - Argument out of range

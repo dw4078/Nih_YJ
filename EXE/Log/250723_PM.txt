@@ -1,0 +1,679 @@
+﻿2025-07-23 12:00:43 [DEBUG] EDataF: 1 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:00:43 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:00:43 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:00:43 [DEBUG] EDataF: 1 Loaddata 이전LRec - 2025-07-20 19:17:49
+2025-07-23 12:00:43 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 12:00:43 [DEBUG] EDataF: 2 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:00:43 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:00:43 [DEBUG] EDataF: 2 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:00:43 [DEBUG] EDataF: 3 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:00:43 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:00:43 [DEBUG] EDataF: 3 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:00:44 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:00:44 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:00:44 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:11:06 [DEBUG] EDataF: 1 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:11:06 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:11:06 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:11:06 [DEBUG] EDataF: 1 Loaddata 이전LRec - 2025-07-20 19:17:49
+2025-07-23 12:11:06 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:11:06 [DEBUG] EDataF: 1 Loaddata 이후LRec - 1899-12-30 00:00:00
+2025-07-23 12:11:06 [DEBUG] EDataF: 2 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:11:06 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:11:06 [DEBUG] EDataF: 2 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:11:06 [DEBUG] EDataF: 3 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:11:06 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:11:06 [DEBUG] EDataF: 3 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:11:08 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:11:08 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:11:08 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:12:43 [DEBUG] EDataF: 1 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:12:43 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:12:43 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:12:43 [DEBUG] EDataF: 1 Loaddata 이전LRec - 2025-07-20 19:17:49
+2025-07-23 12:12:43 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:12:43 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:12:43 [DEBUG] EDataF: 2 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:12:43 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:12:43 [DEBUG] EDataF: 2 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:12:43 [DEBUG] EDataF: 3 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:12:43 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:12:43 [DEBUG] EDataF: 3 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:12:44 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:12:44 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:12:45 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:23:47 [DEBUG] EDataF: 1 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:23:47 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:23:47 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:23:47 [DEBUG] EDataF: 1 Loaddata 이전LRec - 2025-07-20 19:17:49
+2025-07-23 12:23:47 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:23:47 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:23:47 [DEBUG] EDataF: 2 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:23:47 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:23:47 [DEBUG] EDataF: 2 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:23:47 [DEBUG] EDataF: 3 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:23:47 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:23:47 [DEBUG] EDataF: 3 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:23:49 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:23:49 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:23:49 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:32:17 [DEBUG] EDataF: 1 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:32:17 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:32:17 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:32:17 [DEBUG] EDataF: 1 Loaddata 이전LRec - 2025-07-20 19:17:49
+2025-07-23 12:32:17 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:32:17 [DEBUG] EDataF: 1 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:32:17 [DEBUG] EDataF: 2 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:32:17 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:32:17 [DEBUG] EDataF: 2 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:32:17 [DEBUG] EDataF: 3 Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 12:32:17 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:32:17 [DEBUG] EDataF: 3 Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 12:32:19 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:32:19 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:32:19 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:32:47 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:32:47 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:32:47 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:32:47 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:32:47 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:32:47 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:32:47 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:46:34 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:46:34 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:46:34 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:46:34 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:46:37 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:46:37 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:46:37 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 12:46:52 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 12:46:52 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 12:46:52 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 12:46:52 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 12:46:56 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 12:46:56 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 12:46:56 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 13:17:05 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 13:17:05 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 13:17:05 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 13:17:05 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 13:17:07 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 13:17:08 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 13:17:19 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 13:17:19 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 13:17:19 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:03:17 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:03:17 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:03:17 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:03:17 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:03:18 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:03:19 [ERROR] MainF: Application Exception:  - Floating point overflow
+2025-07-23 14:03:22 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:03:25 [ERROR] MainF: Application Exception:  - Floating point overflow
+2025-07-23 14:03:26 [ERROR] MainF: Application Exception:  - Floating point overflow
+2025-07-23 14:03:28 [ERROR] MainF: Application Exception:  - Floating point overflow
+2025-07-23 14:03:29 [ERROR] MainF: Application Exception:  - Floating point overflow
+2025-07-23 14:03:33 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:03:33 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:03:33 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:03:41 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:03:41 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:03:41 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:03:41 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:03:42 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:04:03 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:04:03 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:04:03 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:04:03 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:04:04 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:04:40 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:04:40 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:04:40 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:04:40 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:04:41 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:06:51 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:06:52 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:06:52 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:06:52 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:06:53 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:07:13 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:07:13 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:07:13 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:07:13 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:07:15 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:13:16 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:13:16 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:13:16 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:13:16 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:13:17 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:13:18 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:13:18 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:13:18 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:13:18 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:13:18 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:13:21 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:13:21 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:13:21 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:13:26 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:13:26 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:13:26 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:13:26 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:13:26 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:13:28 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:13:28 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:13:28 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:13:28 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:13:28 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:13:30 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:13:30 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:13:31 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:13:48 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:13:48 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:13:48 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:13:48 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:13:49 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:13:59 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:13:59 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:14:21 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:14:21 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:14:30 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:14:35 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:14:42 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:14:49 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:14:49 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:14:50 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:18:29 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:18:29 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:18:29 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:18:29 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:18:29 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:18:31 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:18:31 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:18:31 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:18:31 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:18:31 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:18:34 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:18:39 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:18:39 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:18:39 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:18:55 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:18:55 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:18:55 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:18:55 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:18:56 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:18:58 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:18:58 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:19:03 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:19:03 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:19:03 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:19:10 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:19:10 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:19:10 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:19:53 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:19:53 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:19:54 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:19:54 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:19:55 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:19:57 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:19:57 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:19:57 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:19:57 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:19:57 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:00 [ERROR] EDataF: Invalid chart data in series - 온도센서3
+2025-07-23 14:20:00 [ERROR] EDataF: Invalid chart data in series - 온도센서4
+2025-07-23 14:20:00 [ERROR] EDataF: Invalid chart data in series - 온도센서3
+2025-07-23 14:20:00 [ERROR] EDataF: Invalid chart data in series - 온도센서4
+2025-07-23 14:20:00 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:01 [ERROR] EDataF: Invalid chart data in series - 온도센서5
+2025-07-23 14:20:01 [ERROR] EDataF: Invalid chart data in series - 온도센서6
+2025-07-23 14:20:01 [ERROR] EDataF: Invalid chart data in series - 온도센서5
+2025-07-23 14:20:01 [ERROR] EDataF: Invalid chart data in series - 온도센서6
+2025-07-23 14:20:01 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:02 [ERROR] EDataF: Invalid chart data in series - 온도센서7
+2025-07-23 14:20:02 [ERROR] EDataF: Invalid chart data in series - 온도센서8
+2025-07-23 14:20:02 [ERROR] EDataF: Invalid chart data in series - 온도센서7
+2025-07-23 14:20:02 [ERROR] EDataF: Invalid chart data in series - 온도센서8
+2025-07-23 14:20:02 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:03 [ERROR] EDataF: Invalid chart data in series - 온도센서9
+2025-07-23 14:20:03 [ERROR] EDataF: Invalid chart data in series - 온도센서10
+2025-07-23 14:20:03 [ERROR] EDataF: Invalid chart data in series - 온도센서9
+2025-07-23 14:20:03 [ERROR] EDataF: Invalid chart data in series - 온도센서10
+2025-07-23 14:20:03 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:05 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:20:05 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:20:05 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:20:34 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:20:34 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:20:34 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:20:34 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:20:41 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:45 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:20:45 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:20:45 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:20:45 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:20:45 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:20:47 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:20:47 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:20:48 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:21:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:21:21 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:21:21 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:21:21 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:21:38 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 14:21:58 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:21:59 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:21:59 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:21:59 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:22:09 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:22:09 [ERROR] MainF: Application Exception:  - List index out of bounds (0)
+2025-07-23 14:22:17 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:22:17 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:22:17 [ERROR] MainF: Application Exception:  - Field 'Temp1' not found
+2025-07-23 14:22:21 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:22:23 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:22:23 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:22:23 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:29:01 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:29:02 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:29:02 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:29:02 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:29:02 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:29:02 [ERROR] MainF: Application Exception:  - List index out of bounds (0)
+2025-07-23 14:29:04 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:29:04 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:29:04 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:29:04 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:29:09 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:29:25 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:29:25 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:29:25 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:30:16 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:30:16 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:30:16 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:30:16 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:30:30 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:30:30 [ERROR] MainF: Application Exception:  - List index out of bounds (0)
+2025-07-23 14:30:32 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:30:32 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:30:32 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:30:32 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:30:34 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:30:38 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:30:38 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:30:38 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:30:56 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:30:56 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:30:56 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:30:56 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:30:57 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:30:57 [ERROR] MainF: Application Exception:  - List index out of bounds (0)
+2025-07-23 14:30:59 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:30:59 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:30:59 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:30:59 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:31:04 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:31:04 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:31:04 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:32:14 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:32:14 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:32:15 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:32:15 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:32:15 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:32:15 [ERROR] MainF: Application Exception:  - List index out of bounds (0)
+2025-07-23 14:32:17 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:32:17 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:32:17 [ERROR] EDataF: Invalid chart data in series - 온도센서1
+2025-07-23 14:32:17 [ERROR] EDataF: Invalid chart data in series - 온도센서2
+2025-07-23 14:32:18 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:32:32 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:32:32 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:32:32 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:34:40 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:34:40 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:34:40 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:34:40 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:34:41 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:34:47 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:34:51 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:34:51 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:34:51 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:35:45 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:35:45 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:35:45 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:35:45 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:35:46 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:35:50 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:35:57 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:36:20 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:36:34 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:36:34 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:36:35 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:38:15 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:38:15 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:38:15 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:38:15 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:38:16 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:38:18 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:38:24 [INFO] ElecData: CSV 저장 완료:  - D:\Lyh_Swins\Work\D10.2\NIH_YJ\EXE\CSV\온도유량250723143824_(250528_250528).csv
+2025-07-23 14:39:12 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:39:12 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:39:12 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:39:49 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:39:49 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:39:49 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:39:50 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:39:50 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:39:54 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:40:17 [INFO] ElecData: CSV 저장 완료:  - D:\Lyh_Swins\Work\D10.2\NIH_YJ\EXE\CSV\온도유량250723144017_(250623_250723).csv
+2025-07-23 14:40:48 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:40:48 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:40:48 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:40:54 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:40:54 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:40:54 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:40:54 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:40:55 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:40:58 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:41:06 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:41:06 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:41:06 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:42:24 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:42:24 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:42:25 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:42:25 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:42:25 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:42:28 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:42:51 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:42:51 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:42:51 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:44:07 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:44:07 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:44:07 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:44:07 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:44:09 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:44:12 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 14:44:19 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:44:19 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:44:19 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:46:55 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:46:56 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:46:56 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:46:56 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:46:57 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:47:07 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:47:07 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:47:07 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:47:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:47:21 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:47:21 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:47:21 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:47:23 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:47:23 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:47:23 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:51:16 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:51:16 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:51:16 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:51:16 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:51:18 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 14:51:22 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:51:22 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:51:23 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 14:51:46 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 14:51:47 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 14:51:47 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 14:51:47 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 14:51:48 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 14:51:48 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 14:51:48 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:07:02 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:07:02 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:07:02 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:07:02 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:07:03 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:07:03 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:07:03 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:08:41 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:08:41 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:08:41 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:08:41 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:08:43 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:08:43 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:08:43 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:21:10 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:21:10 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:21:10 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:21:10 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:21:19 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:21:19 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:21:19 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:39:00 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:39:00 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:39:00 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:39:00 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:39:01 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 15:39:21 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:39:21 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:39:21 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:41:00 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:41:00 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:41:00 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:41:00 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:41:01 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 15:42:03 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:42:03 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:42:04 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:44:32 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:44:32 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:44:33 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:44:33 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:44:33 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 15:45:02 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:45:02 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:45:02 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:56:38 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:56:38 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:56:38 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:56:38 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:56:39 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 15:56:52 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:56:52 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:56:52 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:58:09 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:58:09 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:58:09 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:58:09 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:58:10 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 15:58:34 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:58:34 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:58:34 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 15:58:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 15:58:50 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 15:58:50 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 15:58:50 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 15:58:51 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 15:59:01 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 15:59:01 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 15:59:01 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:02:09 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:02:09 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:02:10 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:02:10 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:02:12 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:02:27 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:02:27 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:02:27 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:04:42 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:04:42 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:04:42 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:04:42 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:04:42 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:05:29 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:05:29 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:05:29 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:07:18 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:07:18 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:07:19 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:07:19 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:07:20 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:07:38 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:07:38 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:07:38 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:08:38 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:08:38 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:08:38 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:08:39 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:08:39 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:11:09 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:11:09 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:11:09 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:33:06 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:33:06 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:33:06 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:33:06 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:33:07 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:33:20 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:33:20 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:33:21 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:33:44 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:33:44 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:33:45 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:33:45 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:33:46 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:34:20 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:34:20 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:34:20 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:41:10 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:41:11 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:41:11 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:41:11 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:41:12 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:42:01 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:42:01 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:42:01 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:45:04 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:45:05 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:45:05 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:45:05 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:45:05 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:45:27 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:45:27 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:45:27 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:49:38 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:49:38 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:49:38 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:49:38 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:49:39 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:49:54 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:49:54 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:49:54 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:50:51 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:50:52 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:50:52 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:50:52 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:50:52 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:52:20 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:52:20 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:52:20 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:57:32 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:57:32 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:57:32 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:57:32 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:57:33 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:58:02 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:58:02 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:58:02 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:59:09 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:59:09 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:59:09 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:59:09 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:59:10 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 16:59:27 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 16:59:27 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 16:59:27 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 16:59:53 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 16:59:53 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 16:59:53 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 16:59:53 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 16:59:54 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:00:19 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:00:19 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:00:20 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:11:29 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:11:29 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:11:29 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:11:29 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:11:30 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:11:41 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:11:41 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:11:41 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:17:16 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:17:17 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:17:17 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:17:17 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:17:18 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:17:56 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:17:56 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:17:56 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:18:22 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:18:22 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:18:22 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:18:22 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:18:23 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:19:14 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:19:14 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:19:14 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:20:56 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:20:56 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:20:57 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:20:57 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:20:57 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:21:28 [REPORT] TDataF: Temp/Flow New Data Appended
+2025-07-23 17:21:31 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:21:31 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:21:31 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:24:19 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:24:19 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:24:19 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:24:19 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:24:22 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:24:46 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:24:46 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:24:46 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:26:01 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:26:01 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:26:01 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:26:01 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:26:02 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:26:02 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:26:02 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:26:44 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:26:44 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:26:44 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:26:44 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:26:45 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:27:01 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:27:01 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:27:01 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:27:36 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:27:36 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:27:36 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:27:36 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:27:37 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:28:00 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:28:00 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:28:01 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:30:49 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:30:49 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:30:49 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:30:49 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:30:52 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-23 17:31:07 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:31:07 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:31:07 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 17:32:10 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 17:32:10 [REPORT] EDataF: Electric New Data Appended
+2025-07-23 17:32:10 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 17:32:10 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 17:32:14 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 17:32:14 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 17:32:14 [WARNING] MainF: All DataQueues are empty!

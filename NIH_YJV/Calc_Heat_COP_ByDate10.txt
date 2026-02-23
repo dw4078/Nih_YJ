@@ -1,0 +1,37 @@
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByDate10;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByDate10`(IN p_date DATE)
+BEGIN
+
+-- ===========================
+-- 10분(윈도우) 하루 배치
+-- ===========================
+
+    DECLARE v_rec DATETIME;
+    DECLARE done INT DEFAULT FALSE;
+
+    -- 지정 날짜의 t0188001 Rec 목록
+    DECLARE cur CURSOR FOR
+        SELECT Rec
+        FROM t0188001
+        WHERE DATE(Rec) = p_date
+        ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    OPEN cur;
+    read_loop: LOOP
+        FETCH cur INTO v_rec;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        CALL yj2503.Calc_Heat_COP_ByRec10(v_rec);
+    END LOOP;
+    CLOSE cur;
+END$$
+
+DELIMITER ;
+
+

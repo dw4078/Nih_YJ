@@ -1,0 +1,10 @@
+SELECT CONCAT('SELECT * FROM mytable WHERE ',
+              GROUP_CONCAT(CONCAT(column_name, ' IS NULL') SEPARATOR ' OR '))
+INTO @sql
+FROM information_schema.columns
+WHERE table_schema = 'your_database_name'
+  AND table_name = 'mytable';
+
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

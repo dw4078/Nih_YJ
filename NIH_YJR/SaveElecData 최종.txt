@@ -1,0 +1,876 @@
+적용된 규칙 요약
+
+순시치(V, I, Act*, Rec*, App*)**
+
+현재값=NULL이고 직전 시각 ≤ 2분이면 → 직전값 사용 (직전도 NULL이면 결과 NULL).
+
+그 외에는 현재값 그대로.
+
+누적치(TotActEng, TotRecEng, TotAppEng)
+
+직전 ≤ 2분일 때
+
+현재=NULL → 직전값 사용.
+
+현재 < 직전 → 직전값 사용.
+
+그 외에는 현재값 그대로.
+
+스냅샷(LastElecSnapshot 등) 완전 미사용.
+
+DROP PROCEDURE IF EXISTS yj2503.SaveElecData;
+CREATE PROCEDURE yj2503.`SaveElecData`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+
+    -- ====== TTPElec 전 컬럼 ======
+    IN p_V1n FLOAT, IN p_V2n FLOAT, IN p_V3n FLOAT,
+    IN p_I1  FLOAT, IN p_I2  FLOAT, IN p_I3  FLOAT,
+    IN p_Act1 FLOAT, IN p_Act2 FLOAT, IN p_Act3 FLOAT,
+    IN p_Rec1 FLOAT, IN p_Rec2 FLOAT, IN p_Rec3 FLOAT,
+    IN p_App1 FLOAT, IN p_App2 FLOAT, IN p_App3 FLOAT,
+    IN p_pf1  FLOAT, IN p_pf2  FLOAT, IN p_pf3  FLOAT,
+    IN p_Ang1 FLOAT, IN p_Ang2 FLOAT, IN p_Ang3 FLOAT,
+    IN p_V12  FLOAT, IN p_V23  FLOAT, IN p_V31  FLOAT,
+    IN p_Freq FLOAT, IN p_TotAct FLOAT, IN p_TotRec FLOAT,
+    IN p_TotApp FLOAT, IN p_TotPF FLOAT, IN p_TotAng FLOAT,
+    IN p_SumI FLOAT, IN p_AvgVLN FLOAT, IN p_AvgVLL FLOAT,
+    IN p_AvgI FLOAT, IN p_INeut FLOAT,
+    IN p_ThdV1 FLOAT, IN p_ThdV2 FLOAT, IN p_ThdV3 FLOAT,
+    IN p_ThdI1 FLOAT, IN p_ThdI2 FLOAT, IN p_ThdI3 FLOAT,
+    IN p_ThdVAvg FLOAT, IN p_ThdIAvg FLOAT,
+    IN p_TotActEng FLOAT, IN p_TotRecEng FLOAT, IN p_TotAppEng FLOAT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    -- 직전 레코드 시각/값
+    DECLARE v_prevRec DATETIME;
+    DECLARE v_prV1n DOUBLE; DECLARE v_prV2n DOUBLE; DECLARE v_prV3n DOUBLE;
+    DECLARE v_prI1  DOUBLE; DECLARE v_prI2  DOUBLE; DECLARE v_prI3  DOUBLE;
+    DECLARE v_prAct1 DOUBLE; DECLARE v_prAct2 DOUBLE; DECLARE v_prAct3 DOUBLE;
+    DECLARE v_prRec1 DOUBLE; DECLARE v_prRec2 DOUBLE; DECLARE v_prRec3 DOUBLE;
+    DECLARE v_prApp1 DOUBLE; DECLARE v_prApp2 DOUBLE; DECLARE v_prApp3 DOUBLE;
+    DECLARE v_prTotActEng DOUBLE; DECLARE v_prTotRecEng DOUBLE; DECLARE v_prTotAppEng DOUBLE;
+
+    -- 보정 결과
+    DECLARE v_newV1n DOUBLE; DECLARE v_newV2n DOUBLE; DECLARE v_newV3n DOUBLE;
+    DECLARE v_newI1  DOUBLE; DECLARE v_newI2  DOUBLE; DECLARE v_newI3  DOUBLE;
+    DECLARE v_newAct1 DOUBLE; DECLARE v_newAct2 DOUBLE; DECLARE v_newAct3 DOUBLE;
+    DECLARE v_newRec1 DOUBLE; DECLARE v_newRec2 DOUBLE; DECLARE v_newRec3 DOUBLE;
+    DECLARE v_newApp1 DOUBLE; DECLARE v_newApp2 DOUBLE; DECLARE v_newApp3 DOUBLE;
+    DECLARE v_newTotActEng DOUBLE; DECLARE v_newTotRecEng DOUBLE; DECLARE v_newTotAppEng DOUBLE;
+
+    -- 보정 적용 가능 여부(직전~현재 2분 이내)
+    DECLARE v_can_use_prev TINYINT(1) DEFAULT 0;
+
+    -- 오류 시 롤백
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    /* 0) 테이블명 검증 */
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    START TRANSACTION;
+
+    /* 1) 직전 레코드 1건 조회 (동적 SQL: 반드시 @sql 사용) */
+    SET
+      @prRec := NULL,
+      @prV1n := NULL, @prV2n := NULL, @prV3n := NULL,
+      @prI1  := NULL, @prI2  := NULL, @prI3  := NULL,
+      @prAct1:= NULL, @prAct2:= NULL, @prAct3:= NULL,
+      @prRec1:= NULL, @prRec2:= NULL, @prRec3:= NULL,
+      @prApp1:= NULL, @prApp2:= NULL, @prApp3:= NULL,
+      @prTotActEng := NULL, @prTotRecEng := NULL, @prTotAppEng := NULL;
+
+    SET @sql := CONCAT(
+      'SELECT Rec, ',
+             'V1n, V2n, V3n, ',
+             'I1, I2, I3, ',
+             'Act1, Act2, Act3, ',
+             'Rec1, Rec2, Rec3, ',
+             'App1, App2, App3, ',
+             'TotActEng, TotRecEng, TotAppEng ',
+      'INTO @prRec, ',
+           '@prV1n, @prV2n, @prV3n, ',
+           '@prI1,  @prI2,  @prI3, ',
+           '@prAct1,@prAct2,@prAct3, ',
+           '@prRec1,@prRec2,@prRec3, ',
+           '@prApp1,@prApp2,@prApp3, ',
+           '@prTotActEng, @prTotRecEng, @prTotAppEng ',
+      'FROM `', p_TblName, '` ',
+      'WHERE Rec < ? ORDER BY Rec DESC LIMIT 1'
+    );
+    PREPARE s_prev FROM @sql;
+    SET @p1 := p_Rec;
+    EXECUTE s_prev USING @p1;
+    DEALLOCATE PREPARE s_prev;
+
+    SET v_prevRec      = @prRec;
+    SET v_prV1n        = @prV1n;        SET v_prV2n        = @prV2n;        SET v_prV3n        = @prV3n;
+    SET v_prI1         = @prI1;         SET v_prI2         = @prI2;         SET v_prI3         = @prI3;
+    SET v_prAct1       = @prAct1;       SET v_prAct2       = @prAct2;       SET v_prAct3       = @prAct3;
+    SET v_prRec1       = @prRec1;       SET v_prRec2       = @prRec2;       SET v_prRec3       = @prRec3;
+    SET v_prApp1       = @prApp1;       SET v_prApp2       = @prApp2;       SET v_prApp3       = @prApp3;
+    SET v_prTotActEng  = @prTotActEng;  SET v_prTotRecEng  = @prTotRecEng;  SET v_prTotAppEng  = @prTotAppEng;
+
+    /* 2) 보정 적용 가능 여부: 직전레코드 존재 + 2분(<=120초) 이내 */
+    IF v_prevRec IS NOT NULL AND TIMESTAMPDIFF(SECOND, v_prevRec, p_Rec) <= 120 THEN
+        SET v_can_use_prev = 1;
+    ELSE
+        SET v_can_use_prev = 0;
+    END IF;
+
+    /* 3) 새 보정 규칙 적용 */
+    -- 3-1) 순시치: (v_can_use_prev=1 AND 현재값 IS NULL) -> 직전값, 그 외 그대로
+    SET v_newV1n = IF(v_can_use_prev=1 AND p_V1n IS NULL, v_prV1n, p_V1n);
+    SET v_newV2n = IF(v_can_use_prev=1 AND p_V2n IS NULL, v_prV2n, p_V2n);
+    SET v_newV3n = IF(v_can_use_prev=1 AND p_V3n IS NULL, v_prV3n, p_V3n);
+
+    SET v_newI1  = IF(v_can_use_prev=1 AND p_I1  IS NULL, v_prI1 , p_I1 );
+    SET v_newI2  = IF(v_can_use_prev=1 AND p_I2  IS NULL, v_prI2 , p_I2 );
+    SET v_newI3  = IF(v_can_use_prev=1 AND p_I3  IS NULL, v_prI3 , p_I3 );
+
+    SET v_newAct1= IF(v_can_use_prev=1 AND p_Act1 IS NULL, v_prAct1, p_Act1);
+    SET v_newAct2= IF(v_can_use_prev=1 AND p_Act2 IS NULL, v_prAct2, p_Act2);
+    SET v_newAct3= IF(v_can_use_prev=1 AND p_Act3 IS NULL, v_prAct3, p_Act3);
+
+    SET v_newRec1= IF(v_can_use_prev=1 AND p_Rec1 IS NULL, v_prRec1, p_Rec1);
+    SET v_newRec2= IF(v_can_use_prev=1 AND p_Rec2 IS NULL, v_prRec2, p_Rec2);
+    SET v_newRec3= IF(v_can_use_prev=1 AND p_Rec3 IS NULL, v_prRec3, p_Rec3);
+
+    SET v_newApp1= IF(v_can_use_prev=1 AND p_App1 IS NULL, v_prApp1, p_App1);
+    SET v_newApp2= IF(v_can_use_prev=1 AND p_App2 IS NULL, v_prApp2, p_App2);
+    SET v_newApp3= IF(v_can_use_prev=1 AND p_App3 IS NULL, v_prApp3, p_App3);
+
+    -- 3-2) 누적치: (v_can_use_prev=1 AND 현재 NULL) -> 직전값
+    --                (v_can_use_prev=1 AND 현재 < 직전) -> 직전값
+    --                그 외 그대로
+    SET v_newTotActEng = CASE
+        WHEN v_can_use_prev=1 AND p_TotActEng IS NULL THEN v_prTotActEng
+        WHEN v_can_use_prev=1 AND p_TotActEng IS NOT NULL AND v_prTotActEng IS NOT NULL AND p_TotActEng < v_prTotActEng THEN v_prTotActEng
+        ELSE p_TotActEng END;
+
+    SET v_newTotRecEng = CASE
+        WHEN v_can_use_prev=1 AND p_TotRecEng IS NULL THEN v_prTotRecEng
+        WHEN v_can_use_prev=1 AND p_TotRecEng IS NOT NULL AND v_prTotRecEng IS NOT NULL AND p_TotRecEng < v_prTotRecEng THEN v_prTotRecEng
+        ELSE p_TotRecEng END;
+
+    SET v_newTotAppEng = CASE
+        WHEN v_can_use_prev=1 AND p_TotAppEng IS NULL THEN v_prTotAppEng
+        WHEN v_can_use_prev=1 AND p_TotAppEng IS NOT NULL AND v_prTotAppEng IS NOT NULL AND p_TotAppEng < v_prTotAppEng THEN v_prTotAppEng
+        ELSE p_TotAppEng END;
+
+    /* 4) INSERT (동적 테이블명, 보정 결과 반영) */
+    SET @sql := CONCAT(
+      'INSERT INTO `', p_TblName, '` (',
+      'Rec, V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, ',
+      'App1, App2, App3, pf1, pf2, pf3, Ang1, Ang2, Ang3, V12, V23, V31, ',
+      'Freq, TotAct, TotRec, TotApp, TotPF, TotAng, SumI, AvgVLN, AvgVLL, ',
+      'AvgI, INeut, ThdV1, ThdV2, ThdV3, ThdI1, ThdI2, ThdI3, ThdVAvg, ThdIAvg, ',
+      'TotActEng, TotRecEng, TotAppEng) ',
+      'VALUES (',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?)',
+      ''  -- no-op, for clean CONCAT ending
+    );
+
+    -- 매핑 변수 설정
+    SET @p_Rec  = p_Rec;
+
+    SET @p_V1n  = v_newV1n;  SET @p_V2n  = v_newV2n;  SET @p_V3n  = v_newV3n;
+    SET @p_I1   = v_newI1;   SET @p_I2   = v_newI2;   SET @p_I3   = v_newI3;
+
+    SET @p_Act1 = v_newAct1; SET @p_Act2 = v_newAct2; SET @p_Act3 = v_newAct3;
+    SET @p_Rec1 = v_newRec1; SET @p_Rec2 = v_newRec2; SET @p_Rec3 = v_newRec3;
+    SET @p_App1 = v_newApp1; SET @p_App2 = v_newApp2; SET @p_App3 = v_newApp3;
+
+    SET @p_pf1  = p_pf1;     SET @p_pf2  = p_pf2;     SET @p_pf3  = p_pf3;
+    SET @p_Ang1 = p_Ang1;    SET @p_Ang2 = p_Ang2;    SET @p_Ang3 = p_Ang3;
+    SET @p_V12  = p_V12;     SET @p_V23  = p_V23;     SET @p_V31  = p_V31;
+
+    SET @p_Freq   = p_Freq;
+    SET @p_TotAct = p_TotAct; SET @p_TotRec = p_TotRec;
+    SET @p_TotApp = p_TotApp; SET @p_TotPF  = p_TotPF; SET @p_TotAng = p_TotAng;
+
+    SET @p_SumI   = p_SumI;
+    SET @p_AvgVLN = p_AvgVLN; SET @p_AvgVLL = p_AvgVLL;
+    SET @p_AvgI   = p_AvgI;   SET @p_INeut  = p_INeut;
+
+    SET @p_ThdV1 = p_ThdV1; SET @p_ThdV2 = p_ThdV2; SET @p_ThdV3 = p_ThdV3;
+    SET @p_ThdI1 = p_ThdI1; SET @p_ThdI2 = p_ThdI2; SET @p_ThdI3 = p_ThdI3;
+    SET @p_ThdVAvg = p_ThdVAvg; SET @p_ThdIAvg = p_ThdIAvg;
+
+    SET @p_TotActEng = v_newTotActEng;
+    SET @p_TotRecEng = v_newTotRecEng;
+    SET @p_TotAppEng = v_newTotAppEng;
+
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+      @p_Rec,
+      @p_V1n, @p_V2n, @p_V3n,
+      @p_I1, @p_I2, @p_I3,
+      @p_Act1, @p_Act2, @p_Act3,
+      @p_Rec1, @p_Rec2, @p_Rec3,
+      @p_App1, @p_App2, @p_App3,
+      @p_pf1, @p_pf2, @p_pf3,
+      @p_Ang1, @p_Ang2, @p_Ang3,
+      @p_V12, @p_V23, @p_V31,
+      @p_Freq, @p_TotAct, @p_TotRec, @p_TotApp, @p_TotPF, @p_TotAng,
+      @p_SumI, @p_AvgVLN, @p_AvgVLL,
+      @p_AvgI, @p_INeut,
+      @p_ThdV1, @p_ThdV2, @p_ThdV3,
+      @p_ThdI1, @p_ThdI2, @p_ThdI3,
+      @p_ThdVAvg, @p_ThdIAvg,
+      @p_TotActEng, @p_TotRecEng, @p_TotAppEng;
+    DEALLOCATE PREPARE stmt;
+
+    COMMIT;
+END;
+
+
+
+
+
+
+//=============== 이전 프로시저 ======================//
+DROP PROCEDURE IF EXISTS yj2503.SaveElecData;
+CREATE PROCEDURE yj2503.`SaveElecData`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+
+    -- ====== TTPElec 전 컬럼 ======
+    IN p_V1n FLOAT, IN p_V2n FLOAT, IN p_V3n FLOAT,
+    IN p_I1  FLOAT, IN p_I2  FLOAT, IN p_I3  FLOAT,
+    IN p_Act1 FLOAT, IN p_Act2 FLOAT, IN p_Act3 FLOAT,
+    IN p_Rec1 FLOAT, IN p_Rec2 FLOAT, IN p_Rec3 FLOAT,
+    IN p_App1 FLOAT, IN p_App2 FLOAT, IN p_App3 FLOAT,
+    IN p_pf1  FLOAT, IN p_pf2  FLOAT, IN p_pf3  FLOAT,
+    IN p_Ang1 FLOAT, IN p_Ang2 FLOAT, IN p_Ang3 FLOAT,
+    IN p_V12  FLOAT, IN p_V23  FLOAT, IN p_V31  FLOAT,
+    IN p_Freq FLOAT, IN p_TotAct FLOAT, IN p_TotRec FLOAT,
+    IN p_TotApp FLOAT, IN p_TotPF FLOAT, IN p_TotAng FLOAT,
+    IN p_SumI FLOAT, IN p_AvgVLN FLOAT, IN p_AvgVLL FLOAT,
+    IN p_AvgI FLOAT, IN p_INeut FLOAT,
+    IN p_ThdV1 FLOAT, IN p_ThdV2 FLOAT, IN p_ThdV3 FLOAT,
+    IN p_ThdI1 FLOAT, IN p_ThdI2 FLOAT, IN p_ThdI3 FLOAT,
+    IN p_ThdVAvg FLOAT, IN p_ThdIAvg FLOAT,
+    IN p_TotActEng FLOAT, IN p_TotRecEng FLOAT, IN p_TotAppEng FLOAT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    -- 임계배수(평균×v_k)
+    DECLARE v_k DOUBLE DEFAULT 10;
+
+    DECLARE v_sql TEXT;
+    DECLARE v_has_snapshot INT DEFAULT 0;
+
+    -- 보정용 직전값(순시치 15개)
+    DECLARE v_prV1n DOUBLE; DECLARE v_prV2n DOUBLE; DECLARE v_prV3n DOUBLE;
+    DECLARE v_prI1  DOUBLE; DECLARE v_prI2  DOUBLE; DECLARE v_prI3  DOUBLE;
+    DECLARE v_prAct1 DOUBLE; DECLARE v_prAct2 DOUBLE; DECLARE v_prAct3 DOUBLE;
+    DECLARE v_prRec1 DOUBLE; DECLARE v_prRec2 DOUBLE; DECLARE v_prRec3 DOUBLE;
+    DECLARE v_prApp1 DOUBLE; DECLARE v_prApp2 DOUBLE; DECLARE v_prApp3 DOUBLE;
+
+    -- 보정용 직전값(누적치 3개)
+    DECLARE v_prTotActEng DOUBLE; DECLARE v_prTotRecEng DOUBLE; DECLARE v_prTotAppEng DOUBLE;
+
+    -- 평균/개수(순시치)
+    DECLARE v_avgV1n DOUBLE; DECLARE v_cntV1n BIGINT;
+    DECLARE v_avgV2n DOUBLE; DECLARE v_cntV2n BIGINT;
+    DECLARE v_avgV3n DOUBLE; DECLARE v_cntV3n BIGINT;
+
+    DECLARE v_avgI1  DOUBLE; DECLARE v_cntI1  BIGINT;
+    DECLARE v_avgI2  DOUBLE; DECLARE v_cntI2  BIGINT;
+    DECLARE v_avgI3  DOUBLE; DECLARE v_cntI3  BIGINT;
+
+    DECLARE v_avgAct1 DOUBLE; DECLARE v_cntAct1 BIGINT;
+    DECLARE v_avgAct2 DOUBLE; DECLARE v_cntAct2 BIGINT;
+    DECLARE v_avgAct3 DOUBLE; DECLARE v_cntAct3 BIGINT;
+
+    DECLARE v_avgRec1 DOUBLE; DECLARE v_cntRec1 BIGINT;
+    DECLARE v_avgRec2 DOUBLE; DECLARE v_cntRec2 BIGINT;
+    DECLARE v_avgRec3 DOUBLE; DECLARE v_cntRec3 BIGINT;
+
+    DECLARE v_avgApp1 DOUBLE; DECLARE v_cntApp1 BIGINT;
+    DECLARE v_avgApp2 DOUBLE; DECLARE v_cntApp2 BIGINT;
+    DECLARE v_avgApp3 DOUBLE; DECLARE v_cntApp3 BIGINT;
+
+    -- 누적치 증분 평균/개수
+    DECLARE v_avgDA_Act DOUBLE; DECLARE v_cntDA_Act BIGINT;
+    DECLARE v_avgDA_Rec DOUBLE; DECLARE v_cntDA_Rec BIGINT;
+    DECLARE v_avgDA_App DOUBLE; DECLARE v_cntDA_App BIGINT;
+
+    -- 최종 보정 결과(순시치 15개)
+    DECLARE v_newV1n DOUBLE; DECLARE v_newV2n DOUBLE; DECLARE v_newV3n DOUBLE;
+    DECLARE v_newI1  DOUBLE; DECLARE v_newI2  DOUBLE; DECLARE v_newI3  DOUBLE;
+    DECLARE v_newAct1 DOUBLE; DECLARE v_newAct2 DOUBLE; DECLARE v_newAct3 DOUBLE;
+    DECLARE v_newRec1 DOUBLE; DECLARE v_newRec2 DOUBLE; DECLARE v_newRec3 DOUBLE;
+    DECLARE v_newApp1 DOUBLE; DECLARE v_newApp2 DOUBLE; DECLARE v_newApp3 DOUBLE;
+
+    -- 최종 보정 결과(누적치 3개)
+    DECLARE v_newTotActEng DOUBLE; DECLARE v_newTotRecEng DOUBLE; DECLARE v_newTotAppEng DOUBLE;
+
+    -- 에너지 증분(이번)
+    DECLARE v_dAct DOUBLE; DECLARE v_dRec DOUBLE; DECLARE v_dApp DOUBLE;
+
+    -- 에러 시 롤백
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    /* 0) 테이블명 검증 */
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    START TRANSACTION;
+
+    /* 1) 스냅샷 로드 (행 잠금) */
+    SELECT
+      Prev_V1n, Prev_V2n, Prev_V3n,
+      Prev_I1, Prev_I2, Prev_I3,
+      Prev_Act1, Prev_Act2, Prev_Act3,
+      Prev_Rec1, Prev_Rec2, Prev_Rec3,
+      Prev_App1, Prev_App2, Prev_App3,
+      Prev_TotActEng, Prev_TotRecEng, Prev_TotAppEng,
+
+      Avg_V1n, Cnt_V1n, Avg_V2n, Cnt_V2n, Avg_V3n, Cnt_V3n,
+      Avg_I1,  Cnt_I1,  Avg_I2,  Cnt_I2,  Avg_I3,  Cnt_I3,
+      Avg_Act1, Cnt_Act1, Avg_Act2, Cnt_Act2, Avg_Act3, Cnt_Act3,
+      Avg_Rec1, Cnt_Rec1, Avg_Rec2, Cnt_Rec2, Avg_Rec3, Cnt_Rec3,
+      Avg_App1, Cnt_App1, Avg_App2, Cnt_App2, Avg_App3, Cnt_App3,
+
+      AvgDA_TotActEng, CntDA_TotActEng,
+      AvgDA_TotRecEng, CntDA_TotRecEng,
+      AvgDA_TotAppEng, CntDA_TotAppEng
+    INTO
+      v_prV1n, v_prV2n, v_prV3n,
+      v_prI1, v_prI2, v_prI3,
+      v_prAct1, v_prAct2, v_prAct3,
+      v_prRec1, v_prRec2, v_prRec3,
+      v_prApp1, v_prApp2, v_prApp3,
+      v_prTotActEng, v_prTotRecEng, v_prTotAppEng,
+
+      v_avgV1n, v_cntV1n, v_avgV2n, v_cntV2n, v_avgV3n, v_cntV3n,
+      v_avgI1,  v_cntI1,  v_avgI2,  v_cntI2,  v_avgI3,  v_cntI3,
+      v_avgAct1, v_cntAct1, v_avgAct2, v_cntAct2, v_avgAct3, v_cntAct3,
+      v_avgRec1, v_cntRec1, v_avgRec2, v_cntRec2, v_avgRec3, v_cntRec3,
+      v_avgApp1, v_cntApp1, v_avgApp2, v_cntApp2, v_avgApp3, v_cntApp3,
+
+      v_avgDA_Act, v_cntDA_Act,
+      v_avgDA_Rec, v_cntDA_Rec,
+      v_avgDA_App, v_cntDA_App
+    FROM LastElecSnapshot
+    WHERE TblName = p_TblName
+    FOR UPDATE;
+
+    SET v_has_snapshot = ROW_COUNT();
+
+    /* 2) 스냅샷 없으면: 직전값/평균 초기화 (Rec < p_Rec) */
+    IF v_has_snapshot = 0 THEN
+      -- (2-1) 직전값
+      SET @sql := CONCAT(
+        'SELECT ',
+        'V1n,V2n,V3n, I1,I2,I3, Act1,Act2,Act3, Rec1,Rec2,Rec3, App1,App2,App3, ',
+        'TotActEng, TotRecEng, TotAppEng ',
+        'INTO @prV1n,@prV2n,@prV3n, @prI1,@prI2,@prI3, @prAct1,@prAct2,@prAct3, ',
+             '@prRec1,@prRec2,@prRec3, @prApp1,@prApp2,@prApp3, ',
+             '@prTotActEng,@prTotRecEng,@prTotAppEng ',
+        'FROM `', p_TblName, '` WHERE Rec < ? ORDER BY Rec DESC LIMIT 1'
+      );
+      PREPARE s_prev FROM @sql; SET @p1 := p_Rec; EXECUTE s_prev USING @p1; DEALLOCATE PREPARE s_prev;
+
+      SET v_prV1n=@prV1n; SET v_prV2n=@prV2n; SET v_prV3n=@prV3n;
+      SET v_prI1=@prI1;   SET v_prI2=@prI2;   SET v_prI3=@prI3;
+      SET v_prAct1=@prAct1; SET v_prAct2=@prAct2; SET v_prAct3=@prAct3;
+      SET v_prRec1=@prRec1; SET v_prRec2=@prRec2; SET v_prRec3=@prRec3;
+      SET v_prApp1=@prApp1; SET v_prApp2=@prApp2; SET v_prApp3=@prApp3;
+      SET v_prTotActEng=@prTotActEng; SET v_prTotRecEng=@prTotRecEng; SET v_prTotAppEng=@prTotAppEng;
+
+      -- (2-2) 평균/개수 (전압은 음수 제외, 전류/Act/Rec/App은 음수 허용)
+      SET @sql := CONCAT(
+        'SELECT ',
+        'AVG(CASE WHEN V1n >= 0 THEN V1n END), COUNT(CASE WHEN V1n >= 0 THEN 1 END),',
+        'AVG(CASE WHEN V2n >= 0 THEN V2n END), COUNT(CASE WHEN V2n >= 0 THEN 1 END),',
+        'AVG(CASE WHEN V3n >= 0 THEN V3n END), COUNT(CASE WHEN V3n >= 0 THEN 1 END),',
+        'AVG(I1), COUNT(I1), AVG(I2), COUNT(I2), AVG(I3), COUNT(I3),',
+        'AVG(Act1), COUNT(Act1), AVG(Act2), COUNT(Act2), AVG(Act3), COUNT(Act3),',
+        'AVG(Rec1), COUNT(Rec1), AVG(Rec2), COUNT(Rec2), AVG(Rec3), COUNT(Rec3),',
+        'AVG(App1), COUNT(App1), AVG(App2), COUNT(App2), AVG(App3), COUNT(App3) ',
+        'INTO ',
+        '@avV1,@cnV1,@avV2,@cnV2,@avV3,@cnV3,',
+        '@avI1,@cnI1,@avI2,@cnI2,@avI3,@cnI3,',
+        '@avA1,@cnA1,@avA2,@cnA2,@avA3,@cnA3,',
+        '@avR1,@cnR1,@avR2,@cnR2,@avR3,@cnR3,',
+        '@avP1,@cnP1,@avP2,@cnP2,@avP3,@cnP3 ',
+        'FROM `', p_TblName, '` WHERE Rec < ?'
+      );
+      PREPARE s_avg FROM @sql; SET @p2 := p_Rec; EXECUTE s_avg USING @p2; DEALLOCATE PREPARE s_avg;
+
+      SET v_avgV1n=@avV1; SET v_cntV1n=@cnV1;
+      SET v_avgV2n=@avV2; SET v_cntV2n=@cnV2;
+      SET v_avgV3n=@avV3; SET v_cntV3n=@cnV3;
+
+      SET v_avgI1=@avI1;  SET v_cntI1=@cnI1;
+      SET v_avgI2=@avI2;  SET v_cntI2=@cnI2;
+      SET v_avgI3=@avI3;  SET v_cntI3=@cnI3;
+
+      SET v_avgAct1=@avA1; SET v_cntAct1=@cnA1;
+      SET v_avgAct2=@avA2; SET v_cntAct2=@cnA2;
+      SET v_avgAct3=@avA3; SET v_cntAct3=@cnA3;
+
+      SET v_avgRec1=@avR1; SET v_cntRec1=@cnR1;
+      SET v_avgRec2=@avR2; SET v_cntRec2=@cnR2;
+      SET v_avgRec3=@avR3; SET v_cntRec3=@cnR3;
+
+      SET v_avgApp1=@avP1; SET v_cntApp1=@cnP1;
+      SET v_avgApp2=@avP2; SET v_cntApp2=@cnP2;
+      SET v_avgApp3=@avP3; SET v_cntApp3=@cnP3;
+
+      -- (2-3) 누적치 증분 평균/개수 (양의 Δ만)
+      SET @sql := CONCAT(
+        'SELECT ',
+        'AVG(dAct), SUM(dAct IS NOT NULL), ',
+        'AVG(dRec), SUM(dRec IS NOT NULL), ',
+        'AVG(dApp), SUM(dApp IS NOT NULL) ',
+        'INTO @avAct, @cnAct, @avRec, @cnRec, @avApp, @cnApp ',
+        'FROM ( ',
+        '  SELECT ',
+        '    CASE WHEN @pA IS NULL OR TotActEng IS NULL THEN NULL ',
+        '         ELSE GREATEST(TotActEng - @pA, 0) END AS dAct, ',
+        '    CASE WHEN @pR IS NULL OR TotRecEng IS NULL THEN NULL ',
+        '         ELSE GREATEST(TotRecEng - @pR, 0) END AS dRec, ',
+        '    CASE WHEN @pP IS NULL OR TotAppEng IS NULL THEN NULL ',
+        '         ELSE GREATEST(TotAppEng - @pP, 0) END AS dApp, ',
+        '    @pA := TotActEng, @pR := TotRecEng, @pP := TotAppEng ',
+        '  FROM `', p_TblName, '`, ',
+        '       (SELECT @pA:=NULL, @pR:=NULL, @pP:=NULL) init ',
+        '  WHERE Rec < ? ORDER BY Rec ',
+        ') z'
+      );
+      PREPARE s_davg FROM @sql; SET @p3 := p_Rec; EXECUTE s_davg USING @p3; DEALLOCATE PREPARE s_davg;
+
+      SET v_avgDA_Act=@avAct; SET v_cntDA_Act=@cnAct;
+      SET v_avgDA_Rec=@avRec; SET v_cntDA_Rec=@cnRec;
+      SET v_avgDA_App=@avApp; SET v_cntDA_App=@cnApp;
+    END IF;
+
+    /* 3) 보정 규칙 적용 (평균×5배) */
+    -- 전압: NULL/음수 -> 직전, 평균*5배 급변 차단
+    SET v_newV1n = CASE
+      WHEN p_V1n IS NULL OR p_V1n < 0 THEN v_prV1n
+      WHEN v_avgV1n IS NOT NULL AND ABS(p_V1n) > v_k * ABS(v_avgV1n) THEN v_prV1n
+      ELSE p_V1n END;
+
+    SET v_newV2n = CASE
+      WHEN p_V2n IS NULL OR p_V2n < 0 THEN v_prV2n
+      WHEN v_avgV2n IS NOT NULL AND ABS(p_V2n) > v_k * ABS(v_avgV2n) THEN v_prV2n
+      ELSE p_V2n END;
+
+    SET v_newV3n = CASE
+      WHEN p_V3n IS NULL OR p_V3n < 0 THEN v_prV3n
+      WHEN v_avgV3n IS NOT NULL AND ABS(p_V3n) > v_k * ABS(v_avgV3n) THEN v_prV3n
+      ELSE p_V3n END;
+
+    -- 전류: NULL -> 직전, 음수 허용, 평균*5배 급변 차단
+    SET v_newI1 = CASE
+      WHEN p_I1 IS NULL THEN v_prI1
+      WHEN v_avgI1 IS NOT NULL AND ABS(p_I1) > v_k * ABS(v_avgI1) THEN v_prI1
+      ELSE p_I1 END;
+
+    SET v_newI2 = CASE
+      WHEN p_I2 IS NULL THEN v_prI2
+      WHEN v_avgI2 IS NOT NULL AND ABS(p_I2) > v_k * ABS(v_avgI2) THEN v_prI2
+      ELSE p_I2 END;
+
+    SET v_newI3 = CASE
+      WHEN p_I3 IS NULL THEN v_prI3
+      WHEN v_avgI3 IS NOT NULL AND ABS(p_I3) > v_k * ABS(v_avgI3) THEN v_prI3
+      ELSE p_I3 END;
+
+    -- Act/Rec/App(순시치): NULL -> 직전, 음수 허용, 평균*5배 급변 차단
+    SET v_newAct1 = CASE
+      WHEN p_Act1 IS NULL THEN v_prAct1
+      WHEN v_avgAct1 IS NOT NULL AND ABS(p_Act1) > v_k * ABS(v_avgAct1) THEN v_prAct1
+      ELSE p_Act1 END;
+    SET v_newAct2 = CASE
+      WHEN p_Act2 IS NULL THEN v_prAct2
+      WHEN v_avgAct2 IS NOT NULL AND ABS(p_Act2) > v_k * ABS(v_avgAct2) THEN v_prAct2
+      ELSE p_Act2 END;
+    SET v_newAct3 = CASE
+      WHEN p_Act3 IS NULL THEN v_prAct3
+      WHEN v_avgAct3 IS NOT NULL AND ABS(p_Act3) > v_k * ABS(v_avgAct3) THEN v_prAct3
+      ELSE p_Act3 END;
+
+    SET v_newRec1 = CASE
+      WHEN p_Rec1 IS NULL THEN v_prRec1
+      WHEN v_avgRec1 IS NOT NULL AND ABS(p_Rec1) > v_k * ABS(v_avgRec1) THEN v_prRec1
+      ELSE p_Rec1 END;
+    SET v_newRec2 = CASE
+      WHEN p_Rec2 IS NULL THEN v_prRec2
+      WHEN v_avgRec2 IS NOT NULL AND ABS(p_Rec2) > v_k * ABS(v_avgRec2) THEN v_prRec2
+      ELSE p_Rec2 END;
+    SET v_newRec3 = CASE
+      WHEN p_Rec3 IS NULL THEN v_prRec3
+      WHEN v_avgRec3 IS NOT NULL AND ABS(p_Rec3) > v_k * ABS(v_avgRec3) THEN v_prRec3
+      ELSE p_Rec3 END;
+
+    SET v_newApp1 = CASE
+      WHEN p_App1 IS NULL THEN v_prApp1
+      WHEN v_avgApp1 IS NOT NULL AND ABS(p_App1) > v_k * ABS(v_avgApp1) THEN v_prApp1
+      ELSE p_App1 END;
+    SET v_newApp2 = CASE
+      WHEN p_App2 IS NULL THEN v_prApp2
+      WHEN v_avgApp2 IS NOT NULL AND ABS(p_App2) > v_k * ABS(v_avgApp2) THEN v_prApp2
+      ELSE p_App2 END;
+    SET v_newApp3 = CASE
+      WHEN p_App3 IS NULL THEN v_prApp3
+      WHEN v_avgApp3 IS NOT NULL AND ABS(p_App3) > v_k * ABS(v_avgApp3) THEN v_prApp3
+      ELSE p_App3 END;
+
+    -- 누적치: NULL -> 직전, 감소 금지, 증분 > 평균증분×5 → 직전값
+    SET v_newTotActEng = CASE
+      WHEN p_TotActEng IS NULL THEN v_prTotActEng
+      WHEN v_prTotActEng IS NOT NULL AND p_TotActEng < v_prTotActEng THEN v_prTotActEng
+      WHEN v_prTotActEng IS NOT NULL AND v_avgDA_Act IS NOT NULL
+           AND (p_TotActEng - v_prTotActEng) > v_k * v_avgDA_Act THEN v_prTotActEng
+      ELSE p_TotActEng END;
+
+    SET v_newTotRecEng = CASE
+      WHEN p_TotRecEng IS NULL THEN v_prTotRecEng
+      WHEN v_prTotRecEng IS NOT NULL AND p_TotRecEng < v_prTotRecEng THEN v_prTotRecEng
+      WHEN v_prTotRecEng IS NOT NULL AND v_avgDA_Rec IS NOT NULL
+           AND (p_TotRecEng - v_prTotRecEng) > v_k * v_avgDA_Rec THEN v_prTotRecEng
+      ELSE p_TotRecEng END;
+
+    SET v_newTotAppEng = CASE
+      WHEN p_TotAppEng IS NULL THEN v_prTotAppEng
+      WHEN v_prTotAppEng IS NOT NULL AND p_TotAppEng < v_prTotAppEng THEN v_prTotAppEng
+      WHEN v_prTotAppEng IS NOT NULL AND v_avgDA_App IS NOT NULL
+           AND (p_TotAppEng - v_prTotAppEng) > v_k * v_avgDA_App THEN v_prTotAppEng
+      ELSE p_TotAppEng END;
+
+   /* 4) 본 테이블 INSERT (동적 테이블명) — MySQL 5.7: PREPARE는 @변수만 허용 */
+    SET @sql := CONCAT(
+      'INSERT INTO `', p_TblName, '` (',
+      'Rec, V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, ',
+      'App1, App2, App3, pf1, pf2, pf3, Ang1, Ang2, Ang3, V12, V23, V31, ',
+      'Freq, TotAct, TotRec, TotApp, TotPF, TotAng, SumI, AvgVLN, AvgVLL, ',
+      'AvgI, INeut, ThdV1, ThdV2, ThdV3, ThdI1, ThdI2, ThdI3, ThdVAvg, ThdIAvg, ',
+      'TotActEng, TotRecEng, TotAppEng) ',
+      'VALUES (',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?,',
+      '?, ?, ?)'
+    );
+
+    /* USING에 쓸 @변수 매핑 (보정된 최종값 기준) */
+    SET @p_Rec  = p_Rec;
+
+    -- 보정 적용 항목 (전압, 전류, Act/Rec/App)
+    SET @p_V1n  = v_newV1n;  SET @p_V2n  = v_newV2n;  SET @p_V3n  = v_newV3n;
+    SET @p_I1   = v_newI1;   SET @p_I2   = v_newI2;   SET @p_I3   = v_newI3;
+    SET @p_Act1 = v_newAct1; SET @p_Act2 = v_newAct2; SET @p_Act3 = v_newAct3;
+    SET @p_Rec1 = v_newRec1; SET @p_Rec2 = v_newRec2; SET @p_Rec3 = v_newRec3;
+    SET @p_App1 = v_newApp1; SET @p_App2 = v_newApp2; SET @p_App3 = v_newApp3;
+
+    -- 보정하지 않는 항목은 입력 그대로 사용
+    SET @p_pf1  = p_pf1;     SET @p_pf2  = p_pf2;     SET @p_pf3  = p_pf3;
+    SET @p_Ang1 = p_Ang1;    SET @p_Ang2 = p_Ang2;    SET @p_Ang3 = p_Ang3;
+    SET @p_V12  = p_V12;     SET @p_V23  = p_V23;     SET @p_V31  = p_V31;
+
+    SET @p_Freq   = p_Freq;
+    SET @p_TotAct = p_TotAct; SET @p_TotRec = p_TotRec;
+    SET @p_TotApp = p_TotApp; SET @p_TotPF  = p_TotPF; SET @p_TotAng = p_TotAng;
+
+    SET @p_SumI   = p_SumI;
+    SET @p_AvgVLN = p_AvgVLN; SET @p_AvgVLL = p_AvgVLL;
+    SET @p_AvgI   = p_AvgI;   SET @p_INeut  = p_INeut;
+
+    SET @p_ThdV1 = p_ThdV1; SET @p_ThdV2 = p_ThdV2; SET @p_ThdV3 = p_ThdV3;
+    SET @p_ThdI1 = p_ThdI1; SET @p_ThdI2 = p_ThdI2; SET @p_ThdI3 = p_ThdI3;
+    SET @p_ThdVAvg = p_ThdVAvg; SET @p_ThdIAvg = p_ThdIAvg;
+
+    -- 누적 에너지는 보정 적용
+    SET @p_TotActEng = v_newTotActEng;
+    SET @p_TotRecEng = v_newTotRecEng;
+    SET @p_TotAppEng = v_newTotAppEng;
+
+    /* 실행 */
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+      @p_Rec,
+      @p_V1n, @p_V2n, @p_V3n,
+      @p_I1, @p_I2, @p_I3,
+      @p_Act1, @p_Act2, @p_Act3,
+      @p_Rec1, @p_Rec2, @p_Rec3,
+      @p_App1, @p_App2, @p_App3,
+      @p_pf1, @p_pf2, @p_pf3,
+      @p_Ang1, @p_Ang2, @p_Ang3,
+      @p_V12, @p_V23, @p_V31,
+      @p_Freq, @p_TotAct, @p_TotRec, @p_TotApp, @p_TotPF, @p_TotAng,
+      @p_SumI, @p_AvgVLN, @p_AvgVLL,
+      @p_AvgI, @p_INeut,
+      @p_ThdV1, @p_ThdV2, @p_ThdV3, @p_ThdI1, @p_ThdI2, @p_ThdI3, @p_ThdVAvg, @p_ThdIAvg,
+      @p_TotActEng, @p_TotRecEng, @p_TotAppEng;
+    DEALLOCATE PREPARE stmt;
+
+    /* 5) 평균/개수 업데이트 (증분 평균) */
+    -- 전압(음수 제외)
+    SET v_cntV1n = IFNULL(v_cntV1n,0) + IF(v_newV1n IS NULL OR v_newV1n < 0, 0, 1);
+    SET v_avgV1n = CASE
+      WHEN v_newV1n IS NULL OR v_newV1n < 0 THEN v_avgV1n
+      WHEN v_avgV1n IS NULL OR v_cntV1n = 1 THEN v_newV1n
+      ELSE ((v_avgV1n * (v_cntV1n-1)) + v_newV1n) / v_cntV1n END;
+
+    SET v_cntV2n = IFNULL(v_cntV2n,0) + IF(v_newV2n IS NULL OR v_newV2n < 0, 0, 1);
+    SET v_avgV2n = CASE
+      WHEN v_newV2n IS NULL OR v_newV2n < 0 THEN v_avgV2n
+      WHEN v_avgV2n IS NULL OR v_cntV2n = 1 THEN v_newV2n
+      ELSE ((v_avgV2n * (v_cntV2n-1)) + v_newV2n) / v_cntV2n END;
+
+    SET v_cntV3n = IFNULL(v_cntV3n,0) + IF(v_newV3n IS NULL OR v_newV3n < 0, 0, 1);
+    SET v_avgV3n = CASE
+      WHEN v_newV3n IS NULL OR v_newV3n < 0 THEN v_avgV3n
+      WHEN v_avgV3n IS NULL OR v_cntV3n = 1 THEN v_newV3n
+      ELSE ((v_avgV3n * (v_cntV3n-1)) + v_newV3n) / v_cntV3n END;
+
+    -- 전류/Act/Rec/App (음수 허용, NULL만 제외)
+    SET v_cntI1 = IFNULL(v_cntI1,0) + IF(v_newI1 IS NULL, 0, 1);
+    SET v_avgI1 = CASE
+      WHEN v_newI1 IS NULL THEN v_avgI1
+      WHEN v_avgI1 IS NULL OR v_cntI1 = 1 THEN v_newI1
+      ELSE ((v_avgI1 * (v_cntI1-1)) + v_newI1) / v_cntI1 END;
+
+    SET v_cntI2 = IFNULL(v_cntI2,0) + IF(v_newI2 IS NULL, 0, 1);
+    SET v_avgI2 = CASE
+      WHEN v_newI2 IS NULL THEN v_avgI2
+      WHEN v_avgI2 IS NULL OR v_cntI2 = 1 THEN v_newI2
+      ELSE ((v_avgI2 * (v_cntI2-1)) + v_newI2) / v_cntI2 END;
+
+    SET v_cntI3 = IFNULL(v_cntI3,0) + IF(v_newI3 IS NULL, 0, 1);
+    SET v_avgI3 = CASE
+      WHEN v_newI3 IS NULL THEN v_avgI3
+      WHEN v_avgI3 IS NULL OR v_cntI3 = 1 THEN v_newI3
+      ELSE ((v_avgI3 * (v_cntI3-1)) + v_newI3) / v_cntI3 END;
+
+    -- Act
+    SET v_cntAct1 = IFNULL(v_cntAct1,0) + IF(v_newAct1 IS NULL, 0, 1);
+    SET v_avgAct1 = CASE
+      WHEN v_newAct1 IS NULL THEN v_avgAct1
+      WHEN v_avgAct1 IS NULL OR v_cntAct1 = 1 THEN v_newAct1
+      ELSE ((v_avgAct1 * (v_cntAct1-1)) + v_newAct1) / v_cntAct1 END;
+
+    SET v_cntAct2 = IFNULL(v_cntAct2,0) + IF(v_newAct2 IS NULL, 0, 1);
+    SET v_avgAct2 = CASE
+      WHEN v_newAct2 IS NULL THEN v_avgAct2
+      WHEN v_avgAct2 IS NULL OR v_cntAct2 = 1 THEN v_newAct2
+      ELSE ((v_avgAct2 * (v_cntAct2-1)) + v_newAct2) / v_cntAct2 END;
+
+    SET v_cntAct3 = IFNULL(v_cntAct3,0) + IF(v_newAct3 IS NULL, 0, 1);
+    SET v_avgAct3 = CASE
+      WHEN v_newAct3 IS NULL THEN v_avgAct3
+      WHEN v_avgAct3 IS NULL OR v_cntAct3 = 1 THEN v_newAct3
+      ELSE ((v_avgAct3 * (v_cntAct3-1)) + v_newAct3) / v_cntAct3 END;
+
+    -- Rec
+    SET v_cntRec1 = IFNULL(v_cntRec1,0) + IF(v_newRec1 IS NULL, 0, 1);
+    SET v_avgRec1 = CASE
+      WHEN v_newRec1 IS NULL THEN v_avgRec1
+      WHEN v_avgRec1 IS NULL OR v_cntRec1 = 1 THEN v_newRec1
+      ELSE ((v_avgRec1 * (v_cntRec1-1)) + v_newRec1) / v_cntRec1 END;
+
+    SET v_cntRec2 = IFNULL(v_cntRec2,0) + IF(v_newRec2 IS NULL, 0, 1);
+    SET v_avgRec2 = CASE
+      WHEN v_newRec2 IS NULL THEN v_avgRec2
+      WHEN v_avgRec2 IS NULL OR v_cntRec2 = 1 THEN v_newRec2
+      ELSE ((v_avgRec2 * (v_cntRec2-1)) + v_newRec2) / v_cntRec2 END;
+
+    SET v_cntRec3 = IFNULL(v_cntRec3,0) + IF(v_newRec3 IS NULL, 0, 1);
+    SET v_avgRec3 = CASE
+      WHEN v_newRec3 IS NULL THEN v_avgRec3
+      WHEN v_avgRec3 IS NULL OR v_cntRec3 = 1 THEN v_newRec3
+      ELSE ((v_avgRec3 * (v_cntRec3-1)) + v_newRec3) / v_cntRec3 END;
+
+    -- App
+    SET v_cntApp1 = IFNULL(v_cntApp1,0) + IF(v_newApp1 IS NULL, 0, 1);
+    SET v_avgApp1 = CASE
+      WHEN v_newApp1 IS NULL THEN v_avgApp1
+      WHEN v_avgApp1 IS NULL OR v_cntApp1 = 1 THEN v_newApp1
+      ELSE ((v_avgApp1 * (v_cntApp1-1)) + v_newApp1) / v_cntApp1 END;
+
+    SET v_cntApp2 = IFNULL(v_cntApp2,0) + IF(v_newApp2 IS NULL, 0, 1);
+    SET v_avgApp2 = CASE
+      WHEN v_newApp2 IS NULL THEN v_avgApp2
+      WHEN v_avgApp2 IS NULL OR v_cntApp2 = 1 THEN v_newApp2
+      ELSE ((v_avgApp2 * (v_cntApp2-1)) + v_newApp2) / v_cntApp2 END;
+
+    SET v_cntApp3 = IFNULL(v_cntApp3,0) + IF(v_newApp3 IS NULL, 0, 1);
+    SET v_avgApp3 = CASE
+      WHEN v_newApp3 IS NULL THEN v_avgApp3
+      WHEN v_avgApp3 IS NULL OR v_cntApp3 = 1 THEN v_newApp3
+      ELSE ((v_avgApp3 * (v_cntApp3-1)) + v_newApp3) / v_cntApp3 END;
+
+    -- 누적치 증분 평균/개수 (양의 Δ만)
+    SET v_dAct = CASE
+        WHEN v_newTotActEng IS NOT NULL AND v_prTotActEng IS NOT NULL
+             AND v_newTotActEng >= v_prTotActEng THEN v_newTotActEng - v_prTotActEng
+        ELSE NULL END;
+    IF v_dAct IS NOT NULL THEN
+      SET v_cntDA_Act = IFNULL(v_cntDA_Act,0) + 1;
+      SET v_avgDA_Act = CASE
+        WHEN v_avgDA_Act IS NULL OR v_cntDA_Act=1 THEN v_dAct
+        ELSE ((v_avgDA_Act*(v_cntDA_Act-1))+v_dAct)/v_cntDA_Act END;
+    END IF;
+
+    SET v_dRec = CASE
+        WHEN v_newTotRecEng IS NOT NULL AND v_prTotRecEng IS NOT NULL
+             AND v_newTotRecEng >= v_prTotRecEng THEN v_newTotRecEng - v_prTotRecEng
+        ELSE NULL END;
+    IF v_dRec IS NOT NULL THEN
+      SET v_cntDA_Rec = IFNULL(v_cntDA_Rec,0) + 1;
+      SET v_avgDA_Rec = CASE
+        WHEN v_avgDA_Rec IS NULL OR v_cntDA_Rec=1 THEN v_dRec
+        ELSE ((v_avgDA_Rec*(v_cntDA_Rec-1))+v_dRec)/v_cntDA_Rec END;
+    END IF;
+
+    SET v_dApp = CASE
+        WHEN v_newTotAppEng IS NOT NULL AND v_prTotAppEng IS NOT NULL
+             AND v_newTotAppEng >= v_prTotAppEng THEN v_newTotAppEng - v_prTotAppEng
+        ELSE NULL END;
+    IF v_dApp IS NOT NULL THEN
+      SET v_cntDA_App = IFNULL(v_cntDA_App,0) + 1;
+      SET v_avgDA_App = CASE
+        WHEN v_avgDA_App IS NULL OR v_cntDA_App=1 THEN v_dApp
+        ELSE ((v_avgDA_App*(v_cntDA_App-1))+v_dApp)/v_cntDA_App END;
+    END IF;
+
+    /* 6) 스냅샷 upsert */
+    INSERT INTO LastElecSnapshot (
+      TblName, LastRec,
+      Prev_V1n,Prev_V2n,Prev_V3n,
+      Prev_I1,Prev_I2,Prev_I3,
+      Prev_Act1,Prev_Act2,Prev_Act3,
+      Prev_Rec1,Prev_Rec2,Prev_Rec3,
+      Prev_App1,Prev_App2,Prev_App3,
+      Prev_TotActEng, Prev_TotRecEng, Prev_TotAppEng,
+
+      Avg_V1n, Cnt_V1n, Avg_V2n, Cnt_V2n, Avg_V3n, Cnt_V3n,
+      Avg_I1,  Cnt_I1,  Avg_I2,  Cnt_I2,  Avg_I3,  Cnt_I3,
+      Avg_Act1, Cnt_Act1, Avg_Act2, Cnt_Act2, Avg_Act3, Cnt_Act3,
+      Avg_Rec1, Cnt_Rec1, Avg_Rec2, Cnt_Rec2, Avg_Rec3, Cnt_Rec3,
+      Avg_App1, Cnt_App1, Avg_App2, Cnt_App2, Avg_App3, Cnt_App3,
+
+      AvgDA_TotActEng, CntDA_TotActEng,
+      AvgDA_TotRecEng, CntDA_TotRecEng,
+      AvgDA_TotAppEng, CntDA_TotAppEng
+    ) VALUES (
+      p_TblName, p_Rec,
+      v_newV1n,v_newV2n,v_newV3n,
+      v_newI1,v_newI2,v_newI3,
+      v_newAct1,v_newAct2,v_newAct3,
+      v_newRec1,v_newRec2,v_newRec3,
+      v_newApp1,v_newApp2,v_newApp3,
+      v_newTotActEng, v_newTotRecEng, v_newTotAppEng,
+
+      v_avgV1n, v_cntV1n, v_avgV2n, v_cntV2n, v_avgV3n, v_cntV3n,
+      v_avgI1,  v_cntI1,  v_avgI2,  v_cntI2,  v_avgI3,  v_cntI3,
+      v_avgAct1, v_cntAct1, v_avgAct2, v_cntAct2, v_avgAct3, v_cntAct3,
+      v_avgRec1, v_cntRec1, v_avgRec2, v_cntRec2, v_avgRec3, v_cntRec3,
+      v_avgApp1, v_cntApp1, v_avgApp2, v_cntApp2, v_avgApp3, v_cntApp3,
+
+      v_avgDA_Act, v_cntDA_Act,
+      v_avgDA_Rec, v_cntDA_Rec,
+      v_avgDA_App, v_cntDA_App
+    )
+    ON DUPLICATE KEY UPDATE
+      LastRec = VALUES(LastRec),
+
+      Prev_V1n = VALUES(Prev_V1n), Prev_V2n = VALUES(Prev_V2n), Prev_V3n = VALUES(Prev_V3n),
+      Prev_I1  = VALUES(Prev_I1),  Prev_I2  = VALUES(Prev_I2),  Prev_I3  = VALUES(Prev_I3),
+      Prev_Act1= VALUES(Prev_Act1),Prev_Act2= VALUES(Prev_Act2),Prev_Act3= VALUES(Prev_Act3),
+      Prev_Rec1= VALUES(Prev_Rec1),Prev_Rec2= VALUES(Prev_Rec2),Prev_Rec3= VALUES(Prev_Rec3),
+      Prev_App1= VALUES(Prev_App1),Prev_App2= VALUES(Prev_App2),Prev_App3= VALUES(Prev_App3),
+
+      Prev_TotActEng = VALUES(Prev_TotActEng),
+      Prev_TotRecEng = VALUES(Prev_TotRecEng),
+      Prev_TotAppEng = VALUES(Prev_TotAppEng),
+
+      Avg_V1n = VALUES(Avg_V1n), Cnt_V1n = VALUES(Cnt_V1n),
+      Avg_V2n = VALUES(Avg_V2n), Cnt_V2n = VALUES(Cnt_V2n),
+      Avg_V3n = VALUES(Avg_V3n), Cnt_V3n = VALUES(Cnt_V3n),
+
+      Avg_I1  = VALUES(Avg_I1),  Cnt_I1  = VALUES(Cnt_I1),
+      Avg_I2  = VALUES(Avg_I2),  Cnt_I2  = VALUES(Cnt_I2),
+      Avg_I3  = VALUES(Avg_I3),  Cnt_I3  = VALUES(Cnt_I3),
+
+      Avg_Act1 = VALUES(Avg_Act1), Cnt_Act1 = VALUES(Cnt_Act1),
+      Avg_Act2 = VALUES(Avg_Act2), Cnt_Act2 = VALUES(Cnt_Act2),
+      Avg_Act3 = VALUES(Avg_Act3), Cnt_Act3 = VALUES(Cnt_Act3),
+
+      Avg_Rec1 = VALUES(Avg_Rec1), Cnt_Rec1 = VALUES(Cnt_Rec1),
+      Avg_Rec2 = VALUES(Avg_Rec2), Cnt_Rec2 = VALUES(Cnt_Rec2),
+      Avg_Rec3 = VALUES(Avg_Rec3), Cnt_Rec3 = VALUES(Cnt_Rec3),
+
+      Avg_App1 = VALUES(Avg_App1), Cnt_App1 = VALUES(Cnt_App1),
+      Avg_App2 = VALUES(Avg_App2), Cnt_App2 = VALUES(Cnt_App2),
+      Avg_App3 = VALUES(Avg_App3), Cnt_App3 = VALUES(Cnt_App3),
+
+      AvgDA_TotActEng = VALUES(AvgDA_TotActEng), CntDA_TotActEng = VALUES(CntDA_TotActEng),
+      AvgDA_TotRecEng = VALUES(AvgDA_TotRecEng), CntDA_TotRecEng = VALUES(CntDA_TotRecEng),
+      AvgDA_TotAppEng = VALUES(AvgDA_TotAppEng), CntDA_TotAppEng = VALUES(CntDA_TotAppEng);
+
+    COMMIT;
+END;
+위의 코드는 델파이로 부터 데이터를 전달받아 특정한 테이블에 전력데이터를 저장하는 mysql 5.7 저장 프로시저 입니다
+이 프로시저에는 만일 데이터 수집이 안될 경우(null) 이값을 보정하는 과정도 포함되어 있습니다. 
+보정 대상 컬럼은 V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, App1, App2, App3: Single; 과 
+TotActEng, TotRecEng, TotAppEng: Single; 입니다 
+TotActEng, TotRecEng, TotAppEng: 는 누적값이며, 그외는 모두 순시치입니다.
+
+위의 코드에서 보정 규칙을 변경하여 다시 작성하고자 합니다
+
+기존보정 규칙은 제거하고 새로 정한 보정 규칙은 다음과  같습니다
+
+1. 현재의 데이터가 Null 이면 직전의 데이터를 가져옴
+2. 1.의 경우에서 직전의 데이터가 Null 이면 현재의 데이터도 null로 처리함
+3. 스냅샷은 사용하지 않습니다
+
+누적값의 경우에는 위의 조건에 더해
+
+4. 누적값의 경우에는 현재값이 직전 데이터 보다 작으면 직전의 데이터를 가져옵니다.
+5. 직전의 데이터를 가져오는 조건은 직전과 현재의 시간차가 2분 이내 일때만 처리합니다. 
+    그렇지 않으면 현재의 데이터를 모두 그대로 사용합니다 
+
+
+

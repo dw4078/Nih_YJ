@@ -1,0 +1,351 @@
+unit GridToChart_Demo;
+{$I TeeDefs.inc}
+
+interface
+
+uses
+  {$IFNDEF LINUX}
+  Windows, Messages,
+  {$ENDIF}
+  SysUtils, Classes,
+  {$IFDEF CLX}
+  QGraphics, QControls, QForms, QDialogs, QGrids, QStdCtrls, QExtCtrls,
+  {$ELSE}
+  Graphics, Controls, Forms, Dialogs, Grids, StdCtrls, ExtCtrls,
+  {$ENDIF}
+  TeeProcs, TeEngine, Chart, Series, TeeTools, TeeDragPoint;
+
+type
+  TGridToChartDemo = class(TForm)
+    Memo1: TMemo;
+    StringGrid1: TStringGrid;
+    Splitter1: TSplitter;
+    Chart1: TChart;
+    ChartTool1: TDragPointTool;
+    procedure FormCreate(Sender: TObject);
+    procedure StringGrid1SetEditText(Sender: TObject; ACol, ARow: Integer;
+      const Value: String);
+    procedure Chart1ClickSeries(Sender: TCustomChart; Series: TChartSeries;
+      ValueIndex: Integer; Button: TMouseButton; Shift: TShiftState; X,
+      Y: Integer);
+    procedure ChartTool1DragPoint(Sender: TDragPointTool; Index: Integer);
+    procedure Chart1ClickLegend(Sender: TCustomChart; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+implementation
+
+{$IFNDEF CLX}
+{$R *.dfm}
+{$ELSE}
+{$R *.xfm}
+{$ENDIF}
+
+// Creates Series and fills them with data from Grid parameter.
+// "SeriesClass" parameter specifies chart style.
+procedure GridToChart(Grid:TStringGrid; Chart:TCustomChart; SeriesClass:TChartSeriesClass=nil);
+var tmp : TChartSeries;
+    tmpCol, tmpRow : Integer;
+begin
+  if SeriesClass=nil then SeriesClass:=TBarSeries;
+  Chart.FreeAllSeries;
+
+  with Grid do
+  begin
+    for tmpCol:=ColCount-1 downto 1 do
+    begin
+      tmp:=SeriesClass.Create(nil);
+      with tmp do
+      begin
+        Title:=Cells[tmpCol,0];
+        Marks.Visible:=False;
+        Marks.Style:=smsValue;
+        Pen.Visible:=False;
+        ParentChart:=Chart;
+      end;
+
+      for tmpRow:=1 to RowCount-1 do
+          tmp.Add(StrToFloat(Cells[tmpCol,tmpRow]),Cells[0,tmpRow]);
+    end;
+  end;
+end;
+
+procedure TGridToChartDemo.FormCreate(Sender: TObject);
+var t : Integer;
+    Continent : Integer;
+    Month     : Integer;
+begin
+  // Fill grid with sample data...
+  with StringGrid1 do
+  begin
+    RowCount:=13;
+    ColCount:=4;
+
+    for t:=1 to 12 do
+        Cells[0,t]:={$IFDEF D15}FormatSettings.{$ENDIF}ShortMonthNames[t];
+
+    Cells[1,0]:='Africa';
+    Cells[2,0]:='America';
+    Cells[3,0]:='Asia';
+
+    for Continent:=1 to 3 do
+        for Month:=1 to 12 do
+            Cells[Continent,Month]:=IntToStr(Random(1000));
+  end;
+
+
+  // Fill chart with grid
+  GridToChart(StringGrid1,Chart1);
+
+  // Cosmetic change:
+  if Chart1.SeriesCount>0 then
+     (Chart1[0] as TBarSeries).MultiBar:=mbNone;
+
+  Chart1.Legend.Inverted:=True;
+end;
+
+// This grid event is used to change chart when grid cell is edited.
+procedure TGridToChartDemo.StringGrid1SetEditText(Sender: TObject; ACol,
+  ARow: Integer; const Value: String);
+var Series : TChartSeries;
+begin
+  if Showing then
+  begin
+    Series:=Chart1[StringGrid1.ColCount-ACol-1];
+    Series.MandatoryValueList[ARow-1]:=StrToFloatDef(StringGrid1.Cells[ACol,ARow],0);
+    Series.Repaint;
+  end;
+end;
+
+procedure TGridToChartDemo.Chart1ClickSeries(Sender: TCustomChart;
+  Series: TChartSeries; ValueIndex: Integer; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+var t : Integer;
+begin
+  ChartTool1.Series:=Series;
+  // Hide all series marks
+  for t:=0 to Chart1.SeriesCount-1 do Chart1[t].Marks.Visible:=False;
+
+  // show clicked series marks
+  Series.Marks.Visible:=True;
+end;
+
+// When a chart point is dragged, change StringGrid cell text...
+procedure TGridToChartDemo.ChartTool1DragPoint(Sender: TDragPointTool;
+  Index: Integer);
+var ACol, ARow:Integer;
+begin
+  if StringGrid1.EditorMode then StringGrid1.EditorMode:=False;
+
+  ACol:=StringGrid1.ColCount-Chart1.SeriesList.IndexOf(Sender.Series)-1;
+  ARow:=Index+1;
+
+  StringGrid1.Cells[ACol,ARow]:=FloatToStr(Round(Sender.Series.MandatoryValueList[ARow-1]));
+  StringGrid1.Repaint;
+end;
+
+procedure TGridToChartDemo.Chart1ClickLegend(Sender: TCustomChart;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Sender.Legend.Inverted:=not Sender.Legend.Inverted;
+end;
+
+initialization
+  RegisterClass(TGridToChartDemo);
+end.
+
+
+
+object GridToChartDemo: TGridToChartDemo
+  Left = 192
+  Top = 107
+  Width = 462
+  Height = 341
+  Color = clBtnFace
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -11
+  Font.Name = 'MS Sans Serif'
+  Font.Style = []
+  OldCreateOrder = False
+  OnCreate = FormCreate
+  PixelsPerInch = 96
+  TextHeight = 13
+  object Splitter1: TSplitter
+    Left = 185
+    Top = 49
+    Height = 254
+  end
+  object Memo1: TMemo
+    Left = 0
+    Top = 0
+    Width = 446
+    Height = 49
+    Align = alTop
+    Lines.Strings = (
+      
+        'A small procedure "GridToChart" converts a grid into chart serie' +
+        's.'
+      ''
+      'Using a grid event, modifications are automatically refreshed.')
+    ReadOnly = True
+    TabOrder = 1
+  end
+  object StringGrid1: TStringGrid
+    Left = 0
+    Top = 49
+    Width = 185
+    Height = 254
+    Align = alLeft
+    ColCount = 6
+    DefaultColWidth = 40
+    DefaultRowHeight = 18
+    RowCount = 13
+    Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goRowSizing, goColSizing, goEditing, goAlwaysShowEditor]
+    TabOrder = 0
+    OnSetEditText = StringGrid1SetEditText
+  end
+  object Chart1: TChart
+    Left = 188
+    Top = 49
+    Width = 258
+    Height = 254
+    BackWall.Size = 5
+    BackWall.Transparent = False
+    BottomWall.Size = 5
+    LeftWall.Color = clWhite
+    LeftWall.Size = 5
+    Legend.Alignment = laBottom
+    Legend.MaxNumRows = 0
+    Title.Text.Strings = (
+      'TChart')
+    Title.Visible = False
+    OnClickLegend = Chart1ClickLegend
+    OnClickSeries = Chart1ClickSeries
+    Chart3DPercent = 50
+    Align = alClient
+    TabOrder = 2
+    object ChartTool1: TDragPointTool
+      DragStyle = dsY
+      OnDragPoint = ChartTool1DragPoint
+    end
+  end
+end
+
+
+
+unit Print_PreviewDialog;
+{$I TeeDefs.inc}
+
+interface
+
+uses
+  {$IFNDEF LINUX}
+  Windows, Messages,
+  {$ENDIF}
+  SysUtils, Classes,
+  {$IFDEF CLX}
+  QGraphics, QControls, QForms, QDialogs, QExtCtrls, QStdCtrls, QComCtrls,
+  {$ELSE}
+  Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, ComCtrls,
+  {$ENDIF}
+  Base, TeEngine, Series, TeeProcs, Chart, TeeEdit;
+
+type
+  TPrintPreviewDialog = class(TBaseForm)
+    Button1: TButton;
+    Series1: TBarSeries;
+    ChartPreviewer1: TChartPreviewer;
+    procedure Button1Click(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+implementation
+
+{$IFNDEF CLX}
+{$R *.DFM}
+{$ELSE}
+{$R *.xfm}
+{$ENDIF}
+
+procedure TPrintPreviewDialog.Button1Click(Sender: TObject);
+begin
+  ChartPreviewer1.Execute;
+end;
+
+procedure TPrintPreviewDialog.FormCreate(Sender: TObject);
+begin
+  inherited;
+  Series1.FillSampleValues(6);
+end;
+
+initialization
+  RegisterClass(TPrintPreviewDialog);
+end.
+
+
+inherited PrintPreviewDialog: TPrintPreviewDialog
+  OnCreate = FormCreate
+  PixelsPerInch = 96
+  TextHeight = 13
+  inherited Memo1: TMemo
+    Lines.Strings = (
+      
+        'The Print Preview dialog displays a TeeChart over a printer pape' +
+        #39'r'
+      
+        'and allows customization of printing parameters like choosing th' +
+        #39'e'
+      
+        'printer and printer settings, changing margins and chart positio' +
+        'n, '
+      'paper orientation and detail resolution.')
+  end
+  inherited Chart1: TChart
+    Chart3DPercent = 20
+    PrintMargins = (
+      15
+      30
+      15
+      30)
+    object Series1: TBarSeries
+      ColorEachPoint = True
+      Marks.ArrowLength = 20
+      Marks.Visible = True
+      SeriesColor = clRed
+      BarStyle = bsCilinder
+      Gradient.Direction = gdTopBottom
+      XValues.DateTime = False
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.DateTime = False
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
+    end
+  end
+  inherited Panel1: TPanel
+    object Button1: TButton
+      Left = 16
+      Top = 8
+      Width = 113
+      Height = 25
+      Caption = '&Print Preview...'
+      TabOrder = 0
+      OnClick = Button1Click
+    end
+  end
+  object ChartPreviewer1: TChartPreviewer
+    Chart = Chart1
+    Title = 'This is the Chart Preview dialog.'
+    Left = 344
+    Top = 24
+  end
+end

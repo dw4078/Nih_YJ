@@ -1,0 +1,84 @@
+object Dm: TDm
+  OldCreateOrder = False
+  OnCreate = DataModuleCreate
+  Height = 345
+  Width = 518
+  object MySQLProv: TMySQLUniProvider
+    Left = 24
+    Top = 24
+  end
+  object QryG: TUniQuery
+    Connection = ConnT
+    Left = 80
+    Top = 24
+  end
+  object TblG: TUniTable
+    Connection = ConnT
+    Left = 128
+    Top = 24
+  end
+  object TblTag: TUniTable
+    TableName = 'atag'
+    Connection = ConnT
+    Left = 176
+    Top = 24
+    object TblTagTAG_ID: TStringField
+      FieldName = 'TAG_ID'
+      Required = True
+      FixedChar = True
+      Size = 16
+    end
+    object TblTagTAG_NAME: TStringField
+      FieldName = 'TAG_NAME'
+      Size = 60
+    end
+    object TblTagTAG_LOC: TStringField
+      FieldName = 'TAG_LOC'
+      Required = True
+      FixedChar = True
+      Size = 4
+    end
+    object TblTagTAG_TYPE: TSmallintField
+      FieldName = 'TAG_TYPE'
+      Required = True
+    end
+    object TblTagTAG_SEQ: TSmallintField
+      FieldName = 'TAG_SEQ'
+    end
+    object TblTagTI_DATE: TDateTimeField
+      FieldName = 'TI_DATE'
+      Required = True
+    end
+    object TblTagRCV_LENGTH: TIntegerField
+      FieldName = 'RCV_LENGTH'
+    end
+    object TblTagTAG_USE: TBooleanField
+      FieldName = 'TAG_USE'
+    end
+    object TblTagUNIT_ID: TIntegerField
+      FieldName = 'UNIT_ID'
+    end
+  end
+  object QryH: TUniQuery
+    Connection = ConnT
+    Left = 80
+    Top = 80
+  end
+  object TblH: TUniTable
+    Connection = ConnT
+    Left = 128
+    Top = 80
+  end
+  object ConnT: TUniConnection
+    ProviderName = 'MySQL'
+    Port = 3306
+    Database = 'yj2503'
+    Username = 'yj2503'
+    Server = 'localhost'
+    Connected = True
+    LoginPrompt = False
+    Left = 24
+    Top = 88
+    EncryptedPassword = 'D5FF86FF95FFCDFFCAFFCFFFCCFF'
+  end
+end

@@ -1,0 +1,14 @@
+program Soc_TestE;
+
+uses
+  Vcl.Forms,
+  Soc_TestE1 in 'Soc_TestE1.pas' {Form1};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.CreateForm(TForm1, Form1);
+  Application.Run;
+end.

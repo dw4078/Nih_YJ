@@ -1,0 +1,99 @@
+procedure TTDataF.Set_Equip(EquipNo: string);
+begin
+  if EquipNo = '' then Exit;
+
+  if EquipNo = '07' then
+  begin
+    ImgTemp1.Visible:= false;
+    ImgTemp2.Visible:= false;
+    ImgEcPh.Visible := True;
+
+    LbFlow1Ss.Visible := False;
+    LbFlow1.Visible := False;
+    LbAFlow.Visible := False;
+
+    LbTemp1.Visible := False;
+    LbTemp1A.Visible:= False;
+    LbEc.Visible  := true;
+    LbEcA.Visible := true;
+
+    LbTemp1Ss.Left := 153;
+    LbTemp2Ss.Left := 593;
+    LbFlow1Ss.Left := 1121;
+
+//    LbTemp1.Left := 215;
+    LbTemp2.Left := 520;
+    LbFlow1.Left := 1111;
+
+//    LbTemp1A.Left := 277;
+    LbTemp2A.Left := 695;
+    LbAFlow.Left  := 1190;
+
+    LbEc.Left  := 50;
+    LbEcA.Left := 235;
+
+
+    Set_EcPh(EquipNo);
+  end
+  else if EquipNo = '02' then
+  begin
+    ImgTemp1.Visible:= True;
+    ImgTemp2.Visible:= false;
+    ImgEcPh.Visible := false;
+
+    LbTemp1Ss.Left := 85;
+    LbTemp2Ss.Left := 460;
+    LbFlow1Ss.Left := 1170;
+
+    LbTemp1.Left := 40;
+    LbTemp2.Left := 385;
+    LbFlow1.Left := 1070;
+
+    LbTemp1A.Left := 225;
+    LbTemp2A.Left := 565;
+    LbAFlow.Left  := 1120;
+
+    LbFlow1Ss.Visible := True;
+    LbFlow1.Visible := True;
+    LbAFlow.Visible := True;
+
+    LbTemp1.Visible := True;
+    LbTemp1A.Visible:= True;
+    LbEc.Visible  := False;
+    LbEcA.Visible := False;
+
+    Set_Temp(EquipNo);
+  end
+  else
+  begin
+    ImgTemp1.Visible:= false;
+    ImgTemp2.Visible:= True;
+    ImgEcPh.Visible := false;
+
+    LbTemp1Ss.Left := 153;
+    LbTemp2Ss.Left := 593;
+    LbFlow1Ss.Left := 1121;
+
+    LbTemp1.Left := 105; //215;
+    LbTemp2.Left := 520; //633;
+    LbFlow1.Left := 1045; //1111;
+
+    LbTemp1A.Left := 290;
+    LbTemp2A.Left := 705;
+    LbAFlow.Left  := 1100;
+
+    LbFlow1Ss.Visible := True;
+    LbFlow1.Visible := True;
+    LbAFlow.Visible := True;
+
+    LbTemp1.Visible := True;
+    LbTemp1A.Visible:= True;
+    LbEc.Visible  := False;
+    LbEcA.Visible := False;
+
+    Set_Temp(EquipNo);
+  end;
+
+  Disp_TempData(EquipNo);
+end;
+3000  3345  3690

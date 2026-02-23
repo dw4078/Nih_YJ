@@ -1,0 +1,20 @@
+{1F}{04}{05}{10}{00}{02}{73}{7C}  : total app eng
+
+{1F} id
+{04} command\
+{04} byte number
+{46}{85}{3B}{0D}  :  17179.504 ==> 7176.2
+
+en
+
+WordsToFloat(Data1[54], Data1[55]);
+
+
+function WordsToFloat(HighWord, LowWord: Word): Single;
+var
+  Combined: Cardinal;
+  ResultFloat: Single absolute Combined;
+begin
+  Combined := (HighWord shl 16) or LowWord;
+  Result := ResultFloat;
+end;

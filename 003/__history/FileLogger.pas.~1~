@@ -1,0 +1,7 @@
+unit FileLogger;
+
+interface
+
+implementation
+
+end.

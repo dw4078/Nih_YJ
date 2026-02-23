@@ -1,0 +1,619 @@
+//============================================
+
+
+//============================================
+
+
+//============================================
+
+
+//============================================
+
+
+//============================================
+EnqueueFlowQ (q_flow 업서트)
+DROP PROCEDURE IF EXISTS EnqueueFlowQ;
+CREATE PROCEDURE EnqueueFlowQ(
+  IN p_rec DATETIME,
+  IN p_flow1  FLOAT, IN p_flow2  FLOAT, IN p_flow3  FLOAT, IN p_flow4  FLOAT, IN p_flow5  FLOAT,
+  IN p_aflow1 FLOAT, IN p_aflow2 FLOAT, IN p_aflow3 FLOAT, IN p_aflow4 FLOAT, IN p_aflow5 FLOAT,
+  IN p_ec     FLOAT, IN p_ph     FLOAT,
+  IN p_src_ip VARCHAR(45),
+  IN p_worker_id VARCHAR(64)
+)
+BEGIN
+  INSERT INTO q_flow(
+    rec, tbl_name,
+    flow1, flow2, flow3, flow4, flow5,
+    aflow1, aflow2, aflow3, aflow4, aflow5,
+    ec, ph,
+    src_ip, worker_id,
+    local_saved_at, sent_at,
+    try_local, try_remote, last_err_local, last_err_remote
+  ) VALUES (
+    p_rec, 't0188002',
+    p_flow1, p_flow2, p_flow3, p_flow4, p_flow5,
+    p_aflow1, p_aflow2, p_aflow3, p_aflow4, p_aflow5,
+    p_ec, p_ph,
+    p_src_ip, p_worker_id,
+    NULL, NULL,
+    0, 0, NULL, NULL
+  )
+  ON DUPLICATE KEY UPDATE
+    flow1=VALUES(flow1), flow2=VALUES(flow2), flow3=VALUES(flow3), flow4=VALUES(flow4), flow5=VALUES(flow5),
+    aflow1=VALUES(aflow1), aflow2=VALUES(aflow2), aflow3=VALUES(aflow3), aflow4=VALUES(aflow4), aflow5=VALUES(aflow5),
+    ec=VALUES(ec), ph=VALUES(ph),
+    src_ip=VALUES(src_ip), worker_id=VALUES(worker_id),
+    local_saved_at=NULL,
+    sent_at=NULL,
+    try_local=0, try_remote=0,
+    last_err_local=NULL, last_err_remote=NULL;
+END;
+
+(B) EnqueueTempQ (q_temp 업서트)
+DROP PROCEDURE IF EXISTS EnqueueTempQ;
+CREATE PROCEDURE EnqueueTempQ(
+  IN p_rec DATETIME,
+  IN p_temp1 FLOAT, IN p_temp2 FLOAT, IN p_temp3 FLOAT, IN p_temp4 FLOAT, IN p_temp5 FLOAT,
+  IN p_temp6 FLOAT, IN p_temp7 FLOAT, IN p_temp8 FLOAT, IN p_temp9 FLOAT, IN p_temp10 FLOAT,
+  IN p_src_ip VARCHAR(45),
+  IN p_worker_id VARCHAR(64)
+)
+BEGIN
+  INSERT INTO q_temp(
+    rec, tbl_name,
+    temp1, temp2, temp3, temp4, temp5, temp6, temp7, temp8, temp9, temp10,
+    src_ip, worker_id,
+    local_saved_at, sent_at,
+    try_local, try_remote, last_err_local, last_err_remote
+  ) VALUES (
+    p_rec, 't0188001',
+    p_temp1, p_temp2, p_temp3, p_temp4, p_temp5, p_temp6, p_temp7, p_temp8, p_temp9, p_temp10,
+    p_src_ip, p_worker_id,
+    NULL, NULL,
+    0, 0, NULL, NULL
+  )
+  ON DUPLICATE KEY UPDATE
+    temp1=VALUES(temp1), temp2=VALUES(temp2), temp3=VALUES(temp3), temp4=VALUES(temp4), temp5=VALUES(temp5),
+    temp6=VALUES(temp6), temp7=VALUES(temp7), temp8=VALUES(temp8), temp9=VALUES(temp9), temp10=VALUES(temp10),
+    src_ip=VALUES(src_ip), worker_id=VALUES(worker_id),
+    local_saved_at=NULL,
+    sent_at=NULL,
+    try_local=0, try_remote=0,
+    last_err_local=NULL, last_err_remote=NULL;
+END;
+
+//============================================
+q_flow (t0188002 입력 큐 + 원격 전송 큐)
+CREATE TABLE IF NOT EXISTS q_flow (
+  rec            DATETIME NOT NULL,
+  tbl_name       VARCHAR(64) NOT NULL DEFAULT 't0188002',
+
+  flow1          FLOAT NULL,
+  flow2          FLOAT NULL,
+  flow3          FLOAT NULL,
+  flow4          FLOAT NULL,
+  flow5          FLOAT NULL,
+
+  aflow1         FLOAT NULL,
+  aflow2         FLOAT NULL,
+  aflow3         FLOAT NULL,
+  aflow4         FLOAT NULL,
+  aflow5         FLOAT NULL,
+
+  ec             FLOAT NULL,
+  ph             FLOAT NULL,
+
+  src_ip         VARCHAR(45) NULL,
+  worker_id      VARCHAR(64) NULL,
+
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  -- 처리 상태
+  local_saved_at DATETIME NULL,   -- 로컬 t0188002에 반영 완료 시각
+  sent_at        DATETIME NULL,   -- 원격 전송 완료 시각
+
+  try_local      INT NOT NULL DEFAULT 0,
+  try_remote     INT NOT NULL DEFAULT 0,
+  last_err_local VARCHAR(255) NULL,
+  last_err_remote VARCHAR(255) NULL,
+
+  PRIMARY KEY (rec),
+  KEY idx_q_flow_local (local_saved_at, rec),
+  KEY idx_q_flow_sent  (sent_at, rec)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+q_temp (t0188001 입력 큐 + 원격 전송 큐)
+CREATE TABLE IF NOT EXISTS q_temp (
+  rec            DATETIME NOT NULL,
+  tbl_name       VARCHAR(64) NOT NULL DEFAULT 't0188001',
+
+  temp1          FLOAT NULL,
+  temp2          FLOAT NULL,
+  temp3          FLOAT NULL,
+  temp4          FLOAT NULL,
+  temp5          FLOAT NULL,
+  temp6          FLOAT NULL,
+  temp7          FLOAT NULL,
+  temp8          FLOAT NULL,
+  temp9          FLOAT NULL,
+  temp10         FLOAT NULL,
+
+  src_ip         VARCHAR(45) NULL,
+  worker_id      VARCHAR(64) NULL,
+
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  -- 처리 상태
+  local_saved_at DATETIME NULL,   -- 로컬 t0188001(+COP계산) 반영 완료 시각
+  sent_at        DATETIME NULL,   -- 원격 전송 완료 시각
+
+  try_local      INT NOT NULL DEFAULT 0,
+  try_remote     INT NOT NULL DEFAULT 0,
+  last_err_local VARCHAR(255) NULL,
+  last_err_remote VARCHAR(255) NULL,
+
+  PRIMARY KEY (rec),
+  KEY idx_q_temp_local (local_saved_at, rec),
+  KEY idx_q_temp_sent  (sent_at, rec)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+//============================================
+01	전체전력	t0102001	2	1	1	1	192.168.0.120
+01	열풍기	t0102002	2	2	1	1	192.168.0.120
+01	히트펌프	t0102003	2	3	1	1	192.168.0.120
+02	온도센서1	t0188001	7	4	1	2	192.168.0.101
+02	온도센서2	t0188001	7	5	1	2	192.168.0.101
+02	유량센서1	t0188002	4	6	1	2	192.168.0.101
+03	온도센서3	t0188001	7	7	1	3	192.168.0.102
+03	온도센서4	t0188001	7	8	1	3	192.168.0.102
+03	유량센서2	t0188002	4	9	1	3	192.168.0.102
+04	온도센서5	t0188001	7	10	1	4	192.168.0.103
+04	온도센서6	t0188001	7	11	1	4	192.168.0.103
+04	유량센서3	t0188002	4	12	1	4	192.168.0.103
+05	온도센서7	t0188001	7	13	1	5	192.168.0.104
+05	온도센서8	t0188001	7	14	1	5	192.168.0.104
+05	유량센서4	t0188002	4	15	1	5	192.168.0.104
+06	온도센서9	t0188001	7	16	1	6	192.168.0.105
+06	온도센서10	t0188001	7	17	1	6	192.168.0.105
+06	유량센서5	t0188002	4	18	1	6	192.168.0.105
+07	EC/PH센서	t0188002	11	19	1	7	192.168.0.121
+
+
+//============================================
+CREATE TABLE `t0188001` (
+  `Rec` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `TEMP1` float DEFAULT NULL,
+  `TEMP2` float DEFAULT NULL,
+  `TEMP3` float DEFAULT NULL,
+  `TEMP4` float DEFAULT NULL,
+  `TEMP5` float DEFAULT NULL,
+  `TEMP6` float DEFAULT NULL,
+  `TEMP7` float DEFAULT NULL,
+  `TEMP8` float DEFAULT NULL,
+  `TEMP9` float DEFAULT NULL,
+  `TEMP10` float DEFAULT NULL,
+  `DTIME` float DEFAULT NULL,
+  `DTEMP` float DEFAULT NULL,
+  `DFLOW` float DEFAULT NULL,
+  `DENG` float DEFAULT NULL,
+  `SCAL` float DEFAULT NULL,
+  `COP` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0188002` (
+  `Rec` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `FLOW1` float DEFAULT NULL,
+  `FLOW2` float DEFAULT NULL,
+  `FLOW3` float DEFAULT NULL,
+  `FLOW4` float DEFAULT NULL,
+  `FLOW5` float DEFAULT NULL,
+  `AFLOW1` float DEFAULT NULL,
+  `AFLOW2` float DEFAULT NULL,
+  `AFLOW3` float DEFAULT NULL,
+  `AFLOW4` float DEFAULT NULL,
+  `AFLOW5` float DEFAULT NULL,
+  `EC` float DEFAULT NULL,
+  `PH` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `thourcop` (
+  `Rec` datetime NOT NULL COMMENT 'Ref Time',
+  `Rec_Prev` datetime DEFAULT NULL COMMENT 'Base Time',
+  `DTIME` float DEFAULT NULL,
+  `DTEMP` float DEFAULT NULL,
+  `DFLOW` float DEFAULT NULL,
+  `DENG` float DEFAULT NULL,
+  `SCAL` float DEFAULT NULL,
+  `COP` float DEFAULT NULL,
+  `COP_ROW` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+//============================================
+CREATE TABLE `q_elec` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `tbl_name` varchar(64) NOT NULL,
+  `Rec` datetime NOT NULL,
+  `V1n` float DEFAULT NULL,
+  `V2n` float DEFAULT NULL,
+  `V3n` float DEFAULT NULL,
+  `I1` float DEFAULT NULL,
+  `I2` float DEFAULT NULL,
+  `I3` float DEFAULT NULL,
+  `Act1` float DEFAULT NULL,
+  `Act2` float DEFAULT NULL,
+  `Act3` float DEFAULT NULL,
+  `Rec1` float DEFAULT NULL,
+  `Rec2` float DEFAULT NULL,
+  `Rec3` float DEFAULT NULL,
+  `App1` float DEFAULT NULL,
+  `App2` float DEFAULT NULL,
+  `App3` float DEFAULT NULL,
+  `pf1` float DEFAULT NULL,
+  `pf2` float DEFAULT NULL,
+  `pf3` float DEFAULT NULL,
+  `Ang1` float DEFAULT NULL,
+  `Ang2` float DEFAULT NULL,
+  `Ang3` float DEFAULT NULL,
+  `V12` float DEFAULT NULL,
+  `V23` float DEFAULT NULL,
+  `V31` float DEFAULT NULL,
+  `Freq` float DEFAULT NULL,
+  `TotAct` float DEFAULT NULL,
+  `TotRec` float DEFAULT NULL,
+  `TotApp` float DEFAULT NULL,
+  `TotPF` float DEFAULT NULL,
+  `TotAng` float DEFAULT NULL,
+  `SumI` float DEFAULT NULL,
+  `AvgVLN` float DEFAULT NULL,
+  `AvgVLL` float DEFAULT NULL,
+  `AvgI` float DEFAULT NULL,
+  `INeut` float DEFAULT NULL,
+  `ThdV1` float DEFAULT NULL,
+  `ThdV2` float DEFAULT NULL,
+  `ThdV3` float DEFAULT NULL,
+  `ThdI1` float DEFAULT NULL,
+  `ThdI2` float DEFAULT NULL,
+  `ThdI3` float DEFAULT NULL,
+  `ThdVAvg` float DEFAULT NULL,
+  `ThdIAvg` float DEFAULT NULL,
+  `TotActEng` float DEFAULT NULL,
+  `TotRecEng` float DEFAULT NULL,
+  `TotAppEng` float DEFAULT NULL,
+  `sent` tinyint(1) NOT NULL DEFAULT '0',
+  `enq_ts` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `sent_ts` datetime DEFAULT NULL,
+  `err_cnt` int(11) NOT NULL DEFAULT '0',
+  `last_err` varchar(255) DEFAULT NULL,
+  `sent_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_tbl_rec` (`tbl_name`,`Rec`),
+  KEY `ix_sent_rec` (`sent`,`Rec`),
+  KEY `ix_sent_enq` (`sent`,`enq_ts`),
+  KEY `ix_q_elec_sent_at` (`sent_at`),
+  KEY `ix_q_elec_rec` (`Rec`)
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8;
+
+
+//============================================
+(
+(2) 전송(원격 반영) 성공 시 Writer가 마킹
+
+Writer(예: Th_RWriteElec)에서 원격 INSERT/UPDATE가 성공하면:
+
+UPDATE q_elec
+SET sent_at = NOW()
+WHERE tbl_name = :tbl_name AND rec = :rec
+  AND sent_at IS NULL;
+
+
+(키가 tbl_name+rec이 아니면, q_elec의 PK/UK에 맞춰 WHERE를 잡으면 됩니다.)
+
+(3) MySQL Event: “sent_at 찍힌 것만 월요일 00:00에 삭제"
+CREATE EVENT IF NOT EXISTS ev_q_elec_purge_sent_3d
+ON SCHEDULE
+    EVERY 1 WEEK
+    STARTS TIMESTAMP(
+        DATE_ADD(CURRENT_DATE,
+                 INTERVAL (7 - WEEKDAY(CURRENT_DATE)) % 7 DAY),
+        '00:00:00'
+    )
+DO
+    DELETE FROM q_elec
+    WHERE sent_at IS NOT NULL
+      AND sent_at < NOW() - INTERVAL 3 DAY;
+
+
+1. 큐테이블 명은 q_elec 로 하고 Dest는 한 군데로 정해져 있어 필요가 없습니다.
+2. 큐 테이블의 구조는 거의 전력 테이블과 유사하게 하고 여기에 테이블명 과 전송완료 여부를 확인 하는 컬럼 정도만 있으면 좋겠습니다 
+
+3. 최초로 데이터를 수집하면 localhost의 해당 테이블에 데이터를 저장한 다음, 이것을 테이블명과 함께 큐 테이블에 저장 하고 
+
+4. 큐 테이블의 데이터는 일정 한 주기로 Th_RWriteElec이 Remote Db로 저장합니다 
+
+5. 큐테이블의 전송 완료 된 데이터는 이벤트를 이용하여 3 ~ 7 주기로 삭제 합니다
+
+CREATE TABLE IF NOT EXISTS yj2503.q_elec (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+
+  -- 목적 테이블명(t0102001~3)
+  tbl_name VARCHAR(64) NOT NULL,
+
+  -- 원본 PK (전력테이블의 Rec)
+  Rec DATETIME NOT NULL,
+
+  -- ===== 전력 테이블과 동일 컬럼들 =====
+  V1n float DEFAULT NULL,
+  V2n float DEFAULT NULL,
+  V3n float DEFAULT NULL,
+  I1 float DEFAULT NULL,
+  I2 float DEFAULT NULL,
+  I3 float DEFAULT NULL,
+  Act1 float DEFAULT NULL,
+  Act2 float DEFAULT NULL,
+  Act3 float DEFAULT NULL,
+  Rec1 float DEFAULT NULL,
+  Rec2 float DEFAULT NULL,
+  Rec3 float DEFAULT NULL,
+  App1 float DEFAULT NULL,
+  App2 float DEFAULT NULL,
+  App3 float DEFAULT NULL,
+  pf1 float DEFAULT NULL,
+  pf2 float DEFAULT NULL,
+  pf3 float DEFAULT NULL,
+  Ang1 float DEFAULT NULL,
+  Ang2 float DEFAULT NULL,
+  Ang3 float DEFAULT NULL,
+  V12 float DEFAULT NULL,
+  V23 float DEFAULT NULL,
+  V31 float DEFAULT NULL,
+  Freq float DEFAULT NULL,
+  TotAct float DEFAULT NULL,
+  TotRec float DEFAULT NULL,
+  TotApp float DEFAULT NULL,
+  TotPF float DEFAULT NULL,
+  TotAng float DEFAULT NULL,
+  SumI float DEFAULT NULL,
+  AvgVLN float DEFAULT NULL,
+  AvgVLL float DEFAULT NULL,
+  AvgI float DEFAULT NULL,
+  INeut float DEFAULT NULL,
+  ThdV1 float DEFAULT NULL,
+  ThdV2 float DEFAULT NULL,
+  ThdV3 float DEFAULT NULL,
+  ThdI1 float DEFAULT NULL,
+  ThdI2 float DEFAULT NULL,
+  ThdI3 float DEFAULT NULL,
+  ThdVAvg float DEFAULT NULL,
+  ThdIAvg float DEFAULT NULL,
+  TotActEng float DEFAULT NULL,
+  TotRecEng float DEFAULT NULL,
+  TotAppEng float DEFAULT NULL,
+
+  -- ===== 큐 관리 컬럼 =====
+  sent TINYINT(1) NOT NULL DEFAULT 0,
+  enq_ts TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  sent_ts DATETIME DEFAULT NULL,
+
+  err_cnt INT NOT NULL DEFAULT 0,
+  last_err VARCHAR(255) DEFAULT NULL,
+
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_tbl_rec (tbl_name, Rec),
+  KEY ix_sent_rec (sent, Rec),
+  KEY ix_sent_enq (sent, enq_ts)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+그다음 Db에는 다음과 같은 테이블에 각 테이블별로 만들어져 있고 
+
+CREATE TABLE `t0102001_day` (
+  `day` date NOT NULL,
+  `e_kwh` double NOT NULL COMMENT 'Σ(양수 ΔTotActEng)',
+  `p_avg_kw_24h` double DEFAULT NULL COMMENT '24시간 평균 = e_kwh / 24',
+  `p_avg_kw_obs` double DEFAULT NULL COMMENT '관측시간 평균 kW = e_kwh / (valid_span_s/3600)',
+  `p_min_kw` double DEFAULT NULL,
+  `p_max_kw` double DEFAULT NULL,
+  `coverage_ratio` double DEFAULT NULL COMMENT 'valid_span_s / 86400',
+  `valid_samples` int(11) NOT NULL COMMENT '유효 샘플 수',
+  `valid_span_s` int(11) NOT NULL COMMENT '관측 커버 시간(초) = 마지막Rec - 첫Rec',
+  `max_gap_s` int(11) DEFAULT NULL COMMENT '최대 공백(초)',
+  `reset_events` int(11) NOT NULL COMMENT '음수 Δ(리셋/롤오버) 건수',
+  `note` varchar(200) DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0102001_hour` (
+  `hour` datetime NOT NULL COMMENT '시각: 해당 시간의 00분 (예: 2025-08-28 13:00:00)',
+  `e_kwh` double NOT NULL COMMENT 'Σ(양수 ΔTotActEng) in that hour',
+  `p_avg_kw_60m` double DEFAULT NULL COMMENT '= e_kwh / 1h',
+  `p_avg_kw_obs` double DEFAULT NULL COMMENT '관측시간 평균 = e_kwh / (valid_span_s/3600)',
+  `p_min_kw` double DEFAULT NULL,
+  `p_max_kw` double DEFAULT NULL,
+  `valid_samples` int(11) NOT NULL COMMENT '유효 샘플 수',
+  `valid_span_s` int(11) NOT NULL COMMENT '관측 커버 시간(초) = last_rec - first_rec (해당 시간 내부)',
+  `coverage_ratio` double DEFAULT NULL COMMENT 'valid_span_s / 3600',
+  `max_gap_s` int(11) DEFAULT NULL COMMENT '해당 시간 내부의 최대 공백(초)',
+  `reset_events` int(11) NOT NULL COMMENT '시간 내부 음수 Δ 건수',
+  `note` varchar(200) DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`hour`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+다음의 저장 프로시저가 동작을 합니다.
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_COP_Hourly;
+CREATE PROCEDURE yj2503.`Calc_COP_Hourly`(
+    IN p_temp_tbl   VARCHAR(64),  -- 예: 't0188001' (TEMP1, TEMP2, Rec)
+    IN p_flow_tbl   VARCHAR(64),  -- 예: 't0188002' (AFLOW1, Rec)
+    IN p_energy_tbl VARCHAR(64),  -- 예: 't0102001' 또는 't0102003' (TotActEng, Rec)
+    IN p_hour       DATETIME      -- 기준 정각; NULL이면 현재시각의 정각
+)
+proc: BEGIN
+    DECLARE v_now      DATETIME;
+    DECLARE v_base     DATETIME;
+
+    DECLARE v_r_now    DATETIME;  DECLARE v_af_now DOUBLE;  DECLARE v_en_now DOUBLE;
+    DECLARE v_r_base   DATETIME;  DECLARE v_af_base DOUBLE; DECLARE v_en_base DOUBLE;
+
+    DECLARE v_t1_avg DOUBLE; DECLARE v_t2_avg DOUBLE;
+    DECLARE v_dtime  DOUBLE; DECLARE v_dtemp  DOUBLE; DECLARE v_dflow DOUBLE; DECLARE v_deng  DOUBLE;
+    DECLARE v_heat   DOUBLE; DECLARE v_cop    DOUBLE; DECLARE v_cop_raw DOUBLE; DECLARE v_cop_row DOUBLE;
+
+    -- 0) 기준 정각 결정
+    IF p_hour IS NULL THEN
+      SET v_now := DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00');
+    ELSE
+      SET v_now := p_hour;
+    END IF;
+    SET v_base := DATE_SUB(v_now, INTERVAL 1 HOUR);
+
+    /* 1) now 경계: 정각 이상(>=)에서 둘 다 >0인 "최초 1건" */
+    SET @r_now := NULL; SET @af_now := NULL; SET @en_now := NULL;
+    SET @sql := CONCAT(
+      'SELECT a.Rec, a.AFLOW1, b.TotActEng ',
+      'INTO @r_now, @af_now, @en_now ',
+      'FROM `', p_flow_tbl, '` a JOIN `', p_energy_tbl, '` b ON a.Rec=b.Rec ',
+      'WHERE a.Rec >= ? AND IFNULL(a.AFLOW1,0) > 0 AND IFNULL(b.TotActEng,0) > 0 ',
+      'ORDER BY a.Rec ASC LIMIT 1'
+    );
+    PREPARE s1 FROM @sql; SET @p1 := v_now; EXECUTE s1 USING @p1; DEALLOCATE PREPARE s1;
+
+    SET v_r_now := @r_now; SET v_af_now := @af_now; SET v_en_now := @en_now;
+    IF v_r_now IS NULL THEN
+        LEAVE proc;  -- 정각 이후 데이터가 없으면 계산/기록 안 함
+    END IF;
+
+    /* 2) base 경계: [v_base, v_r_now] 내 둘 다 >0인 "최초 1건" */
+    SET @r_base := NULL; SET @af_base := NULL; SET @en_base := NULL;
+    SET @sql := CONCAT(
+      'SELECT a.Rec, a.AFLOW1, b.TotActEng ',
+      'INTO @r_base, @af_base, @en_base ',
+      'FROM `', p_flow_tbl, '` a JOIN `', p_energy_tbl, '` b ON a.Rec=b.Rec ',
+      'WHERE a.Rec >= ? AND a.Rec <= ? ',
+      '  AND IFNULL(a.AFLOW1,0) > 0 AND IFNULL(b.TotActEng,0) > 0 ',
+      'ORDER BY a.Rec ASC LIMIT 1'
+    );
+    PREPARE s2 FROM @sql; SET @p1 := v_base; SET @p2 := v_r_now; EXECUTE s2 USING @p1, @p2; DEALLOCATE PREPARE s2;
+
+    SET v_r_base := @r_base; SET v_af_base := @af_base; SET v_en_base := @en_base;
+    IF v_r_base IS NULL THEN
+        LEAVE proc;  -- 시작 경계 없으면 계산/기록 안 함
+    END IF;
+
+    /* 3) 온도 평균: [v_r_base, v_r_now] */
+    SET @t1 := NULL; SET @t2 := NULL;
+    SET @sql := CONCAT(
+      'SELECT AVG(TEMP1), AVG(TEMP2) ',
+      'INTO @t1, @t2 ',
+      'FROM `', p_temp_tbl, '` ',
+      'WHERE Rec >= ? AND Rec <= ?'
+    );
+    PREPARE s3 FROM @sql; SET @p1 := v_r_base; SET @p2 := v_r_now; EXECUTE s3 USING @p1, @p2; DEALLOCATE PREPARE s3;
+    SET v_t1_avg := @t1; SET v_t2_avg := @t2;
+
+    SET v_dtemp := NULL;
+    IF v_t1_avg IS NOT NULL AND v_t2_avg IS NOT NULL THEN
+        SET v_dtemp := (v_t2_avg - v_t1_avg);
+    END IF;
+
+    /* 4) 델타 및 COP */
+    SET v_dflow := v_af_now - v_af_base;
+    SET v_deng  := v_en_now  - v_en_base;
+    SET v_dtime := TIMESTAMPDIFF(SECOND, v_r_base, v_r_now) / 60.0;
+
+    SET v_heat := NULL; SET v_cop := 0; SET v_cop_raw := NULL; SET v_cop_row := NULL;
+
+    IF v_dflow > 0 AND v_deng > 0 AND v_dtemp IS NOT NULL THEN
+        SET v_heat    := v_dtemp * v_dflow;           -- kcal
+        SET v_cop_raw := (v_heat / 860.0) / v_deng;   -- 원래 COP
+        IF v_cop_raw > 0 AND v_cop_raw <= 10 THEN
+            SET v_cop     := v_cop_raw;   -- 최종 COP
+            SET v_cop_row := v_cop_raw;   -- 컷 전 실제값
+        ELSE
+            SET v_cop     := 0;
+            SET v_cop_row := NULL;
+        END IF;
+    END IF;
+
+    /* 5) 결과 기록 (Upsert) */
+    INSERT INTO thourcop
+        (Rec,  Rec_Prev,  DTime,  DTemp,  DFlow,  DEng,  SCal,  COP,  COP_ROW)
+    VALUES
+        (v_now, v_r_base, v_dtime, v_dtemp, v_dflow, v_deng, v_heat, v_cop, v_cop_row)
+    ON DUPLICATE KEY UPDATE
+        Rec_Prev = VALUES(Rec_Prev),
+        DTime    = VALUES(DTime),
+        DTemp    = VALUES(DTemp),
+        DFlow    = VALUES(DFlow),
+        DEng     = VALUES(DEng),
+        SCal     = VALUES(SCal),
+        COP      = VALUES(COP),
+        COP_ROW  = VALUES(COP_ROW);
+END;
+
+
+이벤트 스케쥴은 다음과 같습니다
+event_schema	event_name	event_definition	interval_value	interval_field	starts	ends	status
+yj2503	evt_reset_high_flow	BEGIN
+  UPDATE t0188002
+  SET
+    FLOW1 = IF(FLOW1 > 1000000, NULL, FLOW1),
+    FLOW2 = IF(FLOW2 > 1000000, NULL, FLOW2),
+    FLOW3 = IF(FLOW3 > 1000000, NULL, FLOW3),
+    FLOW4 = IF(FLOW4 > 1000000, NULL, FLOW4),
+    FLOW5 = IF(FLOW5 > 1000000, NULL, FLOW5)
+  WHERE
+    FLOW1 > 1000000 OR
+    FLOW2 > 1000000 OR
+    FLOW3 > 1000000 OR
+    FLOW4 > 1000000 OR
+    FLOW5 > 1000000;
+END	1	DAY	2025-07-28 오전 12:10:00		ENABLED
+yj2503	ev_calc_cop_hourly_at_02	BEGIN
+    -- 이번 시간의 정각(HH:00:00)
+    CALL Calc_COP_Hourly(
+        't0188001',     -- 온도/결과 테이블
+        't0188002',     -- 누적유량 테이블(AFLOW1)
+        't0102003',     -- 누적에너지 테이블(TotActEng)
+        DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+    );
+END	1	HOUR	2025-08-15 오후 12:02:00		ENABLED
+yj2503	ev_calc_cop_hourly_at_58	BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM thourcop
+        WHERE Rec = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+    ) THEN
+        CALL Calc_COP_Hourly(
+            't0188001',
+            't0188002',
+            't0102003',
+            DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+        );
+    END IF;
+END	1	HOUR	2025-08-15 오후 12:58:00		ENABLED
+yj2503	ev_purge_hevent	DELETE FROM hevent
+  WHERE evtime < (CURRENT_DATE - INTERVAL 7 DAY)	1	DAY	2025-07-22 오전 12:07:00		ENABLED
+yj2503	ev_summarize_day_energy_daily	BEGIN
+  -- 전일(어제) 집계
+  CALL SummarizeDayEnergy('t0102001', CURDATE() - INTERVAL 1 DAY);
+  CALL SummarizeDayEnergy('t0102002', CURDATE() - INTERVAL 1 DAY);
+  CALL SummarizeDayEnergy('t0102003', CURDATE() - INTERVAL 1 DAY);
+END	1	DAY	2025-08-29 오전 12:05:00		ENABLED
+yj2503	ev_summarize_hour_energy_hourly	BEGIN
+  /* 직전 시각(정각) 계산 */
+  SET @prev_hour := DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 HOUR), '%Y-%m-%d %H:00:00');
+
+  /* 필요한 테이블들을 호출 */
+  CALL yj2503.SummarizeHourEnergy('t0102001', @prev_hour);
+  CALL yj2503.SummarizeHourEnergy('t0102002', @prev_hour);
+  CALL yj2503.SummarizeHourEnergy('t0102003', @prev_hour);
+END	1	HOUR	2025-08-30 오전 12:10:00		ENABLED

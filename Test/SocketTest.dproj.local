@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>1899-12-30 00:00:00.000.049,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.145,C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.315,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.967,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.910,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.937,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.421,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\NYJ_test1u.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.256,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u11.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.407,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.145,C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Project1.dproj=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\SocketTest.dproj</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.888,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\NYJ_test1u.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.145,C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.392,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u11.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.672,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.247,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u3.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.226,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.026,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.256,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u11.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.845,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.076,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.027,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u3.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.407,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.315,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.140,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.062,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u3.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.016,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u3.pas=</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.247,D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u2.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\Test\socket_u3.dfm</Transaction>
+  </Transactions>
+</BorlandProject>

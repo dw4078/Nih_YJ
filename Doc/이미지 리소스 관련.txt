@@ -1,0 +1,27 @@
+1. Nihyj_img.rc 작성
+
+SENSOR24_PNG RCDATA ".\\Image\\Sensor24.png"
+ARROWU_PNG RCDATA ".\\Image\\ArrowU.png"
+ARROWD_PNG RCDATA ".\\Image\\ArrowD.png"
+
+2. Cmd에서  >> path 처리 되어 있음.
+
+C:\Users\Administrator>d:
+
+D:\>cd D:\Lyh_Swins\Work\D10.2\NIH_YJV\EXE
+
+D:\Lyh_Swins\Work\D10.2\NIH_YJV\EXE>brcc32 Nihyj_img.rc
+Borland Resource Compiler  Version 5.40
+Copyright (c) 1990, 1999 Inprise Corporation.  All rights reserved. 
+
+3. RES 파일을 프로젝트에 포함
+델파이 소스 코드 파일 (예: Main.pas) 상단에 다음을 추가합니다:
+**{$R Nihyj_img.res} 지시어는 반드시 implementation 키워드 이전에 위치해야 합니다.
+
+{unit DtMdl;
+
+interface
+
+uses
+.................
+{$R Nihyj_img.res}

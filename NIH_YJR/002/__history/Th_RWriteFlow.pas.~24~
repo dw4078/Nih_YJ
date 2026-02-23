@@ -1,0 +1,259 @@
+unit Th_RWriteFlow;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, CommonTypes, SyncObjs, DBAccess,
+  CommonLog, Uni, Data.DB, MemDS, UniProvider, MySQLUniProvider,
+  Generics.Collections, DtMdl, Math, DateUtils;
+
+type
+  TTh_RWriteFlow = class(TThread)
+  private
+    WConnL: TUniConnection;
+    WConnR: TUniConnection;
+    FEventQry: TUniQuery;
+    WQry : TUniQuery;
+
+//    FQueue: TThreadedQueue<TTPFlow>;
+    FLogProc: TLogProc;
+    FStopEvent: TEvent;
+    FPreparedTable: string;
+
+    procedure WriteToDatabase(const Data: TTPFlow);
+    procedure PrepareQueryIfNeeded(const TblName: string);
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(ALogProc: TLogProc);
+    destructor Destroy; override;
+    procedure TerminateThread;
+  end;
+
+implementation
+
+{ TTh_WriteFlow }
+
+constructor TTh_RWriteFlow.Create(ALogProc: TLogProc);
+begin
+  inherited Create(False); // 바로 실행
+  FreeOnTerminate := False;
+  FLogProc := ALogProc;
+
+  FStopEvent := TEvent.Create(nil, True, False, '');
+  FPreparedTable := ''; // 반드시 초기화
+
+  WConnL := TUniConnection.Create(nil);
+  with WConnL do
+  begin
+    ProviderName := 'MySQL';
+    Server := 'localhost';
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'RWriteFlow', 'InitConn: 로컬 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  WConnR := TUniConnection.Create(nil);
+  with WConnR do
+  begin
+    ProviderName := 'MySQL';
+    Server := RDb_IP; // ← 외부에서 주입하거나 상수
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'RWriteFlow', 'InitConn: 백업 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  WQry := TUniQuery.Create(nil);     // [추가됨: 고정 생성]
+  WQry.Connection := WConnR;
+
+  FEventQry := TUniQuery.Create(nil);
+end;
+
+destructor TTh_RWriteFlow.Destroy;
+begin
+  FStopEvent.SetEvent;
+
+  // [안전한 해제 순서]
+  FreeAndNil(WQry);
+  FreeAndNil(FEventQry);
+  FreeAndNil(WConnR);
+  FreeAndNil(WConnL);
+  inherited;
+end;
+
+procedure TTh_RWriteFlow.TerminateThread;
+begin
+  FStopEvent.SetEvent;
+  Terminate;
+end;
+
+procedure TTh_RWriteFlow.Execute;
+var
+  Data: TTPFlow;
+begin
+  Dm.RDbErr := False;
+
+  while not Terminated do
+  begin
+    if Assigned(Dm) and (Dm.RQueFlow[0].QueueSize > 0) then
+    begin
+      if Dm.RQueFlow[0].QueueSize > 1000 then  // [추가됨: 큐 적재 경고]
+        SendLog(FLogProc, etWarning, 'RWriteFlow', '큐 적재량 과다', IntToStr(Dm.RQueFlow[0].QueueSize));
+
+      if Dm.RQueFlow[0].PopItem(Data) = wrSignaled then
+        try
+          WriteToDatabase(Data);
+        except
+          on E: Exception do
+            SendLog(FLogProc, etError, 'RWriteFlow', 'Remote DB 저장 오류', E.Message);
+        end;
+    end
+    else
+      Sleep(10);
+
+    if FStopEvent.WaitFor(100) = wrSignaled then
+      Break;
+  end;
+
+end;
+
+procedure TTh_RWriteFlow.WriteToDatabase(const Data: TTPFlow);
+var
+  STime, ETime: TDateTime;
+//  SQL: string;
+begin
+  if not Assigned(WConnR) or not Assigned(WQry) then
+  begin
+    SendLog(FLogProc, etError, 'RWriteFlow', 'WriteToDatabase 실패', 'WConnR 또는 WQry is nil');
+    Exit;
+  end;
+
+  if not WConnR.Connected then
+  begin
+    try
+      WConnR.Connect;
+    except
+      on E: Exception do
+      begin
+        SendLog(FLogProc, etError, 'RWriteFlow', 'WConnR 재연결 실패', E.Message);
+        Exit;
+      end;
+    end;
+  end;
+
+  if Trim(Data.TblName) = '' then
+  begin
+    SendLog(FLogProc, etError, 'RWriteFlow', '잘못된 테이블명', 'TblName is empty');
+    Exit;
+  end;
+
+  STime := Now; // [추가됨: 성능 측정용 시작 시간]
+
+  try
+    WQry.Connection := WConnR;
+    PrepareQueryIfNeeded(Data.TblName);
+
+    with WQry do
+    begin
+      ParamByName('Rec').AsDateTime := Data.Rec;
+
+      if not IsNan(Data.FLOW1) then ParamByName('FLOW1').AsFloat := Data.FLOW1
+      else ParamByName('FLOW1').Clear;
+
+      if not IsNan(Data.FLOW2) then ParamByName('FLOW2').AsFloat := Data.FLOW2
+      else ParamByName('FLOW2').Clear;
+
+      if not IsNan(Data.FLOW3) then ParamByName('FLOW3').AsFloat := Data.FLOW3
+      else ParamByName('FLOW3').Clear;
+
+      if not IsNan(Data.FLOW4) then ParamByName('FLOW4').AsFloat := Data.FLOW4
+      else ParamByName('FLOW4').Clear;
+
+      if not IsNan(Data.FLOW5) then ParamByName('FLOW5').AsFloat := Data.FLOW5
+      else ParamByName('FLOW5').Clear;
+
+      if not IsNan(Data.AFLOW1) then ParamByName('AFLOW1').AsFloat:= Data.AFLOW1
+      else ParamByName('AFLOW1').Clear;
+
+      if not IsNan(Data.AFLOW2) then ParamByName('AFLOW2').AsFloat:= Data.AFLOW2
+      else ParamByName('AFLOW2').Clear;
+
+      if not IsNan(Data.AFLOW3) then ParamByName('AFLOW3').AsFloat:= Data.AFLOW3
+      else ParamByName('AFLOW3').Clear;
+
+      if not IsNan(Data.AFLOW4) then ParamByName('AFLOW4').AsFloat:= Data.AFLOW4
+      else ParamByName('AFLOW4').Clear;
+
+      if not IsNan(Data.AFLOW5) then ParamByName('AFLOW5').AsFloat:= Data.AFLOW5
+      else ParamByName('AFLOW5').Clear;
+
+      if not IsNan(Data.EC) then ParamByName('EC').AsFloat:= Data.EC
+      else ParamByName('EC').Clear;
+
+      if not IsNan(Data.PH) then ParamByName('PH').AsFloat:= Data.PH
+      else ParamByName('PH').Clear;
+    end;
+
+    WQry.Execute;
+
+    ETime := Now;
+    if MilliSecondsBetween(ETime, STime) > 3000 then  // [추가됨: 저장 지연 경고]
+      SendLog(FLogProc, etWarning, 'RWriteTemp', 'DB 저장 지연',
+        FormatFloat('0.0', MilliSecondsBetween(ETime, STime) / 1000) + '초');
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'RWriteFlow', 'Remote Flow Data Save Error : ' + Data.TblName, E.Message);
+
+  end;
+
+//  SendAndLog(FLogProc, etInfo, 'RWriteFlow', 'R-DB 저장 성공', Data.TblName, FEventQry, WConnL, WConnR);
+//  SendAndLog(FLogProc, etInfo, 'RWriteFlow', Format('LQueFlow size %d',[Dm.LQueFlow[0].QueueSize]), '', FEventQry, WConnL, WConnR);
+
+end;
+
+
+procedure TTh_RWriteFlow.PrepareQueryIfNeeded(const TblName: string);
+var
+  SQL: string;
+begin
+  if FPreparedTable = TblName then Exit;
+
+  SQL := Format(
+    'INSERT INTO %s (Rec, Flow1, Flow2, Flow3, Flow4, Flow5, AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, Ec, Ph) ' +
+    'VALUES (:Rec, :Flow1, :Flow2, :Flow3, :Flow4, :Flow5, :AFlow1, :AFlow2, :AFlow3, :AFlow4, :AFlow5, :Ec, :Ph)',
+    [TblName]);
+
+  WQry.Close;
+  WQry.SQL.Text := SQL;
+  WQry.Prepare;
+
+  FPreparedTable := TblName;
+end;
+
+{procedure TTh_RWriteFlow.SendLog(EventType: TLogEventType; const Msg, Data: string);
+begin
+  if Assigned(FLogProc) then
+    FLogProc(TLogEvent.Create(EventType, 'WriteFlow', Msg, Data));
+end;
+}
+
+
+end.
+
+

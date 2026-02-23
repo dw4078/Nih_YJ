@@ -1,0 +1,161 @@
+
+=========================================
+  TeeChart Pro VCL/FMX with SOURCE CODE
+=========================================
+
+These are your details:
+
+Name : Soluwins Co., Ltd
+Email: smallfox1403@soluwins.com
+Customer Number: D2437308
+License Number : 101100814
+
+Subscription period: 26/08/2025 - 25/08/2026
+
+These info is used to identify you in our database,
+be able to log into our web private areas and to install
+the product.
+
+DOWNLOADING INSTRUCTIONS:
+-------------------------
+
+You can download TeeChart Pro versions from our website:
+https://www.steema.com
+
+Click on the "Client Access" menu button on the homepage and
+it will take you to the Customer Downloads.
+
+Then, enter the following Access Code:
+
+Customer Number: D2437308
+License number : 101100814
+Password       : 10147036473636250303
+
+
+And that's it !
+
+
+***WARNING:***
+
+Please do not distribute the above license and password.
+Print and keep this email in a safe place.
+
+If you misplace your password, please contact us
+at sales@steema.com
+
+
+ADDITIONAL INFORMATION RELATED TO:
+---------------------------------
+
+License Activation:
+-------------------
+
+ Activate your license manually if your computer cannot access the
+ Steema activation process over the internet:
+
+ https://www.steema.com/linkIn/Activation
+
+
+Support:
+---------
+
+ Please follow the instructions available at the private
+ web page for support.
+
+ Visit this link for online monitored support:
+
+ https://www.steema.com/support/index.php
+
+ Your Steema forum login:
+
+ License number : 101100814
+ Password       : 10147036473636250303
+
+
+Notes on Subscription licensing:
+--------------------------------
+
+For reference about TeeChart subscription licensing please see https://www.steema.com/faq_subscription_licensing
+or contact info@steema.com for information about subscription renewal.
+
+
+Installation:
+--------------
+
+After completing the installation, please refer to
+Welcome.txt and Release.txt for instructions.
+
+We hope that you enjoy working with our software !
+
+Best Regards,
+Steema Software
+www  : https://www.Steema.com
+sales@steema.com
+
+
+//===================================================
+
+Invoice
+Soluwins Co., Ltd
+Soluwins Co., Ltd
+#1315 60 Centum buk-daero, Haeundae-gu Busan,
+Busan
+48059
+KOREA
+Invoice number: 26/Aug/2025
+Product Product name License number
+Description
+Amount US$
+Invoice date:
+Our Customer ref. Nº: D2437308 
+Customer's order ref.: RM-583-2025
+
+Customer information:
+40001 TeeChart Pro v2012/25 VCL/FMX Single License J3 102100807
+Subscription Period: 26/Aug/2025 - 25/Aug/2026
+527.00
+Total Product US$
+Total invoice US$
+527.00
+Payment method: VISA Payment received
+26/Aug/2025
+
+//===================================================
+
+Subscription period: 26/08/2025 - 25/08/2026
+
+These details will be used to identify you in our database,
+be able to log into our web private areas and to install
+the product.
+
+DOWNLOADING INSTRUCTIONS:
+-------------------------
+
+You can download TeeChart Pro licensed version from
+our website: https://www.steema.com
+
+Click on the "Client Access" menu button on the homepage and
+it will take you to the Customer Downloads.
+
+Then, enter the following Access Code:
+
+Customer Number: D2437308
+License number : 102100807
+Password       : 10476936473636360303
+
+
+And that's it !
+
+
+***WARNING:***
+
+Please do not distribute the above license and password.
+Print and keep this email in a safe place.
+
+If you misplace your password, please contact us
+at sales@steema.com
+
+========================================
+After Install
+https://www.steema.com/docs/TeeChartVCLTutorials.htm
+https://www.steema.com/version_info/vcl/last

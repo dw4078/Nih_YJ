@@ -1,0 +1,7 @@
+unit LogEventQueue;
+
+interface
+
+implementation
+
+end.

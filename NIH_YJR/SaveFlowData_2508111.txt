@@ -1,0 +1,498 @@
+
+-- 2차
+
+CREATE TABLE IF NOT EXISTS `LastFlowSnapshot` (
+  `TblName` VARCHAR(255) NOT NULL,
+  `LastRec` DATETIME NULL,
+
+  -- Flow: 보정된 직전값 (+ 평균/개수)
+  `Flow1` DOUBLE NULL, `Flow2` DOUBLE NULL, `Flow3` DOUBLE NULL, `Flow4` DOUBLE NULL, `Flow5` DOUBLE NULL,
+  `Avg1`  DOUBLE NULL, `Avg2`  DOUBLE NULL, `Avg3`  DOUBLE NULL, `Avg4`  DOUBLE NULL, `Avg5`  DOUBLE NULL,
+  `Cnt1`  BIGINT NULL, `Cnt2`  BIGINT NULL, `Cnt3`  BIGINT NULL, `Cnt4`  BIGINT NULL, `Cnt5`  BIGINT NULL,
+
+  -- AFlow: 보정된 직전 누적값 (+ 증분 평균/개수)
+  `AFlow1` DOUBLE NULL, `AFlow2` DOUBLE NULL, `AFlow3` DOUBLE NULL, `AFlow4` DOUBLE NULL, `AFlow5` DOUBLE NULL,
+  `AvgDA1` DOUBLE NULL, `AvgDA2` DOUBLE NULL, `AvgDA3` DOUBLE NULL, `AvgDA4` DOUBLE NULL, `AvgDA5` DOUBLE NULL,
+  `CntDA1` BIGINT NULL, `CntDA2` BIGINT NULL, `CntDA3` BIGINT NULL, `CntDA4` BIGINT NULL, `CntDA5` BIGINT NULL,
+
+  -- EC/PH: 보정된 직전값
+  `EC` DOUBLE NULL, `PH` DOUBLE NULL,
+
+  PRIMARY KEY (`TblName`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+
+DROP PROCEDURE IF EXISTS SaveFlowData;
+DELIMITER $$
+
+CREATE PROCEDURE `SaveFlowData`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+    IN p_FLOW1  FLOAT, IN p_FLOW2  FLOAT, IN p_FLOW3  FLOAT, IN p_FLOW4  FLOAT, IN p_FLOW5  FLOAT,
+    IN p_AFLOW1 FLOAT, IN p_AFLOW2 FLOAT, IN p_AFLOW3 FLOAT, IN p_AFLOW4 FLOAT, IN p_AFLOW5 FLOAT,
+    IN p_EC     FLOAT, IN p_PH     FLOAT
+)
+SQL SECURITY INVOKER
+proc_block: BEGIN
+    DECLARE v_sql TEXT;
+
+    -- 스냅샷: 직전 보정값들
+    DECLARE v_prF1, v_prF2, v_prF3, v_prF4, v_prF5 DOUBLE;
+    DECLARE v_prA1, v_prA2, v_prA3, v_prA4, v_prA5 DOUBLE;
+    DECLARE v_prEC, v_prPH DOUBLE;
+
+    -- 스냅샷: Flow 평균/개수
+    DECLARE v_avg1, v_avg2, v_avg3, v_avg4, v_avg5 DOUBLE;
+    DECLARE v_cnt1, v_cnt2, v_cnt3, v_cnt4, v_cnt5 BIGINT;
+
+    -- 스냅샷: AFlow '증분' 평균/개수
+    DECLARE v_avgDA1, v_avgDA2, v_avgDA3, v_avgDA4, v_avgDA5 DOUBLE;
+    DECLARE v_cntDA1, v_cntDA2, v_cntDA3, v_cntDA4, v_cntDA5 BIGINT;
+
+    -- 최종 보정 결과
+    DECLARE v_newF1, v_newF2, v_newF3, v_newF4, v_newF5 DOUBLE;
+    DECLARE v_newA1, v_newA2, v_newA3, v_newA4, v_newA5 DOUBLE;
+    DECLARE v_newEC, v_newPH DOUBLE;
+
+    DECLARE v_has_snapshot INT DEFAULT 0;
+
+    -- 오류 시 롤백 후 재전파
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    -- 테이블명 검증
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+         WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    START TRANSACTION;
+
+    /* 1) 스냅샷 읽기(행 잠금) */
+    SELECT
+      Flow1, Flow2, Flow3, Flow4, Flow5,
+      Avg1,  Avg2,  Avg3,  Avg4,  Avg5,
+      Cnt1,  Cnt2,  Cnt3,  Cnt4,  Cnt5,
+      AFlow1, AFlow2, AFlow3, AFlow4, AFlow5,
+      AvgDA1, AvgDA2, AvgDA3, AvgDA4, AvgDA5,
+      CntDA1, CntDA2, CntDA3, CntDA4, CntDA5,
+      EC, PH
+    INTO
+      v_prF1, v_prF2, v_prF3, v_prF4, v_prF5,
+      v_avg1, v_avg2, v_avg3, v_avg4, v_avg5,
+      v_cnt1, v_cnt2, v_cnt3, v_cnt4, v_cnt5,
+      v_prA1, v_prA2, v_prA3, v_prA4, v_prA5,
+      v_avgDA1, v_avgDA2, v_avgDA3, v_avgDA4, v_avgDA5,
+      v_cntDA1, v_cntDA2, v_cntDA3, v_cntDA4, v_cntDA5,
+      v_prEC, v_prPH
+    FROM LastFlowSnapshot
+    WHERE TblName = p_TblName
+    FOR UPDATE;
+
+    SET v_has_snapshot = ROW_COUNT();
+
+    /* 2) 스냅샷 없으면: 본 테이블에서 초기화 (Rec < p_Rec) */
+    IF v_has_snapshot = 0 THEN
+      -- (2-1) 직전 보정값들
+      SET @sql := CONCAT(
+        'SELECT Flow1, Flow2, Flow3, Flow4, Flow5, ',
+               'AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, ',
+               'EC, PH ',
+        'INTO @prF1, @prF2, @prF3, @prF4, @prF5, ',
+             '@prA1, @prA2, @prA3, @prA4, @prA5, ',
+             '@prEC, @prPH ',
+        'FROM `', p_TblName, '` ',
+        'WHERE Rec < ? ',
+        'ORDER BY Rec DESC LIMIT 1'
+      );
+      PREPARE s_prev FROM @sql;
+      SET @p1 := p_Rec;
+      EXECUTE s_prev USING @p1;
+      DEALLOCATE PREPARE s_prev;
+
+      SET v_prF1=@prF1; SET v_prF2=@prF2; SET v_prF3=@prF3; SET v_prF4=@prF4; SET v_prF5=@prF5;
+      SET v_prA1=@prA1; SET v_prA2=@prA2; SET v_prA3=@prA3; SET v_prA4=@prA4; SET v_prA5=@prA5;
+      SET v_prEC=@prEC; SET v_prPH=@prPH;
+
+      -- (2-2) Flow 평균/개수 (음수 제외)
+      SET @sql := CONCAT(
+        'SELECT ',
+        'AVG(CASE WHEN Flow1 >= 0 THEN Flow1 END), ',
+        'AVG(CASE WHEN Flow2 >= 0 THEN Flow2 END), ',
+        'AVG(CASE WHEN Flow3 >= 0 THEN Flow3 END), ',
+        'AVG(CASE WHEN Flow4 >= 0 THEN Flow4 END), ',
+        'AVG(CASE WHEN Flow5 >= 0 THEN Flow5 END), ',
+        'COUNT(CASE WHEN Flow1 >= 0 THEN 1 END), ',
+        'COUNT(CASE WHEN Flow2 >= 0 THEN 1 END), ',
+        'COUNT(CASE WHEN Flow3 >= 0 THEN 1 END), ',
+        'COUNT(CASE WHEN Flow4 >= 0 THEN 1 END), ',
+        'COUNT(CASE WHEN Flow5 >= 0 THEN 1 END) ',
+        'INTO @avg1, @avg2, @avg3, @avg4, @avg5, ',
+             '@cnt1, @cnt2, @cnt3, @cnt4, @cnt5 ',
+        'FROM `', p_TblName, '` ',
+        'WHERE Rec < ?'
+      );
+      PREPARE s_avg FROM @sql;
+      SET @p2 := p_Rec;
+      EXECUTE s_avg USING @p2;
+      DEALLOCATE PREPARE s_avg;
+
+      SET v_avg1=@avg1; SET v_avg2=@avg2; SET v_avg3=@avg3; SET v_avg4=@avg4; SET v_avg5=@avg5;
+      SET v_cnt1=@cnt1; SET v_cnt2=@cnt2; SET v_cnt3=@cnt3; SET v_cnt4=@cnt4; SET v_cnt5=@cnt5;
+
+      -- (2-3) AFlow "증분" 평균/개수 (양의 Δ만 반영), MySQL 5.7 사용자변수 사용
+      SET @sql := CONCAT(
+        'SELECT ',
+        'AVG(d1), AVG(d2), AVG(d3), AVG(d4), AVG(d5), ',
+        'SUM(d1 IS NOT NULL), SUM(d2 IS NOT NULL), SUM(d3 IS NOT NULL), SUM(d4 IS NOT NULL), SUM(d5 IS NOT NULL) ',
+        'INTO @avd1, @avd2, @avd3, @avd4, @avd5, ',
+             '@cnd1, @cnd2, @cnd3, @cnd4, @cnd5 ',
+        'FROM ( ',
+        '  SELECT ',
+        '    CASE WHEN @pa1 IS NULL OR AFlow1 IS NULL THEN NULL ',
+        '         ELSE GREATEST(AFlow1 - @pa1, 0) END AS d1, ',
+        '    CASE WHEN @pa2 IS NULL OR AFlow2 IS NULL THEN NULL ',
+        '         ELSE GREATEST(AFlow2 - @pa2, 0) END AS d2, ',
+        '    CASE WHEN @pa3 IS NULL OR AFlow3 IS NULL THEN NULL ',
+        '         ELSE GREATEST(AFlow3 - @pa3, 0) END AS d3, ',
+        '    CASE WHEN @pa4 IS NULL OR AFlow4 IS NULL THEN NULL ',
+        '         ELSE GREATEST(AFlow4 - @pa4, 0) END AS d4, ',
+        '    CASE WHEN @pa5 IS NULL OR AFlow5 IS NULL THEN NULL ',
+        '         ELSE GREATEST(AFlow5 - @pa5, 0) END AS d5, ',
+        '    @pa1 := AFlow1, @pa2 := AFlow2, @pa3 := AFlow3, @pa4 := AFlow4, @pa5 := AFlow5 ',
+        '  FROM `', p_TblName, '`, ',
+        '       (SELECT @pa1:=NULL, @pa2:=NULL, @pa3:=NULL, @pa4:=NULL, @pa5:=NULL) init ',
+        '  WHERE Rec < ? ',
+        '  ORDER BY Rec ',
+        ') z'
+      );
+      PREPARE s_davg FROM @sql;
+      SET @p3 := p_Rec;
+      EXECUTE s_davg USING @p3;
+      DEALLOCATE PREPARE s_davg;
+
+      SET v_avgDA1=@avd1; SET v_avgDA2=@avd2; SET v_avgDA3=@avd3; SET v_avgDA4=@avd4; SET v_avgDA5=@avd5;
+      SET v_cntDA1=@cnd1; SET v_cntDA2=@cnd2; SET v_cntDA3=@cnd3; SET v_cntDA4=@cnd4; SET v_cntDA5=@cnd5;
+    END IF;
+
+    /* 3) 보정 규칙 적용 */
+
+    -- Flow: NULL→직전, <0→0, |값|>5*|평균|→직전
+    SET v_newF1 = CASE
+                    WHEN p_FLOW1 IS NULL THEN v_prF1
+                    WHEN p_FLOW1 < 0    THEN 0
+                    WHEN v_avg1 IS NOT NULL AND ABS(p_FLOW1) > 5*ABS(v_avg1) THEN v_prF1
+                    ELSE p_FLOW1
+                  END;
+    SET v_newF2 = CASE
+                    WHEN p_FLOW2 IS NULL THEN v_prF2
+                    WHEN p_FLOW2 < 0    THEN 0
+                    WHEN v_avg2 IS NOT NULL AND ABS(p_FLOW2) > 5*ABS(v_avg2) THEN v_prF2
+                    ELSE p_FLOW2
+                  END;
+    SET v_newF3 = CASE
+                    WHEN p_FLOW3 IS NULL THEN v_prF3
+                    WHEN p_FLOW3 < 0    THEN 0
+                    WHEN v_avg3 IS NOT NULL AND ABS(p_FLOW3) > 5*ABS(v_avg3) THEN v_prF3
+                    ELSE p_FLOW3
+                  END;
+    SET v_newF4 = CASE
+                    WHEN p_FLOW4 IS NULL THEN v_prF4
+                    WHEN p_FLOW4 < 0    THEN 0
+                    WHEN v_avg4 IS NOT NULL AND ABS(p_FLOW4) > 5*ABS(v_avg4) THEN v_prF4
+                    ELSE p_FLOW4
+                  END;
+    SET v_newF5 = CASE
+                    WHEN p_FLOW5 IS NULL THEN v_prF5
+                    WHEN p_FLOW5 < 0    THEN 0
+                    WHEN v_avg5 IS NOT NULL AND ABS(p_FLOW5) > 5*ABS(v_avg5) THEN v_prF5
+                    ELSE p_FLOW5
+                  END;
+
+    -- AFlow: NULL→직전, <0→0, 감소 금지, Δ>5*AvgΔ→직전
+    -- (Δ 계산은 직전값이 있을 때만 의미)
+    SET v_newA1 = CASE
+                    WHEN p_AFLOW1 IS NULL THEN v_prA1
+                    WHEN p_AFLOW1 < 0    THEN 0
+                    WHEN v_prA1 IS NOT NULL AND p_AFLOW1 < v_prA1 THEN v_prA1
+                    WHEN v_prA1 IS NOT NULL AND v_avgDA1 IS NOT NULL
+                         AND (p_AFLOW1 - v_prA1) > 5 * v_avgDA1 THEN v_prA1
+                    ELSE p_AFLOW1
+                  END;
+    SET v_newA2 = CASE
+                    WHEN p_AFLOW2 IS NULL THEN v_prA2
+                    WHEN p_AFLOW2 < 0    THEN 0
+                    WHEN v_prA2 IS NOT NULL AND p_AFLOW2 < v_prA2 THEN v_prA2
+                    WHEN v_prA2 IS NOT NULL AND v_avgDA2 IS NOT NULL
+                         AND (p_AFLOW2 - v_prA2) > 5 * v_avgDA2 THEN v_prA2
+                    ELSE p_AFLOW2
+                  END;
+    SET v_newA3 = CASE
+                    WHEN p_AFLOW3 IS NULL THEN v_prA3
+                    WHEN p_AFLOW3 < 0    THEN 0
+                    WHEN v_prA3 IS NOT NULL AND p_AFLOW3 < v_prA3 THEN v_prA3
+                    WHEN v_prA3 IS NOT NULL AND v_avgDA3 IS NOT NULL
+                         AND (p_AFLOW3 - v_prA3) > 5 * v_avgDA3 THEN v_prA3
+                    ELSE p_AFLOW3
+                  END;
+    SET v_newA4 = CASE
+                    WHEN p_AFLOW4 IS NULL THEN v_prA4
+                    WHEN p_AFLOW4 < 0    THEN 0
+                    WHEN v_prA4 IS NOT NULL AND p_AFLOW4 < v_prA4 THEN v_prA4
+                    WHEN v_prA4 IS NOT NULL AND v_avgDA4 IS NOT NULL
+                         AND (p_AFLOW4 - v_prA4) > 5 * v_avgDA4 THEN v_prA4
+                    ELSE p_AFLOW4
+                  END;
+    SET v_newA5 = CASE
+                    WHEN p_AFLOW5 IS NULL THEN v_prA5
+                    WHEN p_AFLOW5 < 0    THEN 0
+                    WHEN v_prA5 IS NOT NULL AND p_AFLOW5 < v_prA5 THEN v_prA5
+                    WHEN v_prA5 IS NOT NULL AND v_avgDA5 IS NOT NULL
+                         AND (p_AFLOW5 - v_prA5) > 5 * v_avgDA5 THEN v_prA5
+                    ELSE p_AFLOW5
+                  END;
+
+    -- EC: 0..5000, NULL→직전, 범위 밖→직전
+    SET v_newEC = CASE
+                    WHEN p_EC IS NULL              THEN v_prEC
+                    WHEN p_EC < 0 OR p_EC > 5000   THEN v_prEC
+                    ELSE p_EC
+                  END;
+
+    -- PH: 0..14, NULL→직전, 범위 밖→직전
+    SET v_newPH = CASE
+                    WHEN p_PH IS NULL             THEN v_prPH
+                    WHEN p_PH < 0 OR p_PH > 14    THEN v_prPH
+                    ELSE p_PH
+                  END;
+
+    /* 4) 본 테이블 INSERT (동적 테이블명) */
+    SET v_sql = CONCAT(
+      'INSERT INTO `', p_TblName, '` ',
+      '(Rec, Flow1, Flow2, Flow3, Flow4, Flow5, ',
+      ' AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, EC, PH) ',
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+
+    SET @p_Rec = p_Rec;
+    SET @p_F1 = v_newF1; SET @p_F2 = v_newF2; SET @p_F3 = v_newF3; SET @p_F4 = v_newF4; SET @p_F5 = v_newF5;
+    SET @p_A1 = v_newA1; SET @p_A2 = v_newA2; SET @p_A3 = v_newA3; SET @p_A4 = v_newA4; SET @p_A5 = v_newA5;
+    SET @p_EC = v_newEC; SET @p_PH = v_newPH;
+
+    SET @sql := v_sql;
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+      @p_Rec, @p_F1, @p_F2, @p_F3, @p_F4, @p_F5,
+      @p_A1, @p_A2, @p_A3, @p_A4, @p_A5, @p_EC, @p_PH;
+    DEALLOCATE PREPARE stmt;
+
+    /* 5) 평균 누적 업데이트 */
+
+    -- Flow 평균/개수 (보정된 값만 반영)
+    SET v_cnt1 = IFNULL(v_cnt1,0) + IF(v_newF1 IS NULL, 0, 1);
+    SET v_cnt2 = IFNULL(v_cnt2,0) + IF(v_newF2 IS NULL, 0, 1);
+    SET v_cnt3 = IFNULL(v_cnt3,0) + IF(v_newF3 IS NULL, 0, 1);
+    SET v_cnt4 = IFNULL(v_cnt4,0) + IF(v_newF4 IS NULL, 0, 1);
+    SET v_cnt5 = IFNULL(v_cnt5,0) + IF(v_newF5 IS NULL, 0, 1);
+
+    SET v_avg1 = CASE
+                   WHEN v_newF1 IS NULL THEN v_avg1
+                   WHEN v_avg1 IS NULL OR v_cnt1 = 1 THEN v_newF1
+                   ELSE ((v_avg1 * (v_cnt1-1)) + v_newF1) / v_cnt1
+                 END;
+    SET v_avg2 = CASE
+                   WHEN v_newF2 IS NULL THEN v_avg2
+                   WHEN v_avg2 IS NULL OR v_cnt2 = 1 THEN v_newF2
+                   ELSE ((v_avg2 * (v_cnt2-1)) + v_newF2) / v_cnt2
+                 END;
+    SET v_avg3 = CASE
+                   WHEN v_newF3 IS NULL THEN v_avg3
+                   WHEN v_avg3 IS NULL OR v_cnt3 = 1 THEN v_newF3
+                   ELSE ((v_avg3 * (v_cnt3-1)) + v_newF3) / v_cnt3
+                 END;
+    SET v_avg4 = CASE
+                   WHEN v_newF4 IS NULL THEN v_avg4
+                   WHEN v_avg4 IS NULL OR v_cnt4 = 1 THEN v_newF4
+                   ELSE ((v_avg4 * (v_cnt4-1)) + v_newF4) / v_cnt4
+                 END;
+    SET v_avg5 = CASE
+                   WHEN v_newF5 IS NULL THEN v_avg5
+                   WHEN v_avg5 IS NULL OR v_cnt5 = 1 THEN v_newF5
+                   ELSE ((v_avg5 * (v_cnt5-1)) + v_newF5) / v_cnt5
+                 END;
+
+    -- AFlow 증분 평균/개수 (보정된 값과 직전값이 모두 있을 때만, Δ>=0만 반영)
+    IF v_newA1 IS NOT NULL AND v_prA1 IS NOT NULL AND (v_newA1 - v_prA1) >= 0 THEN
+      SET v_cntDA1 = IFNULL(v_cntDA1,0) + 1;
+      SET v_avgDA1 = CASE
+                       WHEN v_avgDA1 IS NULL OR v_cntDA1 = 1 THEN (v_newA1 - v_prA1)
+                       ELSE ((v_avgDA1 * (v_cntDA1-1)) + (v_newA1 - v_prA1)) / v_cntDA1
+                     END;
+    END IF;
+    IF v_newA2 IS NOT NULL AND v_prA2 IS NOT NULL AND (v_newA2 - v_prA2) >= 0 THEN
+      SET v_cntDA2 = IFNULL(v_cntDA2,0) + 1;
+      SET v_avgDA2 = CASE
+                       WHEN v_avgDA2 IS NULL OR v_cntDA2 = 1 THEN (v_newA2 - v_prA2)
+                       ELSE ((v_avgDA2 * (v_cntDA2-1)) + (v_newA2 - v_prA2)) / v_cntDA2
+                     END;
+    END IF;
+    IF v_newA3 IS NOT NULL AND v_prA3 IS NOT NULL AND (v_newA3 - v_prA3) >= 0 THEN
+      SET v_cntDA3 = IFNULL(v_cntDA3,0) + 1;
+      SET v_avgDA3 = CASE
+                       WHEN v_avgDA3 IS NULL OR v_cntDA3 = 1 THEN (v_newA3 - v_prA3)
+                       ELSE ((v_avgDA3 * (v_cntDA3-1)) + (v_newA3 - v_prA3)) / v_cntDA3
+                     END;
+    END IF;
+    IF v_newA4 IS NOT NULL AND v_prA4 IS NOT NULL AND (v_newA4 - v_prA4) >= 0 THEN
+      SET v_cntDA4 = IFNULL(v_cntDA4,0) + 1;
+      SET v_avgDA4 = CASE
+                       WHEN v_avgDA4 IS NULL OR v_cntDA4 = 1 THEN (v_newA4 - v_prA4)
+                       ELSE ((v_avgDA4 * (v_cntDA4-1)) + (v_newA4 - v_prA4)) / v_cntDA4
+                     END;
+    END IF;
+    IF v_newA5 IS NOT NULL AND v_prA5 IS NOT NULL AND (v_newA5 - v_prA5) >= 0 THEN
+      SET v_cntDA5 = IFNULL(v_cntDA5,0) + 1;
+      SET v_avgDA5 = CASE
+                       WHEN v_avgDA5 IS NULL OR v_cntDA5 = 1 THEN (v_newA5 - v_prA5)
+                       ELSE ((v_avgDA5 * (v_cntDA5-1)) + (v_newA5 - v_prA5)) / v_cntDA5
+                     END;
+    END IF;
+
+    /* 6) 스냅샷 갱신 */
+    INSERT INTO LastFlowSnapshot
+      (TblName, LastRec,
+       Flow1, Flow2, Flow3, Flow4, Flow5,
+       Avg1,  Avg2,  Avg3,  Avg4,  Avg5,
+       Cnt1,  Cnt2,  Cnt3,  Cnt4,  Cnt5,
+       AFlow1, AFlow2, AFlow3, AFlow4, AFlow5,
+       AvgDA1, AvgDA2, AvgDA3, AvgDA4, AvgDA5,
+       CntDA1, CntDA2, CntDA3, CntDA4, CntDA5,
+       EC, PH)
+    VALUES
+      (p_TblName, p_Rec,
+       v_newF1, v_newF2, v_newF3, v_newF4, v_newF5,
+       v_avg1,  v_avg2,  v_avg3,  v_avg4,  v_avg5,
+       v_cnt1,  v_cnt2,  v_cnt3,  v_cnt4,  v_cnt5,
+       v_newA1, v_newA2, v_newA3, v_newA4, v_newA5,
+       v_avgDA1, v_avgDA2, v_avgDA3, v_avgDA4, v_avgDA5,
+       v_cntDA1, v_cntDA2, v_cntDA3, v_cntDA4, v_cntDA5,
+       v_newEC, v_newPH)
+    ON DUPLICATE KEY UPDATE
+      LastRec = VALUES(LastRec),
+      Flow1   = VALUES(Flow1),
+      Flow2   = VALUES(Flow2),
+      Flow3   = VALUES(Flow3),
+      Flow4   = VALUES(Flow4),
+      Flow5   = VALUES(Flow5),
+      Avg1    = VALUES(Avg1),
+      Avg2    = VALUES(Avg2),
+      Avg3    = VALUES(Avg3),
+      Avg4    = VALUES(Avg4),
+      Avg5    = VALUES(Avg5),
+      Cnt1    = VALUES(Cnt1),
+      Cnt2    = VALUES(Cnt2),
+      Cnt3    = VALUES(Cnt3),
+      Cnt4    = VALUES(Cnt4),
+      Cnt5    = VALUES(Cnt5),
+      AFlow1  = VALUES(AFlow1),
+      AFlow2  = VALUES(AFlow2),
+      AFlow3  = VALUES(AFlow3),
+      AFlow4  = VALUES(AFlow4),
+      AFlow5  = VALUES(AFlow5),
+      AvgDA1  = VALUES(AvgDA1),
+      AvgDA2  = VALUES(AvgDA2),
+      AvgDA3  = VALUES(AvgDA3),
+      AvgDA4  = VALUES(AvgDA4),
+      AvgDA5  = VALUES(AvgDA5),
+      CntDA1  = VALUES(CntDA1),
+      CntDA2  = VALUES(CntDA2),
+      CntDA3  = VALUES(CntDA3),
+      CntDA4  = VALUES(CntDA4),
+      CntDA5  = VALUES(CntDA5),
+      EC      = VALUES(EC),
+      PH      = VALUES(PH);
+
+    COMMIT;
+END$$
+DELIMITER ;
+
+
+ -- 1차
+DROP PROCEDURE IF EXISTS yj2503.SaveFlowData;
+CREATE PROCEDURE yj2503.`SaveFlowData`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+    IN p_FLOW1  FLOAT, IN p_FLOW2  FLOAT, IN p_FLOW3  FLOAT, IN p_FLOW4  FLOAT, IN p_FLOW5  FLOAT,
+    IN p_AFLOW1 FLOAT, IN p_AFLOW2 FLOAT, IN p_AFLOW3 FLOAT, IN p_AFLOW4 FLOAT, IN p_AFLOW5 FLOAT,
+    IN p_EC     FLOAT, IN p_PH     FLOAT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    DECLARE v_sql TEXT;
+
+    -- 오류 발생 시 ROLLBACK 후 재전파
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    -- 1) 테이블명 검증
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+
+    -- 현재 연결된 기본 DB에서 테이블 존재 여부 확인
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    -- 2) INSERT SQL 생성
+    SET v_sql = CONCAT(
+        'INSERT INTO `', p_TblName, '` ',
+        '(Rec, Flow1, Flow2, Flow3, Flow4, Flow5, ',
+        ' AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, EC, PH) ',
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+
+    START TRANSACTION;
+
+    -- 3) 파라미터 바인딩 (NaN → NULL 처리는 Delphi 쪽에서)
+    SET @p_Rec    = p_Rec;
+    SET @p_FLOW1  = p_FLOW1;  SET @p_FLOW2  = p_FLOW2;  SET @p_FLOW3  = p_FLOW3;
+    SET @p_FLOW4  = p_FLOW4;  SET @p_FLOW5  = p_FLOW5;
+    SET @p_AFLOW1 = p_AFLOW1; SET @p_AFLOW2 = p_AFLOW2; SET @p_AFLOW3 = p_AFLOW3;
+    SET @p_AFLOW4 = p_AFLOW4; SET @p_AFLOW5 = p_AFLOW5;
+    SET @p_EC     = p_EC;     SET @p_PH     = p_PH;
+
+    -- PREPARE/EXECUTE
+    SET @sql := v_sql;
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+        @p_Rec, @p_FLOW1, @p_FLOW2, @p_FLOW3, @p_FLOW4, @p_FLOW5,
+        @p_AFLOW1, @p_AFLOW2, @p_AFLOW3, @p_AFLOW4, @p_AFLOW5,
+        @p_EC, @p_PH;
+    DEALLOCATE PREPARE stmt;
+
+    COMMIT;
+END;

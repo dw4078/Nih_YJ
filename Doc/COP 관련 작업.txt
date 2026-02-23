@@ -1,0 +1,180 @@
+COP 관련 작업
+
+[YJ_Notebook] 
+mysqldump -uroot -p --events --routines yj2503 > D:\NIH\Data\nihyj_250809.sql
+
+[DEV_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250809.sql
+
+<toad>
+ALTER TABLE t0188001
+ ADD SCAL10 FLOAT AFTER cop,
+ ADD COP10 FLOAT AFTER SCAL10,
+ ADD SCAL30 FLOAT AFTER cop10,
+ ADD COP30 FLOAT AFTER SCAL30,
+ ADD SCAL60 FLOAT AFTER cop30,
+ ADD COP60 FLOAT AFTER SCAL60
+
+
+1. 온도 (temp1, temp), 유량(Flow1, AFlow1), 에너지(TotActEng) 의  Null 값을 보정
+
+A. Temp1 ~ Temp10컬럼에 대해서   
+    규칙:
+      1) 현재값(x1)이 직전값(x)에 비해 10배 이상 증가(>=10×) 또는 10 배 이상 감소 ( x1 = x - 10x )면 -> 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 그 외 -> 그대로 둠
+B. Flow1 ~ Flow5, Ec, Ph컬럼에 대해서   
+    규칙:
+      1) 현재값(x1)이 직전값(x)에 비해 10배 이상 증가(>=10×) 또는 10 배 이상 감소 ( x1 = x - 10x )면 -> 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 그 외 -> 그대로 둠
+
+C. AFlow1 ~ AFlow5, TotActEng 컬럼에 대해서는 누적 값이므로 
+    규칙:
+      1) 현재값이 직전값에 보다 작으면 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 그 외 -> 그대로 둠
+
+2. Fix_Flows_With_Prev_10x_OnDate, Fix_Temps_With_Prev_10x_OnDate 작성
+   Fix_Energy_With_Prev_OnDate 작성
+
+   Fix_Flows_With_Prev_10x_OnDate, Fix_Temps_With_Prev_10x_OnDate 를 2025-07-09 ~ 2025-08-09 까지 실행하고 
+   Fix_Energy_With_Prev_OnDate를 t0102001 ~t0102003 에 대해서 2025-07-09 ~ 2025-08-09 까지 실행하는 코드
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS yj2503.Execute_Fix_Procedures $$
+CREATE PROCEDURE yj2503.Execute_Fix_Procedures()
+BEGIN
+    DECLARE v_cur DATE;
+    DECLARE v_end DATE;
+    DECLARE v_table_name VARCHAR(64);
+
+    -- 시작/종료 날짜 설정
+    SET v_cur = DATE('2025-07-09');
+    SET v_end = DATE('2025-08-09');
+
+    -- 날짜 반복
+    WHILE v_cur <= v_end DO
+        -- t0188002
+        CALL yj2503.Fix_Flows_With_Prev_10x_OnDate(v_cur);
+
+        -- t0188001
+        CALL yj2503.Fix_Temps_With_Prev_10x_OnDate(v_cur);
+
+        -- t0102001, t0102002, t0102003
+        SET v_table_name = 't0102001';
+        CALL yj2503.Fix_Energy_With_Prev_OnDate(v_cur, v_table_name);
+
+        SET v_table_name = 't0102002';
+        CALL yj2503.Fix_Energy_With_Prev_OnDate(v_cur, v_table_name);
+
+        SET v_table_name = 't0102003';
+        CALL yj2503.Fix_Energy_With_Prev_OnDate(v_cur, v_table_name);
+
+        -- 다음 날
+        SET v_cur = v_cur + INTERVAL 1 DAY;
+    END WHILE;
+END $$
+DELIMITER ;
+
+
+[25-08-10]
+테이블 최대값
+t0102001				t0102002				t0102003		
+V1n		228.867		V1n		228.754		V1n		228.78
+V2n		229.591		V2n		229.436		V2n		229.385
+V3n		229.767		V3n		229.582		V3n		229.455
+I1		112.38		I1		0		I1		14.2869
+I2		111.361		I2		0		I2		14.8791
+I3		101.033		I3		0.185625		I3		13.6123
+Act1		21191.7		Act1		0		Act1		446.399
+Act2		20699.7		Act2		0		Act2		2925.9
+Act3		18327.6		Act3		0		Act3		28.1485
+Rec1		11206.4		Rec1		0		Rec1		0
+Rec2		11868.7		Rec2		0		Rec2		1683.97
+Rec3		11945.4		Rec3		0		Rec3		1682.08
+App1		23661		App1		0		App1		3104.9
+App2		23660.3		App2		0		App2		3271.49
+App3		21611.8		App3		8.27248		App3		3023.11
+pf1		1		pf1		0		pf1		0.171053
+pf2		1		pf2		0		pf2		0.912223
+pf3		1		pf3		0		pf3		0.979575
+Ang1		177.091		Ang1		0		Ang1		97.4056
+Ang2		60.504		Ang2		0		Ang2		38.3782
+Ang3		179.865		Ang3		0		Ang3		179.921
+V12		397.133		V12		397.09		V12		397.022
+V23		398.726		V23		397.929		V23		398.191
+V31		397.576		V31		396.867		V31		396.888
+Freq		60.041		Freq		60.0421		Freq		60.0421
+TotAct		59723.3		TotAct		0		TotAct		711.544
+TotRec		34367.8		TotRec		0		TotRec		267.299
+TotApp		68770.4		TotApp		7.71346		TotApp		724.887
+TotPF		1		TotPF		0		TotPF		1
+TotAng		43.0852		TotAng		180		TotAng		91.02
+SumI		323.432		SumI		0.185625		SumI		42.4917
+AvgVLN		229.409		AvgVLN		229.257		AvgVLN		229.166
+AvgVLL		397.347		AvgVLL		397.085		AvgVLL		396.927
+AvgI		107.811		AvgI		0.0618749	AvgI		14.1639
+INeut		33.0108		INeut		0.185625		INeut		1.51222
+ThdV1		6.76		ThdV1		8.84		ThdV1		7.88
+ThdV2		7.84		ThdV2		7.96		ThdV2		7.26
+ThdV3		9.38667		ThdV3		8.83		ThdV3		6.87
+ThdI1		99.98		ThdI1		0		ThdI1		15.18
+ThdI2		87.51		ThdI2		0		ThdI2		15.71
+ThdI3		66.47		ThdI3		0		ThdI3		99.78
+ThdVAvg		13656.3		ThdVAvg		8.54333		ThdVAvg		7.05
+ThdIAvg		12516.6		ThdIAvg		0		ThdIAvg		33.26
+TotActEng	18148.5		TotActEng	5.65		TotActEng	1440.61
+TotRecEng	8272.42		TotRecEng	0.016		TotRecEng	1568.78
+TotAppEng	19945		TotAppEng	0.035		TotAppEng	2129.89
+
+
+테이블 최소값
+t0102001				t0102002				t0102003		
+V1n		211.651		V1n		211.676		V1n		212.017
+V2n		212.957		V2n		212.981		V2n		213.24
+V3n		213.562		V3n		213.514		V3n		213.787
+I1		0.689052		I1		0		I1		0
+I2		0		I2		0		I2		0
+I3		1.19683		I3		0		I3		0
+Act1		36.5518		Act1		0		Act1		-18.1784
+Act2		0		Act2		0		Act2		0
+Act3		225.085		Act3		-7.71346		Act3		-2623.67
+Rec1		-351.64		Rec1		0		Rec1		-3098.56
+Rec2		-407.819		Rec2		0		Rec2		0
+Rec3		-77.9398		Rec3		0		Rec3		0
+App1		101.234		App1		0		App1		0
+App2		0		App2		0		App2		0
+App3		228.716		App3		0		App3		0
+pf1		0.208415		pf1		0		pf1		-0.00534809
+pf2		0		pf2		0		pf2		0
+pf3		0.374608		pf3		-0.37052		pf3		-0.924683
+Ang1		-85.0466		Ang1		0		Ang1		-90.9948
+Ang2		-99.0878		Ang2		0		Ang2		-34.5274
+Ang3		-179.96		Ang3		-107.145		Ang3		-180
+V12		367.363		V12		367.65		V12		368.249
+V23		369.665		V23		369.277		V23		369.397
+V31		368.182		V31		368.064		V31		368.252
+Freq		59.9071		Freq		59.9071		Freq		59.9104
+TotAct		265.981		TotAct		-7.71346		TotAct		-3.96443
+TotRec		-540.491		TotRec		0		TotRec		-224.862
+TotApp		345.812		TotApp		0		TotApp		0
+TotPF		0.730339		TotPF		-1		TotPF		-0.946967
+TotAng		-39.7225		TotAng		0		TotAng		-161.257
+SumI		2.14807		SumI		0		SumI		0
+AvgVLN		212.723		AvgVLN		212.724		AvgVLN		213.03
+AvgVLL		368.448		AvgVLL		368.449		AvgVLL		368.979
+AvgI		0.716023		AvgI		0		AvgI		0
+INeut		0		INeut		0		INeut		0
+ThdV1		0.06		ThdV1		0		ThdV1		0.06
+ThdV2		0		ThdV2		0		ThdV2		0.05
+ThdV3		0.03		ThdV3		0		ThdV3		0.03
+ThdI1		2.39		ThdI1		0		ThdI1		0
+ThdI2		0		ThdI2		0		ThdI2		0
+ThdI3		0.12		ThdI3		0		ThdI3		0
+ThdVAvg		0.456667		ThdVAvg		0		ThdVAvg		0.6
+ThdIAvg		2.50333		ThdIAvg		0		ThdIAvg		0
+TotActEng	4790.01		TotActEng	0.004		TotActEng	170.104
+TotRecEng	2077.12		TotRecEng	0.016		TotRecEng	183.208
+TotAppEng	5220.98		TotAppEng	0.0164924	TotAppEng	250.001

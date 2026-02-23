@@ -1,0 +1,88 @@
+Microsoft Windows [Version 10.0.19045.5854]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\Billy>ipconfig
+
+Windows IP 구성
+
+
+이더넷 어댑터 이더넷:
+
+   연결별 DNS 접미사. . . . :
+   링크-로컬 IPv6 주소 . . . . : fe80::cc18:bd6c:3b12:c61b%9
+   IPv4 주소 . . . . . . . . . : 172.30.1.24
+   서브넷 마스크 . . . . . . . : 255.255.255.0
+   기본 게이트웨이 . . . . . . : 172.30.1.254
+
+이더넷 어댑터 Bluetooth 네트워크 연결:
+
+   미디어 상태 . . . . . . . . : 미디어 연결 끊김
+
+** Mysql 5.7.44 설치
+
+A. mysql-installer-community-5.7.44.0.msi 설치버전을 선택 (client의 환경에 32bit windows 가 있을수도 있기 때문에)
+
+  실행 >> Full
+
+1. Choosinga Setup Type 
+    Full  >> Execute  
+
+2. Installation  >> Execute  >> next
+
+3. Product Configuration  >> next
+   - type and Networking : port 3306 / Named pipe MYSQL  >> next
+
+  -. Account and Roles
+     Root Password :  sjyh2035
+     Repeat Password : sjyh2035
+    >> next
+
+  -. Windows Service
+     Windows Service Name : MySQL57
+   
+** Next & finish
+
+4. Connect to Server
+   Username : root
+   Password : sjyh2035
+
+5. Mysql path 설정 (탐색기 - 설정 - 고급시스템 설정...)
+
+* cmd : mysql -u root -p
+
+use mysql;
+SELECT user, host from user;
+-- User 생성
+
+CREATE USER 'root'@'%' IDENTIFIED BY 'sjyh2035';
+
+
+*  Toad for Mysql  설치 
+
+>> toad 에서 
+   root connect 생성 후 
+ 
+-- DB 생성
+CREATE DATABASE yj2503;
+
+CREATE USER 'yj2503'@'localhost' IDENTIFIED BY '*yj2503';
+CREATE USER 'yj2503'@'%' IDENTIFIED BY '*yj2503';
+
+GRANT ALL PRIVILEGES ON yj2503.* to 'yj2503'@'localhost';
+GRANT ALL PRIVILEGES ON yj2503.* to 'yj2503'@'%';
+FLUSH PRIVILEGES;
+
+* cmd : mysql 에서 
+  c:\> mysql -u root -p  yj2503 < d:\lyh_swins\.....\nihyj_250610.sql
+\
+
+jump desktop 설치
+: https://effettoblog.com/entry/원격-데스크톱-연결-점프-데스크탑Jump-Desktop 참고
+> JumpDesktopConnect 설치 
+
+: https://hotinme35.tistory.com/111 도 참고할만 함
+
+
+나눔 폰트 설치 
+
+: https://hangeul.naver.com/font  에서 나눔글꼴 다운로드 후 설치

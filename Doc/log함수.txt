@@ -1,0 +1,224 @@
+procedure TMainF.LogEvent_Direct(EvtType: TLogEventType; const Source, Msg, Data1: string);
+var
+  LogEvt: TLogEvent;
+begin
+  LogEvt := TLogEvent.Create(EvtType, Source, Msg, Data1);
+  LogEvent(LogEvt);
+  Event2Db(LogEvt);
+end;
+
+procedure TMainF.LogEvent(const LogEvent: TLogEvent);
+var
+  LogLine: string;
+begin
+  // 로그 메시지 구성
+  LogLine := FormatDateTime('yyyy-mm-dd hh:nn:ss', LogEvent.Timestamp) + ' ';
+  case LogEvent.EventType of
+    etInfo:    LogLine := LogLine + '[INFO] ';
+    etWarning: LogLine := LogLine + '[WARNING] ';
+    etError:   LogLine := LogLine + '[ERROR] ';
+    etData:    LogLine := LogLine + '[DATA] ';
+    etReport:  LogLine := LogLine + '[REPORT] ';
+  end;
+
+  LogLine := LogLine + Format('%s: %s', [LogEvent.Source, LogEvent.Message]);
+  if LogEvent.Data <> '' then
+    LogLine := LogLine + ' - ' + LogEvent.Data;
+
+  // UI에 표시할 로그만 버퍼에 추가
+  if LogEvent.EventType in GlobalLogFilter then
+  begin
+    CSLock.Acquire; // 스레드 동기화
+    try
+      FLogBuffer.Add(LogLine);
+      while FLogBuffer.Count > MAX_LOG_LINES do
+        FLogBuffer.Delete(0); // 오래된 로그 제거
+    finally
+      CSLock.Release;
+    end;
+
+    if TThread.CurrentThread = nil then
+      UpdateListViewLog // 메인 스레드에서는 직접 호출
+    else
+      TThread.Queue(nil, procedure begin UpdateListViewLog(True); end);
+//      TThread.Synchronize(nil, UpdateListViewLog); //
+  end;
+
+  // 파일 로그는 항상 출력
+  Dm.FileLogger.WriteLog(LogEvent);
+
+end;
+
+procedure TMainF.Event2Db(const LogEvent: TLogEvent);
+var
+  eCls : string;
+begin
+  if LogEvent.EventType in [etData] then Exit;
+
+  case LogEvent.EventType of
+    etError:   eCls := 'Error';
+    etWarning: eCls := 'Warn';
+    etInfo:    eCls := 'Info';
+//    etData:    eCls := 'Data';
+    etReport:  eCls := 'Report';
+  end;
+
+  if Dm.Conn1.Connected then
+  begin
+    try
+      Dm.QryEvL.Connection := Dm.Conn1;
+
+      with Dm.QryEvL do
+      begin
+        Close;
+        SQL.Text := 'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+                    ' VALUES (:evtime, :evcls, :evsrc, :evrem) ';
+        ParamByName('evtime').AsDateTime := LogEvent.Timestamp;
+        ParamByName('evcls').AsString := eCls;
+        ParamByName('evsrc').AsString := LogEvent.Source;
+        ParamByName('evrem').AsString := LogEvent.Message;
+        ExecSQL;
+      end;
+    Except
+      on E: Exception do
+        Dm.FileLogger.WriteLog_Direct(etError, 'MainF', 'Local Db Event record error', E.Message);
+    end;
+  end
+  else
+    Dm.FileLogger.WriteLog_Direct(etError, 'MainF', 'Local Db Not Connected', '');
+
+  if Dm.Conn2.Connected then
+  begin
+    try
+      Dm.QryEvR.Connection := Dm.Conn2;
+
+      with Dm.QryEvR do
+      begin
+        Close;
+        SQL.Text := 'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+                    ' VALUES (:evtime, :evcls, :evsrc, :evrem) ';
+        ParamByName('evtime').AsDateTime := LogEvent.Timestamp;
+        ParamByName('evcls').AsString := eCls;
+        ParamByName('evsrc').AsString := LogEvent.Source;
+        ParamByName('evrem').AsString := LogEvent.Message;
+        ExecSQL;
+      end;
+    Except
+      on E: Exception do
+        Dm.FileLogger.WriteLog_Direct(etError, 'MainF', 'Remote Db Event record error', E.Message);
+    end;
+  end
+  else
+    Dm.FileLogger.WriteLog_Direct(etError, 'MainF', 'Remote Db Not Connected', '');
+
+end;
+
+procedure TTh_ElecWorker.TriggerCycle(ACycleTime: TDateTime);
+var
+  Info: TIpStatusInfo;
+begin
+  if not Dm.FIpMap.TryGetValue(FIP, Info) then
+    Exit;
+
+  if not(Info.IsAvailable or (Info.RetryCount > 0)) then
+  begin
+    SendAndLog(FLogProc, etWarning, 'ElecWorker',
+      Format('수집 스킵됨: IP=%s, IsAvailable=False, RetryCount=%d',
+      [FIP, Info.RetryCount]), '', FEventQry, WConnL, WConnR);
+    Exit;
+  end;
+
+  FStopCycle := False;
+  FCompleteEvent.ResetEvent;
+
+  TThread.Queue(nil,
+    procedure
+    begin
+      if not Terminated then
+        DoCycle(ACycleTime);
+    end);
+end;
+
+
+unit CommonLog;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, CommonTypes, System.Threading, Uni;
+
+procedure SendAndLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string;
+  Qry: TUniQuery; ConnL, ConnR: TUniConnection);
+
+..................
+
+procedure SendAndLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string;
+  Qry: TUniQuery; ConnL, ConnR: TUniConnection);
+const
+  MAX_EVREM_LEN = 500;
+
+var
+  E: TLogEvent;
+  eCls: string;
+begin
+  E := TLogEvent.Create(EventType, Source, Msg, Data);
+  SendLog(EventProc, EventType, Source, Msg, Data);
+
+  if E.EventType = etData then Exit;
+
+  case E.EventType of
+    etError:   eCls := 'Error';
+    etWarning: eCls := 'Warn';
+    etInfo:    eCls := 'Info';
+    etReport:  eCls := 'Report';
+  else
+    Exit;
+  end;
+
+  Qry.Close;
+  Qry.SQL.Text := 'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+                  'VALUES (:evtime, :evcls, :evsrc, :evrem)';
+  Qry.ParamByName('evtime').AsDateTime := E.Timestamp;
+  Qry.ParamByName('evcls').AsString := eCls;
+  Qry.ParamByName('evsrc').AsString := E.Source;
+  Qry.ParamByName('evrem').AsString := Copy(E.Message, 1, MAX_EVREM_LEN); //E.Message;
+
+  // Local DB
+  if Assigned(ConnL) and ConnL.Connected then
+  begin
+    try
+      Qry.Connection := ConnL;
+      Qry.ExecSQL;
+    except
+      on Ex: Exception do
+        SendLog(EventProc, etError, 'CommonLog', 'SendAndLog: Local DB 저장 실패', Ex.Message);
+    end;
+  end;
+
+  // Remote DB
+  if Assigned(ConnR) and ConnR.Connected then
+  begin
+    try
+      Qry.Connection := ConnR;
+      Qry.ExecSQL;
+    except
+      on Ex: Exception do
+        SendLog(EventProc, etError, 'CommonLog', 'SendAndLog: Remote DB 저장 실패', Ex.Message);
+    end;
+  end;
+end;
+
+
+위와 같은  코드들 이용하여 프로그램 운용중의 데이터를 log로 기록하고 있습니다.
+기록은 
+1. 화면의 listview
+2. Text 형식의 로그파일
+3. local DB의 데이블 hevent
+4. 원격지 백업 DB의 데이블 hevent
+의 4개소에 기록이 됩니다.
+
+그런데 로그작업이 집중 되면 화면의 커서가 장시간 모래시계로 바뀌거나, 화면이 freezing되는 현상이 발생합니다.
+위의 코드에서 이러한 현상을 완화하거나 제거할 방안이 있을까요?
+sendandlog를 사용하는 스레드는 6개 입니다. 

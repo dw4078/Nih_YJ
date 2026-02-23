@@ -1,0 +1,38 @@
+﻿2025-07-21 16:30:53 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 16:30:56 [DATA] MainF: All DataQueues Checking...
+2025-07-21 16:30:56 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-21 16:30:56 [DATA] MainF: All DataQueues are empty!
+2025-07-21 21:19:47 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:19:49 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:19:49 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-21 21:19:53 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:19:56 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:20:03 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:20:18 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:20:26 [DATA] MainF: All DataQueues Checking...
+2025-07-21 21:20:26 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-21 21:20:26 [DATA] MainF: All DataQueues are empty!
+2025-07-21 21:23:23 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:23:24 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:23:24 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-21 21:23:30 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:23:31 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:23:37 [DATA] MainF: All DataQueues Checking...
+2025-07-21 21:23:37 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-21 21:23:38 [DATA] MainF: All DataQueues are empty!
+2025-07-21 21:24:28 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:24:29 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:24:29 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-21 21:24:32 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:24:43 [INFO] ElecData: CSV 저장 완료:  - D:\Lyh_Swins\Work\D10.2\NIH_YJ\EXE\CSV\열풍기250721212443_(250621_250721).csv
+2025-07-21 21:25:16 [DATA] MainF: All DataQueues Checking...
+2025-07-21 21:25:16 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-21 21:25:16 [DATA] MainF: All DataQueues are empty!
+2025-07-21 21:28:57 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:28:58 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-21 21:28:58 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-21 21:29:02 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-21 21:29:06 [INFO] ElecData: CSV 저장 완료:  - D:\Lyh_Swins\Work\D10.2\NIH_YJ\EXE\CSV\온도_유량센서250721212906_(250528_250528).csv
+2025-07-21 21:29:45 [DATA] MainF: All DataQueues Checking...
+2025-07-21 21:29:45 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-21 21:29:45 [DATA] MainF: All DataQueues are empty!

@@ -1,0 +1,150 @@
+https://grok.com/project/5c8eb6f8-fe78-4c31-8f60-d7c102541fbf?chat=659e689b-d4ab-4c8b-845a-5377a8c2f360
+https://grok.com/share/bGVnYWN5LWNvcHk_c8b3f0ac-4ce4-4fac-a550-46758c79c4cf
+
+로그를 확인하면 보면
+2025-11-30 13:39:00 [INFO] Manager: Cycle Started: Start: 2025-11-30 13:39:00, Next: 2025-11-30 13:44:00, Interval: 5 Min 로그가 발생하였지만
+ 후속되는 로그에서
+2025-11-30 13:39:19 [ERROR] WriteElec: SaveElecData 호출 오류 (Tbl=t0102001): #23000Duplicate entry '2025-11-30 13:38:00' for key 'PRIMARY' - #23000Duplicate entry '2025-11-30 13:38:00' for key 'PRIMARY'
+2025-11-30 13:39:19 [ERROR] RWriteElec: SaveElecData 호출 오류 (Tbl=t0102001): #23000Duplicate entry '2025-11-30 13:38:00' for key 'PRIMARY' - #23000Duplicate entry '2025-11-30 13:38:00' for key 'PRIMARY'
+시각이 '2025-11-30 13:38:00' 으로 되어 있고 오류가 발생하고 있습니다.
+
+코드에서 이 부분이 치명적입니다:
+TThread.Queue(nil,
+  procedure
+  begin
+    try
+      if not Terminated then
+        DoCycle(ACycleTime, IsRetry);   // ← 여기서 ACycleTime = 13:39:00
+    finally
+      FCompleteEvent.SetEvent;
+    end;
+  end);
+
+- TriggerCycle(13:39:00) 이 호출됨
+- 그런데 TThread.Queue 로 메인 스레드에 비동기로 큐잉
+- 그런데 13:39:00 사이클 시작 직후 네트워크 문제로 ElecWorker(172.30.1.86)가 접속 실패 → 바로 FCompleteEvent.SetEvent 하고 끝남
+- 하지만 이전 사이클(13:38:00)의 DoCycle 이 아직 TThread.Queue 안에 남아있던 작업이 늦게 실행됨 (19초 후에야 메인 스레드가 여유 생겨서 실행)
+  그때 FCycleTimestamp := ACycleTime; 에서 ACycleTime 은 이전 사이클 값인 13:38:00 이 그대로 들어감
+→ 13:39:19에 13:38:00 데이터를 다시 저장 시도 → Duplicate Key
+
+요약: 근본 원인
+이전 사이클의 TThread.Queue 작업이 늦게 실행되면서, FCycleTimestamp 가 오래된 값을 그대로 사용하고 있음
+→ 특히 네트워크 실패로 해당 워커가 빨리 끝나면, 이전에 큐잉된 오래된 작업이 나중에 실행되어 시간이 꼬이는 현상 발생
+   이건 전형적인 비동기 큐잉 + 공유 변수(FCycleTimestamp) + 오래된 클로저 캡처 문제입니다.
+
+해결책 1. 가장 간단하고 확실함 → TThread.Queue 대신 TTask.Run 또는 직접 스레드에서 실행
+
+pascal// 이렇게 바꾸기 (TriggerCycle 안에서)
+
+if not Terminated then
+  TTask.Run(
+    procedure
+    begin
+      try
+        DoCycle(ACycleTime, IsRetry);
+      finally
+        FCompleteEvent.SetEvent;
+      end;
+    end);
+→ 이렇게 하면 즉시 별도 스레드에서 실행되므로 이전 작업이 남아있을 일이 없음
+
+
+당신 코드에서 왜 TThread.Queue 가 문제였는지 시각화
+pascal// 13:38:00 사이클
+TriggerCycle(13:38:00) → TThread.Queue(  DoCycle(13:38:00)  )  ← 큐에 들어감
+
+// 13:39:00 사이클 시작 (메인 스레드 바빠서 아직 이전 작업 안 끝남)
+TriggerCycle(13:39:00) → 접속 실패 → 바로 CompleteEvent.SetEvent
+
+// 13:39:19에 메인 스레드 여유 생김
+→ 큐에 남아있던 13:38:00 작업 실행!! 
+→ DoCycle(13:38:00) 실행 → DB에 13:38:00 데이터 또 저장 → Duplicate Key!!
+TTask.Run / CreateAnonymousThread 로 바꾸면?
+pascal// 13:38:00 사이클
+TriggerCycle(13:38:00) → 새 스레드 즉시 생성 → DoCycle(13:38:00) 백그라운드에서 실행
+
+// 13:39:00 사이클
+TriggerCycle(13:39:00) → 또 다른 새 스레드 즉시 생성 → DoCycle(13:39:00) 실행
+
+→ 절대 겹치거나 지연되어 실행되지 않음!!
+→ 13:38:00 작업은 13:38:xx에 끝나고, 13:39:00 작업은 13:39:xx에 실행됨
+
+
+TThread.Queue 와 TTask.Run 의 차이점은 무엇입니까?
+
+두 함수는 겉보기엔 비슷해 보이지만, 실행 위치와 동작 방식이 완전히 다릅니다.
+당신의 프로젝트에서 발생한 중복 저장(13:38:00 데이터가 13:39:19에 저장됨) 문제는 바로 이 차이 때문에 생긴 것이기도 합니다.
+
+항목			TThread.Queue				TTask.Run (또는 CreateAnonymousThread)
+실행되는 스레드		→ 메인 스레드(UI 스레드)에서 실행		→ 별도의 백그라운드 스레드에서 실행
+실행 시점			→ 메인 스레드가 여유 있을 때(나중에) 실행	→ 즉시 별도 스레드에서 시작
+블로킹 여부		→ 메인 스레드를 잠깐 블로킹 가능		→ 메인 스레드를 전혀 블로킹하지 않음
+UI 업데이트 가능		→ 가능 (이미 메인 스레드이므로)		→ 불가능 (Synchronize/Queue 필요)
+오래 걸리는 작업 적합	→ 절대 안 됨 (UI 멈춤)			→ 딱 맞음 (네트워크, DB, 센서 통신 등)
+클로저 캡처 문제 발생	→ 매우 자주 발생 (당신이 겪은 문제)		→ 거의 발생 안 함 (값 복사 캡처 권장)
+Delphi 버전 지원		→ Delphi 7부터 지원			→ XE7부터 TTask, XE2부터 CreateAnonymousThread
+
+*** 최종 해결책 ***
+
+현재 델파이 버전은 10.2 입니다
+
+현재 사용 중인 Delphi 버전이 10.2 Tokyo 라면, 이제부터는 진짜 최적의 방식을 쓸 수 있습니다!
+Delphi 10.2 Tokyo 이상에서는 TTask.Run / TTask.Future 가 완전히 안정화되었고,
+System.Threading 유닛도 기본 포함되어 있어서 가장 깔끔하고 현대적인 방식으로 코드를 바꿀 수 있습니다.
+
+
+Delphi 10.2 Tokyo 이상에서 추천하는 최종 정답 패턴
+
+uses
+  System.Threading;   // ← 이거만 추가하면 끝!
+
+// TriggerCycle 끝부분을 이렇게 바꾸세요
+procedure TTh_ElecWorker.TriggerCycle(ACycleTime: TDateTime; IsRetry: Boolean = False);
+var
+  CaptureTime: TDateTime;
+begin
+  // ... 기존 접속성 검사 등은 그대로 ...
+
+  FStopCycle := False;
+  FCompleteEvent.ResetEvent;
+
+  CaptureTime := ACycleTime;  // 클로저 캡처 방지 (필수!)
+
+  TTask.Run(
+    procedure
+    begin
+      try
+        if not Terminated then
+          DoCycle(CaptureTime, IsRetry);
+      finally
+        // TEvent.SetEvent 은 메인 스레드에서만 호출해야 안전 → Synchronize 사용
+        TThread.Synchronize(nil,
+          procedure
+          begin
+            FCompleteEvent.SetEvent;
+          end);
+      end;
+    end);
+end;
+
+
+왜 이 방식이 지금 당신에게 최고인가?
+
+
+항목			TThread.CreateAnonymousThread 방식	TTask.Run + Synchronize 방식 (10.2 이상)	승자
+코드 가독성		보통					매우 좋음					TTask
+성능 (스레드 풀 재사용)	매번 새 스레드 생성			스레드 풀 재사용 → 성능 우수		TTask
+예외 처리 안정성		좋음					매우 좋음 (TTask 내부에서 관리)		TTask
+시간 캡처 문제		CaptureTime 필요				CaptureTime 필요 (동일)			동률
+TEvent.SetEvent 안전성	Queue 사용				Synchronize 사용 → 더 명시적		TTask
+Delphi 10.2 이상 호환성	가능					완벽 지원					TTask
+
+
+TThread.Queue vs TThread.Synchronize 차이 (10.2 기준)
+
+메서드			동작 방식				언제 쓰는가?
+TThread.Queue		큐에 넣고 나중에 실행		UI 업데이트가 가벼울 때 (예: 로그 출력)
+TThread.Synchronize	즉시 메인 스레드에서 실행 (대기)	커널 객체 조작, TEvent.SetEvent 등 반드시 메인 스레드에서 해야 할 때
+
+→ FCompleteEvent.SetEvent 은 Windows 커널 객체이므로
+→ TThread.Synchronize 가 더 정확하고 안전한 선택입니다.

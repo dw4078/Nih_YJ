@@ -1,0 +1,350 @@
+[2025-05-26]
+   * 원격서버 데이터 전달 방법  
+   * 원격서버 DB생성 작업
+   * 데이터 백업 전략 강구
+   * UI관련 작업 재개
+   * 프로그램 UI 삭제 및 보완
+   * 모니터링 전용 프로그램 검토 
+
+
+[2025-05-25]
+   * V1.05 : 005_2505251.zip
+     - 네트웍 오류 복구 루틴 다시 작성 
+       * 네트웍 오류 판단을 연속 2회로  줄임
+       *unit Th_Manager; 
+	  CYCLE_INTERVAL = 19 * 12 * 1000;  : 센서당 12초로 정함 (228초 => 4분이 필요함)
+                 
+   * V1.05 : 005_2505252.zip
+     - 네트웍 오류 복구 루틴 다시 작성 
+       * 센서별 Retry 를 연속 2회로 줄임
+       *  Client.ConnectTimeout := 2000;     Client.ReadTimeout := 2000;  // 3000 에서 2000으로
+          CYCLE_INTERVAL = 19 * 6 * 1000;  센서당 6초로 정함 (114초 => 2분이 필요함)
+
+[2025-05-24]
+   * V1.05 : 005_2505241.zip
+     - 네트웍 오류 복구 루틴 다시 작성  (미완성)
+
+
+[2025-05-23]
+   * V1.05 : 005_2505231.zip
+     - Th_TempWorker 작업 완료
+     - Th_EcPhWorker 작업 완료
+     * 사용가능한 센서 5개 데이터 수집 완료
+
+   * V1.05 : 005_2505232.zip
+     - Queue 작성 및 Db 저장 작업 시작
+     - Queue 작성 및 Db 저장 작업 완료
+       * Th_TempWorker,  Th_EcPhWorker,  Th_WriteElec,  Th_WriteTemp,  Th_WriteFlow
+
+[2025-05-22]
+   * V1.05 : 005_2505221.zip
+     - Th_TempWorker 추가 작업
+     - 한개의 IP에 대한 세개의 센서(온도 2, 유량 1) 로 부터 데이터 수신 성공
+
+
+[2025-05-21]
+   * V1.05 : 005_2505211.zip
+     - Th_ElecWorker 신설 (전력센서 수집 모듈)
+
+   * V1.05 : 005_2505212.zip
+     - Th_TempWorker 신규 작업
+     - 한개의 IP에 대한 세개의 센서(온도 2, 유량 1) 로 부터 데이터 수신 성공
+
+[2025-05-18]
+   * V1.05 : 005_2505181.zip
+     - 005 시작 (데이터 수집을 IP별로 처리하는 개념을 도입)
+     - Commontypes, DtMdl, Yj_005u 일부 수정
+     - Th_manager 신설
+  ** https://chatgpt.com/share/6829d584-5f0c-8006-bc93-2e1e0436d7c3  [델파이 센서 데이터 수집]
+
+
+[2025-05-15]
+   * V1.04 : 004_2505152.zip
+     - Th_Readtemp004.pas 개조작업
+
+
+[2025-05-14]
+
+   * V1.04 : 004_2505151.zip
+     - Th_ReadElec004.pas 개조작업
+     - DtMdl 정리
+     - Yj_004u : intro1.png 적용
+
+[2025-05-13]
+   * V1.04 : /004 작업 개시 (Tcp 소켓통신을 이용한 modbus rtu 작업) : <<  Test/socket_u2.pas
+
+
+
+
+[2025-05-12]
+  * 히트펌프 cop 값 저장 (연산) 기능 강구 
+
+  ** 003_2505121 : 
+    - Th_ReadElec003.pas 수정 :  
+        0 스레드 생성 및 종료 과정
+        0 modbusclient를 매주기마다 생성/해제를 반복 (센서 특성 때문)
+        0 TThReadElec.ReadInputRegistersWithRetry 조정 (즉시 종료 조건)
+		
+2025-05-12 15:21:29 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:21:45 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:22:00 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:22:00 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 15:22:00 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+
+    - Test/socket_u1, socket_u2 작성  : 소켓 통신용 작업
+    
+Connection closed
+Connecting to 192.168.0.157 ...
+Connected to 192.168.0.157
+CRC SEND/RECEIVE
+{1F}{04}{00}{00}{00}{46}{72}{46} {1F}{04}{8C}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{29}{D7}
+
+
+[2025-05-09]
+  ** 003_2505090 : 
+     - Db : 사용자 정보 추가
+     - 사용자 정보 관리 IF 작성
+
+  ** 003_2505083 : 
+     - 작업내용 Up Scroll
+
+[2025-05-08]
+  ** 003_2505082 : 
+     - intro 화면 채택 (작업내용 Down Scroll)
+
+  ** 003_2505083 : 
+     - 작업내용 Up Scroll
+
+
+[2025-04-23]
+
+ * 테이블 작성 
+
+CREATE TABLE `aprt` (
+  `TBL_NAME` char(8) NOT NULL COMMENT 'TableName t0101001~',
+  `FUNC` char(2) NOT NULL COMMENT 'Func. of Read Register   03, 04',
+  `FUNC_SEQ` int(3) NOT NULL,
+  `PRT_SEQ` int(3) NOT NULL,
+  `COL_NO` int(3) NOT NULL,
+  `COL_NAME` varchar(30) NOT NULL,
+  `ST_ADDR` int(3) NOT NULL DEFAULT '0' COMMENT 'Tag Address Integer Value',
+  `BYTE_LEN` int(3) DEFAULT '0',
+  `NU_LEN` int(3) DEFAULT '0',
+  `DEC_PNT` int(2) DEFAULT '0',
+  `IUNIT` varchar(10) DEFAULT NULL,
+  `IREM` varchar(20) DEFAULT NULL,
+  `PRT_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  PRIMARY KEY (`TBL_NAME`,`COL_NO`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `atag` (
+  `TAG_NAME` varchar(30) NOT NULL DEFAULT 't',
+  `TBL_NAME` varchar(30) DEFAULT NULL,
+  `TAG_TYPE` smallint(2) NOT NULL COMMENT 'Tag Type  01 ~ 99 : 1p2w, 3p3w, 3p4w',
+  `TAG_SEQ` smallint(3) NOT NULL DEFAULT '1',
+  `TAG_LOC` smallint(3) DEFAULT '1',
+  `TAG_GROUP` smallint(3) DEFAULT '1',
+  `IP_ADDR` varchar(15) DEFAULT NULL,
+  `TAG_PORT` int(11) DEFAULT NULL,
+  `TAG_ID` smallint(3) DEFAULT '1',
+  `TI_DATE` datetime NOT NULL DEFAULT '2024-06-01 00:00:00' COMMENT 'SmartTag install date',
+  `RCV_LENGTH` int(11) DEFAULT '1' COMMENT 'Receive Length (Byte)',
+  `TAG_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  `CLS_ENG` smallint(2) DEFAULT '0',
+  `CLS_ENV` smallint(2) DEFAULT '0',
+  `CLS_CTL` smallint(2) DEFAULT '0',
+  PRIMARY KEY (`TAG_SEQ`),
+  KEY `TagName` (`TAG_NAME`),
+  KEY `TableName` (`TBL_NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `cds` (
+  `cdno` char(4) NOT NULL,
+  `cdnm` varchar(30) DEFAULT NULL,
+  `cduse` char(1) DEFAULT '0',
+  `sysuse` int(11) DEFAULT '0',
+  PRIMARY KEY (`cdno`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0102001` (
+  `RecTime` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `Act1`  float DEFAULT NULL,
+  `Act2`  float DEFAULT NULL,
+  `Act3`  float DEFAULT NULL,
+  `Rec1`  float DEFAULT NULL,
+  `Rec2`  float DEFAULT NULL,
+  `Rec3`  float DEFAULT NULL,
+  `App1`  float DEFAULT NULL,
+  `App2`  float DEFAULT NULL,
+  `App3`  float DEFAULT NULL,
+  `pf1`  float DEFAULT NULL,
+  `pf2`  float DEFAULT NULL,
+  `pf3`  float DEFAULT NULL,
+  `Ang1`  float DEFAULT NULL,
+  `Ang2`  float DEFAULT NULL,
+  `Ang3`  float DEFAULT NULL,
+  `V12`  float DEFAULT NULL,
+  `V23`  float DEFAULT NULL,
+  `V31`  float DEFAULT NULL,
+  `Freq`  float DEFAULT NULL,
+  `TotAct`  float DEFAULT NULL,
+  `TotRec`  float DEFAULT NULL,
+  `TotApp`  float DEFAULT NULL,
+  `TotPF`  float DEFAULT NULL,
+  `TotAng`  float DEFAULT NULL,
+  `SumI`  float DEFAULT NULL,
+  `AvgVN`  float DEFAULT NULL,
+  `AvgVLL`  float DEFAULT NULL,
+  `AvgI`  float DEFAULT NULL,
+  `INeut`  float DEFAULT NULL,
+  `ThdV1`  float DEFAULT NULL,
+  `ThdV2`  float DEFAULT NULL,
+  `ThdV3`  float DEFAULT NULL,
+  `ThdI1`  float DEFAULT NULL,
+  `ThdI2`  float DEFAULT NULL,
+  `ThdI3`  float DEFAULT NULL,
+  `ThdVAvg`  float DEFAULT NULL,
+  `ThdIAvg`  float DEFAULT NULL,
+  `TotActEng`  float DEFAULT NULL,
+  `TotRecEng`  float DEFAULT NULL,
+  `TotAppEng`  float DEFAULT NULL,
+    PRIMARY KEY (`RecTime`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0188001` (
+  `RecTime` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `TEMP11`  float DEFAULT NULL,
+  `TEMP12`  float DEFAULT NULL,
+  `FLOW1`  float DEFAULT NULL,
+  `TEMP21`  float DEFAULT NULL,
+  `TEMP22`  float DEFAULT NULL,
+  `FLOW2`  float DEFAULT NULL,
+  `TEM31`  float DEFAULT NULL,
+  `TEMP32`  float DEFAULT NULL,
+  `FLOW3`  float DEFAULT NULL,
+  `TEMP41`  float DEFAULT NULL,
+  `TEMP42`  float DEFAULT NULL,
+  `FLOW4`  float DEFAULT NULL,
+  `EC`  float DEFAULT NULL,
+  `PH`  float DEFAULT NULL,
+  PRIMARY KEY (`RecTime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+[2025-04-22]
+-- toad  'root'
+
+-- DB 생성
+
+CREATE DATABASE yj2503;
+
+-- User 생성
+
+CREATE USER 'yj2503'@'localhost' IDENTIFIED BY '*yj2503';
+CREATE USER 'yj2503'@'%' IDENTIFIED BY '*yj2503';
+
+GRANT ALL PRIVILEGES ON yj2503.* to 'yj2503'@'localhost';
+GRANT ALL PRIVILEGES ON yj2503.* to 'yj2503'@'%';
+FLUSH PRIVILEGES;
+
+-- Table 생성
+
+CREATE TABLE yj2503.aprt SELECT * FROM swins.aprt;
+CREATE TABLE yj2503.atag SELECT * FROM swins.atag;
+CREATE TABLE yj2503.cds SELECT * FROM swins.cds;
+
+CREATE TABLE yj2503.t0102001 LIKE swins.t0102001;
+
+-- 동진볼트 데이터 가져오기
+
+CREATE TABLE yj2503.djb_data SELECT * FROM swins_dj.djb_data
+
+
+CREATE USER 'nihyj'@'localhost' IDENTIFIED BY '*nihyj';
+CREATE USER 'nihyj'@'%' IDENTIFIED BY '*nihyj';
+
+GRANT ALL PRIVILEGES ON nihyj.* to 'nihyj'@'localhost';
+GRANT ALL PRIVILEGES ON nihyj.* to 'nihyj'@'%';
+FLUSH PRIVILEGES;
+
+create table nihyj.cds select * from swins_dj.cds;
+create table nihyj.aprt select * from swins_dj.aprt;
+create table nihyj.atag select * from swins_dj.atag;
+
+-- 일부수정
+CREATE TABLE `aprt` (
+  `TBL_NAME` char(8) NOT NULL COMMENT 'TableName t0101001~',
+  `FUNC` char(2) NOT NULL COMMENT 'Func. of Read Register   03, 04',
+  `FUNC_SEQ` int(3) NOT NULL,
+  `PRT_SEQ` int(3) NOT NULL,
+  `COL_NO` int(3) NOT NULL,
+  `COL_NAME` varchar(30) NOT NULL,
+  `ST_ADDR` int(3) NOT NULL DEFAULT '0' COMMENT 'Tag Address Integer Value',
+  `BYTE_LEN` int(3) DEFAULT '0',
+  `NU_LEN` int(3) DEFAULT '0',
+  `DEC_PNT` int(2) DEFAULT '0',
+  `IUNIT` varchar(10) DEFAULT NULL,
+  `IREM` varchar(20) DEFAULT NULL,
+  `PRT_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  PRIMARY KEY (`TBL_NAME`,`COL_NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- 일부수정
+CREATE TABLE `atag` (
+  `TAG_NAME` varchar(30) NOT NULL DEFAULT 't',
+  `TBL_NAME` varchar(30) DEFAULT NULL,
+  `TAG_TYPE` smallint(2) NOT NULL COMMENT 'Tag Type  01 ~ 99 : 1p2w, 3p3w, 3p4w',
+  `TAG_SEQ` smallint(3) DEFAULT '1',
+  `TAG_LOC` smallint(3) DEFAULT '1',
+  `TAG_GROUP` smallint(3) DEFAULT '1',
+  `IP_ADDR` varchar(15) DEFAULT NULL,
+  `TAG_ID` smallint(3) DEFAULT '1',
+  `TI_DATE` datetime NOT NULL DEFAULT '2024-06-01 00:00:00' COMMENT 'SmartTag install date',
+  `RCV_LENGTH` int(11) DEFAULT '1' COMMENT 'Receive Length (Byte)',
+  `TAG_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  `CLS_ENG` smallint(2) DEFAULT '0',
+  `CLS_ENV` smallint(2) DEFAULT '0',
+  `CLS_CTL` smallint(2) DEFAULT '0',
+  PRIMARY KEY (`TAG_NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `cds` (
+  `cdno` char(4) NOT NULL,
+  `cdnm` varchar(30) DEFAULT NULL,
+  `cduse` char(1) DEFAULT '0',
+  `sysuse` int(11) DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+=====================================
+
+설치 예상 센서 
+
+  O 전력 센서 :  (3개)
+     전체전력 (3상3선)
+     전체전력/히트펌프 (3상3선)
+     전체전력/열풍기 (3상3선)
+   * COP
+
+  O 온도센서 :  10개
+     히트펌프1 : 2개
+     지중배관1 : 2개
+     지중배관2 : 2개
+     지중배관3 : 2개
+     지중배관4 : 2개
+
+  O 유량계 :  5개
+     히트펌프1 : 1개
+     지중배관1 : 1개
+     지중배관2 : 1개
+     지중배관3 : 1개
+     지중배관4 : 1개
+
+
+modbus Tcp
+
+전력 3개  : 3상 4선
+온도 10개
+유량 5개
+Ec/Ph 1개
+
+

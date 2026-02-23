@@ -1,0 +1,984 @@
+unit Settings;
+
+interface
+
+uses
+  CommonTypes,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics, System.Generics.Collections,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Imaging.pngimage, Vcl.ExtCtrls,
+  Uni, UniProvider, MySQLUniProvider, MemDS, DBAccess, Vcl.StdCtrls, Vcl.Buttons,
+  Vcl.ComCtrls, DBGridEhGrouping, ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh,
+  EhLibVCL, GridsEh, DBAxisGridsEh, DBGridEh, Data.DB, IniFiles;
+
+type
+  tUsMd = (umAdd, umEdt, umNor);
+
+  TSetF = class(TForm)
+    PgCon: TPageControl;
+    TabSheet1: TTabSheet;
+    ImgSet: TImage;
+    LbA1: TLabel;
+    LbA2: TLabel;
+    LbA3: TLabel;
+    LbA4: TLabel;
+    LbA5: TLabel;
+    LbB1: TLabel;
+    LbB2: TLabel;
+    LbB3: TLabel;
+    LbB4: TLabel;
+    LbB5: TLabel;
+    LbC1: TLabel;
+    LbC2: TLabel;
+    LbC3: TLabel;
+    LbC4: TLabel;
+    LbC5: TLabel;
+    LbD1: TLabel;
+    LbD2: TLabel;
+    LbD3: TLabel;
+    LbD4: TLabel;
+    LbD5: TLabel;
+    LbE1: TLabel;
+    LbE2: TLabel;
+    LbE3: TLabel;
+    LbE4: TLabel;
+    LbE5: TLabel;
+    LbF1: TLabel;
+    LbF2: TLabel;
+    LbF3: TLabel;
+    LbF4: TLabel;
+    LbF5: TLabel;
+    LbG1: TLabel;
+    LbG2: TLabel;
+    LbG3: TLabel;
+    LbG4: TLabel;
+    BtnCls: TBitBtn;
+    PnEquip: TPanel;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    Label4: TLabel;
+    Label5: TLabel;
+    BtnCh: TBitBtn;
+    BtnCc3: TBitBtn;
+    Ed1: TEdit;
+    Ed2: TEdit;
+    Panel2: TPanel;
+    SpeedButton3: TSpeedButton;
+    Ed3: TEdit;
+    Ed4: TEdit;
+    Ed5: TEdit;
+    Ts2: TTabSheet;
+    TabSheet3: TTabSheet;
+    Pn1: TPanel;
+    LblWork: TLabel;
+    ImgTs2: TImage;
+    Dbg1: TDBGridEh;
+    BtnConf: TBitBtn;
+    BtnCanc: TBitBtn;
+    BtnAdd: TBitBtn;
+    BtnEdt: TBitBtn;
+    BtnDel: TBitBtn;
+    ImgTs3: TImage;
+    GroupBox1: TGroupBox;
+    ChkError: TCheckBox;
+    ChkWarning: TCheckBox;
+    ChkData: TCheckBox;
+    ChkInfo: TCheckBox;
+    BtnLogSave: TBitBtn;
+    PnUsr: TPanel;
+    Label6: TLabel;
+    Label8: TLabel;
+    Label9: TLabel;
+    Label7: TLabel;
+    EdID: TEdit;
+    EDPw: TEdit;
+    ChPw: TCheckBox;
+    Memo1: TMemo;
+    RbS: TRadioButton;
+    RbA: TRadioButton;
+    LblEdEq: TLabel;
+    chkReport: TCheckBox;
+    GroupBox2: TGroupBox;
+    Rb2m: TRadioButton;
+    Rb5m: TRadioButton;
+    Rb10m: TRadioButton;
+    Rb20m: TRadioButton;
+    Rb30m: TRadioButton;
+    procedure FormCreate(Sender: TObject);
+    procedure BtnClsClick(Sender: TObject);
+    procedure SpeedButton3Click(Sender: TObject);
+    procedure LbA1DblClick(Sender: TObject);
+    procedure Panel2MouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure BtnChClick(Sender: TObject);
+    procedure BtnCc3Click(Sender: TObject);
+    procedure LbA1MouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure FormActivate(Sender: TObject);
+    procedure BtnLogSaveClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure ChkErrorClick(Sender: TObject);
+    procedure BtnConfClick(Sender: TObject);
+    procedure BtnAddClick(Sender: TObject);
+    procedure BtnEdtClick(Sender: TObject);
+    procedure BtnDelClick(Sender: TObject);
+    procedure ChPwClick(Sender: TObject);
+  private
+    { Private declarations }
+    Conn: TUniConnection;
+    Qry1: TUniQuery;
+    Qry2: TUniQuery;
+    TblU: TUniTable;
+    DsU : TUniDataSource;
+    CurEdit: TEdit;
+    procedure TblUAfterScroll(DataSet: TDataSet);
+    Function  Check_UsrAdd: Boolean;
+    procedure TblUupwGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+    procedure ApplyFieldEvents;
+    procedure CheckPnEquip(EquipNo: String);
+    procedure DispEquipInfo;
+    procedure ChMenuCgrpLabel(olabel, nlabel : string);
+    function  IsValidIPv4(const IP: string): Boolean;
+
+  public
+    { Public declarations }
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+var
+  SetF: TSetF;
+
+implementation
+
+{$R *.dfm}
+uses
+  DtMdl, Yj_006u;
+
+var
+  CurGrp, CurSeq: Integer;
+  usMd : tUsMd = umNor;
+
+function ParseEditName(Edit: TEdit; out Group, Index: Integer): Boolean;
+var
+  Name: string;
+  GroupChar: Char;
+begin
+  Result := False;
+  if Edit = nil then Exit;
+
+  Name := Edit.Name;
+  // 이름 형식이 'EdX#' (예: EdA1)인지 확인
+  if (Length(Name) >= 4) and (Copy(Name, 1, 2) = 'Ed') then
+  begin
+    GroupChar := UpCase(Name[3]); // 그룹 문자 (A-G)
+    if (GroupChar >= 'A') and (GroupChar <= 'G') then
+    begin
+      Group := Ord(GroupChar) - Ord('A') + 1; // A=1, B=2, ..., G=7
+      Index := Edit.Tag;
+//      Index := StrToIntDef(Name[4], -1); // 인덱스 (1-5)
+//      if (Index >= 1) and (Index <= 5) then
+        Result := True;
+    end;
+  end;
+end;
+
+constructor TSetF.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+
+  Conn := TUniConnection.Create(Self);  // Self를 Owner로 넘김 → 자동 해제 가능
+  Conn.ProviderName := 'MySQL';
+  Conn.Server := 'localhost';
+  Conn.Database := 'yj2503';
+  Conn.Username := 'yj2503';
+  Conn.Password := '*yj2503';
+  Conn.LoginPrompt := False;
+  Conn.Connected := True;
+
+  Qry1 := TUniQuery.Create(Self);       // Owner는 Self
+  Qry1.Connection := Conn;
+
+  Qry2 := TUniQuery.Create(Self);
+  Qry2.Connection := Conn;
+
+  TblU := TUniTable.Create(Self);
+  TblU.Connection := Conn;
+
+  DsU := TUniDatasource.Create(Self);
+  DsU.DataSet := TblU;
+end;
+
+destructor TSetF.Destroy;
+begin
+  // 굳이 Free할 필요는 없지만 명시적 해제를 원한다면 다음처럼:
+  Qry1.Free;
+  Qry2.Free;
+  TblU.Free;
+  DsU.Free;
+  Conn.Free;
+
+  inherited Destroy;
+end;
+
+procedure TSetF.FormActivate(Sender: TObject);
+begin
+//  BtnCls.SetFocus;
+end;
+
+procedure TSetF.FormShow(Sender: TObject);
+begin
+  chkInfo.Checked    := etInfo in GlobalLogFilter;
+  chkWarning.Checked := etWarning in GlobalLogFilter;
+  chkError.Checked   := etError in GlobalLogFilter;
+  chkData.Checked    := etData in GlobalLogFilter;
+  chkReport.Checked  := etReport in GlobalLogFilter;
+end;
+
+procedure TSetF.FormCreate(Sender: TObject);
+var
+  TagGr, TagSq : integer;
+  TagNm : string;
+begin
+  ImgTs2.Align := alclient;
+  ImgTs3.Align := alclient;
+  PgCon.ActivePageIndex := 0;
+
+  DispEquipInfo;
+
+  TblU.AfterScroll := TblUAfterscroll;
+  TblU.TableName := 'ausr';
+  TblU.Open;
+  ApplyFieldEvents;
+
+  Dbg1.DataSource := DsU;
+
+end;
+
+procedure TSetF.DispEquipInfo;
+var
+  TagGr, TagSq : integer;
+  TagNm : string;
+begin
+  with Qry1 do
+  begin
+    Close;
+    Sql.Clear;
+    Sql.Add('SELECT * FROM cds      ');
+    Sql.Add('WHERE cdno LIKE :Lcdno ');
+    Sql.Add('AND cdno <> :Ecdno     ');
+    Sql.Add('ORDER BY cdno          ');
+    ParamByName('Lcdno').AsString := 'E1%';
+    ParamByName('Ecdno').AsString := 'E100';
+    Open;
+  end;
+
+  While not Qry1.Eof do
+  begin
+    if Qry1.FieldByName('cdno').AsString = 'E101' then
+       LbA1.Caption := Qry1.FieldByName('cdnm').AsString
+    else if Qry1.FieldByName('cdno').AsString = 'E102' then
+       LbB1.Caption := Qry1.FieldByName('cdnm').AsString
+    else if Qry1.FieldByName('cdno').AsString = 'E103' then
+       LbC1.Caption := Qry1.FieldByName('cdnm').AsString
+    else if Qry1.FieldByName('cdno').AsString = 'E104' then
+       LbD1.Caption := Qry1.FieldByName('cdnm').AsString
+    else if Qry1.FieldByName('cdno').AsString = 'E105' then
+       LbE1.Caption := Qry1.FieldByName('cdnm').AsString
+    else if Qry1.FieldByName('cdno').AsString = 'E106' then
+       LbF1.Caption := Qry1.FieldByName('cdnm').AsString
+    else if Qry1.FieldByName('cdno').AsString = 'E107' then
+       LbG1.Caption := Qry1.FieldByName('cdnm').AsString;
+
+    Qry1.Next;
+  end;
+
+  with Qry1 do
+  begin
+    Close;
+    Sql.Clear;
+    Sql.Add('SELECT * FROM atag a, iptable b ');
+    Sql.Add('WHERE a.EQCD = b.EQCD           ');
+    Sql.Add('ORDER BY a.TAG_GROUP, a.TAG_SEQ ');
+    Open;
+  end;
+
+  While not Qry1.Eof do
+  begin
+    TagGr := Qry1.FieldByName('TAG_GROUP').AsInteger;
+    TagSq := Qry1.FieldByName('TAG_SEQ').AsInteger;
+    TagNm := Qry1.FieldByName('TAG_NAME').AsString;
+
+    case TagSq of
+       1 : begin
+             LbA2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbA3.Caption := TagNm;
+             LbA3.Tag  := TagSq;
+           end;
+       2 : begin
+             LbA4.Caption := TagNm;
+             LbA4.Tag  := TagSq;
+           end;
+       3 : begin
+             LbA5.Caption := TagNm;
+             LbA5.Tag  := TagSq;
+           end;
+       4 : begin
+             LbB2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbB3.Caption := TagNm;
+             LbB3.Tag  := TagSq;
+           end;
+       5 : begin
+             LbB4.Caption := TagNm;
+             LbB4.Tag  := TagSq;
+           end;
+       6 : begin
+             LbB5.Caption := TagNm;
+             LbB5.Tag  := TagSq;
+           end;
+       7 : begin
+             LbC2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbC3.Caption := TagNm;
+             LbC3.Tag  := TagSq;
+           end;
+       8 : begin
+             LbC4.Caption := TagNm;
+             LbC4.Tag  := TagSq;
+           end;
+       9 : begin
+             LbC5.Caption := TagNm;
+             LbC5.Tag  := TagSq;
+           end;
+       10: begin
+             LbD2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbD3.Caption := TagNm;
+             LbD3.Tag  := TagSq;
+           end;
+       11: begin
+             LbD4.Caption := TagNm;
+             LbD4.Tag  := TagSq;
+           end;
+       12: begin
+             LbD5.Caption := TagNm;
+             LbD5.Tag  := TagSq;
+           end;
+       13: begin
+             LbE2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbE3.Caption := TagNm;
+             LbE3.Tag  := TagSq;
+           end;
+       14: begin
+             LbE4.Caption := TagNm;
+             LbE4.Tag  := TagSq;
+           end;
+       15: begin
+             LbE5.Caption := TagNm;
+             LbE5.Tag  := TagSq;
+           end;
+       16: begin
+             LbF2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbF3.Caption := TagNm;
+             LbF3.Tag  := TagSq;
+           end;
+       17: begin
+             LbF4.Caption := TagNm;
+             LbF4.Tag  := TagSq;
+           end;
+       18: begin
+             LbF5.Caption := TagNm;
+             LbF5.Tag  := TagSq;
+           end;
+       19: begin
+             LbG2.Caption := Qry1.FieldByName('IPADDR').AsString;
+             LbG3.Caption := 'EC';
+             LbG3.Tag  := TagSq;
+             LbG4.Caption := 'PH';
+             LbG4.Tag  := TagSq;
+           end;
+    end;
+
+    Qry1.Next;
+
+  end;
+end;
+
+
+procedure TSetF.BtnAddClick(Sender: TObject);
+begin
+  PnUsr.Enabled := true;
+  LblWork.Caption := '[신규 사용자 생성]';
+
+  EdId.Text := '';
+  EdPw.Text := '';
+  RbA.Checked := true;
+
+  usMd := umAdd;
+
+  BtnAdd.Visible := False;
+  BtnEdt.Visible := False;
+  BtnDel.Visible := False;
+
+  BtnConf.Visible := true;
+  BtnCanc.Visible := true;
+end;
+
+procedure TSetF.BtnEdtClick(Sender: TObject);
+begin
+  PnUsr.Enabled := true;
+  LblWork.Caption := '[사용자 정보수정]';
+
+  usMd := umEdt;
+
+  BtnAdd.Visible := False;
+  BtnEdt.Visible := False;
+  BtnDel.Visible := False;
+
+  BtnConf.Visible := true;
+  BtnCanc.Visible := true;
+end;
+
+procedure TSetF.BtnDelClick(Sender: TObject);
+var
+  usRep: Integer;
+begin
+  usRep := MessageDlg('사용자 정보를 삭제하면 복구할 수없습니다.'+#13+#10+'삭제 하시겠습니까?', mtWarning, [mbYes, mbNo], 0);
+
+  if usRep = mrYes then begin
+    try
+      with Dm.QryG do begin
+        Close;
+        Sql.Clear;
+        Sql.Add('DELETE FROM ausr ');
+        Sql.Add('WHERE uid = :uid  ');
+        ParamByName('uid').AsString := EdId.Text;
+        ExecSql;
+      end;
+      MainF.LogEvent_Direct(etInfo, 'Setting', 'ID [' + EdId.Text + '] 사용자 정보 삭제', '');
+      ShowMessage('ID [' + EdId.Text + '] 사용자 정보가 삭제 되었습니다.');
+    except
+      on E: Exception do
+        ShowMessage('사용자 정보를 삭제할 수 없습니다 : ' + E.Message); // 일반 예외 처리
+    end;
+
+    TblU.Refresh;
+  end;
+end;
+
+procedure TSetF.BtnCc3Click(Sender: TObject);
+begin
+  PnEquip.Visible := false;
+end;
+
+procedure TSetF.BtnChClick(Sender: TObject);
+begin
+  CheckPnEquip(LblEdEq.Caption);
+
+  PnEquip.Visible := false;
+end;
+
+procedure TSetF.CheckPnEquip(EquipNo: String);
+var
+  Edno : integer;
+  Lb1, Lb2, Lb3, Lb4, Lb5 : tlabel;
+  EdFl1, EdFl2, Edfl3, EdFl4, EdFl5 : boolean;
+begin
+  Edno := strtoint(EquipNo);
+
+  Ed1.Text := trim(Ed1.Text);
+  Ed2.Text := trim(Ed2.Text);
+  Ed3.Text := trim(Ed3.Text);
+  Ed4.Text := trim(Ed4.Text);
+  Ed5.Text := trim(Ed5.Text);
+
+  case Edno of
+    1: begin
+         Lb1 := LbA1;    Lb2 := LbA2;    Lb3 := LbA3;
+         Lb4 := LbA4;    Lb5 := LbA5;
+       end;
+    2: begin
+         Lb1 := LbB1;    Lb2 := LbA2;    Lb3 := LbB3;
+         Lb4 := LbB4;    Lb5 := LbB5;
+       end;
+    3: begin
+         Lb1 := LbC1;    Lb2 := LbA2;    Lb3 := LbC3;
+         Lb4 := LbC4;    Lb5 := LbC5;
+       end;
+    4: begin
+         Lb1 := LbD1;    Lb2 := LbA2;    Lb3 := LbD3;
+         Lb4 := LbD4;    Lb5 := LbD5;
+       end;
+    5: begin
+         Lb1 := LbE1;    Lb2 := LbA2;    Lb3 := LbE3;
+         Lb4 := LbE4;    Lb5 := LbE5;
+       end;
+    6: begin
+         Lb1 := LbF1;    Lb2 := LbA2;    Lb3 := LbF3;
+         Lb4 := LbF4;    Lb5 := LbF5;
+       end;
+    7: begin
+         Lb1 := LbG1;    Lb2 := LbG2;    Lb3 := LbG3;
+         Lb4 := LbG4;
+       end;
+  end;
+
+  EdFl1 := True;  EdFl3 := True;  EdFl4 := True;  EdFl5 := True;
+
+  if (Lb1.Caption <> Ed1.Text) then  EdFl1 := False;
+  if (Lb2.Caption <> Ed2.Text) then  EdFl2 := False;
+  if (Lb3.Caption <> Ed3.Text) then  EdFl3 := False;
+  if (Lb4.Caption <> Ed4.Text) then  EdFl4 := False;
+
+  if (EdNo <> 7) and  (Lb5.Caption <> Ed5.Text) then  EdFl5 := False;
+
+  if Edfl1 and EdFl2 and EdFl3 and Edfl4 and Edfl5 then
+  begin
+    ShowMessage('수정할 내용이 없습니다!!');
+    exit;
+  end;
+
+  if not EdFl1 then
+  begin
+    with Dm.QryG do
+    begin
+      Close;
+      Sql.Clear;
+      Sql.Add('UPDATE cds SET cdnm = :ncdnm ');
+      Sql.Add('WHERE cdnm = :ocdnm AND      ');
+      Sql.Add('cdno <> ''E100'' AND         ');
+      Sql.Add('cdno LIKE ''E1%''            ');
+      ParamByName('ncdnm').AsString := Ed1.Text;
+      ParamByName('ocdnm').AsString := Lb1.Caption;
+      ExecSql;
+    end;
+  end;
+
+  if not EdFl3 then
+  begin
+    with Qry1 do
+    begin
+      Close;
+      Sql.Clear;
+      Sql.Add('UPDATE atag SET TAG_NAME = :nTagname ');
+      Sql.Add('WHERE TAG_NAME = :oTagname          ');
+      ParamByName('nTagname').AsString := Ed3.Text;
+      ParamByName('oTagname').AsString := Lb3.Caption;
+      ExecSql;
+    end;
+    ChMenuCGrpLabel(Lb3.Caption, Ed3.Text);
+  end;
+
+  if not EdFl4 then
+  begin
+    with Qry1 do
+    begin
+      Close;
+      Sql.Clear;
+      Sql.Add('UPDATE atag SET TAG_NAME = :nTagname ');
+      Sql.Add('WHERE TAG_NAME = :oTagname          ');
+      ParamByName('nTagname').AsString := Ed4.Text;
+      ParamByName('oTagname').AsString := Lb4.Caption;
+      ExecSql;
+    end;
+    ChMenuCGrpLabel(Lb4.Caption, Ed4.Text);
+  end;
+
+  if not EdFl5 then
+  begin
+    with Qry1 do
+    begin
+      Close;
+      Sql.Clear;
+      Sql.Add('UPDATE atag SET TAG_NAME = :nTagname ');
+      Sql.Add('WHERE TAG_NAME = :oTagname          ');
+      ParamByName('nTagname').AsString := Ed5.Text;
+      ParamByName('oTagname').AsString := Lb5.Caption;
+      ExecSql;
+    end;
+    ChMenuCGrpLabel(Lb5.Caption, Ed5.Text);
+  end;
+
+  if not EdFl2 then
+  begin
+    // 1. 입력된 IP가 유효한지 검사
+    if not IsValidIPv4(Ed2.Text) then
+    begin
+      ShowMessage('유효한 IP 주소를 입력하세요.');
+      Exit;
+    end;
+
+    // 2. atag 테이블에서 IP 수정
+    with Dm.QryG do
+    begin
+      Close;
+      SQL.Clear;
+      SQL.Add('UPDATE atag SET IP_ADDR = :NEWIP WHERE IP_ADDR = :OLDIP');
+      ParamByName('NEWIP').AsString := Ed2.Text;
+      ParamByName('OLDIP').AsString := Lb2.Caption;
+      ExecSQL;
+    end;
+
+    // 3. iptable 테이블에서 IP 수정
+    with Dm.QryG do
+    begin
+      Close;
+      SQL.Clear;
+      SQL.Add('UPDATE iptable SET IPADDR = :NEWIP WHERE IPADDR = :OLDIP');
+      ParamByName('NEWIP').AsString := Ed2.Text;
+      ParamByName('OLDIP').AsString := Lb2.Caption;
+      ExecSQL;
+    end;
+
+    // FIpMap 초기화 후 다시 채우기, Dm.LoadSensors 는 공통처리 사항
+    if Assigned(Dm.FIpMap) then
+      Dm.FIpMap.Free;
+
+    Dm.FIpMap := TDictionary<string, TIpStatusInfo>.Create;
+    Dm.LoadIPInfo;
+  end;
+
+  // 4. 센서 및 IP 정보 다시 로드
+  if (not EdFl2) or (not EdFl3) or (not EdFl4) or (not EdFl5) then
+    Dm.LoadSensors;
+
+  MainF.DispMenu;
+
+  DispEquipInfo;
+
+  PnEquip.Visible := false;
+end;
+
+function TSetF.IsValidIPv4(const IP: string): Boolean;
+var
+  Parts: TArray<string>;
+  I, N: Integer;
+begin
+  Result := False;
+
+  Parts := IP.Split(['.']);
+  if Length(Parts) <> 4 then
+    Exit;
+
+  for I := 0 to 3 do
+  begin
+    if not TryStrToInt(Parts[I], N) then
+      Exit;
+    if (N < 0) or (N > 255) then
+      Exit;
+  end;
+
+  Result := True;
+end;
+
+
+procedure TSetF.ChMenuCGrpLabel(olabel, nlabel : string);
+var
+  i, j : integer;
+begin
+  for i := Low(MenuCGrp) to High(MenuCGrp) do
+    for j := Low(MenuCGrp[i]) to High(MenuCGrp[i]) do
+    begin
+       if MenuCGrp[i][j].LabelCaption = olabel then
+         MenuCGrp[i][j].LabelCaption := nlabel
+    end;
+end;
+
+
+procedure TSetF.BtnClsClick(Sender: TObject);
+begin
+  Close;
+end;
+
+procedure TSetF.BtnConfClick(Sender: TObject);
+var
+  Btn : TbitBtn;
+begin
+  Btn := TbitBtn(Sender);
+
+  PnUsr.Enabled := False;
+
+  if Btn = BtnConf then
+  begin
+    if not Check_UsrAdd then
+      Exit;
+  end;
+
+  if Btn = BtnCanc then
+    TblUAfterScroll(TblU);
+
+  BtnAdd.Visible := true;
+  BtnEdt.Visible := true;
+  BtnDel.Visible := true;
+
+  BtnConf.Visible := False;
+  BtnCanc.Visible := False;
+
+  usMd := umNor;
+end;
+
+procedure TSetF.ChPwClick(Sender: TObject);
+begin
+  if ChPw.Checked then EdPw.PasswordChar := #0
+  else EdPw.PasswordChar := '*';
+end;
+
+Function TSetF.Check_UsrAdd: Boolean;
+var
+  NId : string;
+begin
+  Result :=  False;
+
+  if (trim(EdId.Text) = '') or  (trim(EdId.Text) = '') then begin
+    showmessage('ID또는 비밀번호 작성이 되지 않았습니다!');;
+    exit;
+  end;
+
+  if (Length(EdId.Text) > 10) or (Length(EdId.Text) < 5) then begin
+    showmessage('ID는 5자 이상 10자 이내로 작성해 주세요!');
+    exit;
+  end;
+
+  if (Length(EdPW.Text) > 10) or (Length(EdPw.Text) < 5)  then begin
+    showmessage('비밀번호는 5자 이상 10자 이내로 작성해 주세요!');
+    exit;
+  end;
+
+  if usMd = umAdd then begin
+    try
+      NId := trim(EdID.Text);
+      with Dm.QryG do begin
+        Close;
+        Sql.Clear;
+        Sql.Add('INSERT INTO ausr (uid, upw) ');
+        Sql.Add('VALUES (:uid, :upw) ');
+        ParamByName('uid').AsString := NId;
+        ParamByName('upw').AsString := trim(EdPw.Text);
+        ExecSql;
+      end;
+      TblU.Refresh;
+      TblU.First;
+      TblU.Locate('uid', NId, []);
+      MainF.LogEvent_Direct(etInfo, 'Setting', 'ID [' + NId + '] 사용자 정보 추가', '');
+      ShowMessage('ID [' + NId + '] 사용자 정보가 추가 되었습니다.');
+    except
+      on E: Exception do
+        ShowMessage('사용자 정보를 추가할 수 없습니다 : ' + E.Message); // 일반 예외 처리
+    end;
+  end;
+
+  if usMd = umEdt then begin
+    try
+      NId := trim(EdID.Text);
+      with TblU do begin
+        Edit;
+        FieldByName('uid').AsString := NId;
+        FieldByName('upw').AsString := trim(EdPw.Text);
+        Post;
+      end;
+      TblU.Refresh;
+      TblU.First;
+      TblU.Locate('uid', NId, []);
+      MainF.LogEvent_Direct(etInfo, 'Setting', 'ID [' + NId + '] 사용자 정보 수정', '');
+      ShowMessage('ID [' + NId + '] 사용자 정보가 수정 되었습니다.');
+    except
+      on E: Exception do
+        ShowMessage('사용자 정보를 수정할 수 없습니다 : ' + E.Message); // 일반 예외 처리
+    end;
+  end;
+
+  TblUAfterScroll(TblU);
+  usMd := umNor;
+
+  Result := True;
+end;
+
+
+procedure TSetF.BtnLogSaveClick(Sender: TObject);
+var
+  NewFilter: TLogEventTypes;
+begin
+  NewFilter := [];
+
+  if ChkInfo.Checked then Include(NewFilter, etInfo);
+  if ChkWarning.Checked then Include(NewFilter, etWarning);
+  if ChkError.Checked then Include(NewFilter, etError);
+  if ChkData.Checked then Include(NewFilter, etData);
+  if ChkReport.Checked then Include(NewFilter, etReport);
+
+  GlobalLogFilter := NewFilter;     // 즉시 반영
+  Dm.SaveLogFilterToIni(NewFilter); // 저장
+end;
+
+procedure TSetF.TblUAfterScroll(DataSet: TDataSet);
+begin
+  EdId.Text := TblU.FieldByName('uid').AsString;
+  EdPw.Text := TblU.FieldByName('upw').AsString;
+  Memo1.Text := TblU.FieldByName('urem').AsString;
+
+  if TblU.FieldByName('ucls').AsString = 'S' then RbS.Checked := true
+  else RbA.Checked := true;
+end;
+
+procedure TSetF.ChkErrorClick(Sender: TObject);
+begin
+
+  if not ChkError.Checked then ChkError.Checked := true;
+
+end;
+
+procedure TSetF.LbA1DblClick(Sender: TObject);
+var
+  Lbl : TLabel;
+begin
+  Lbl := Tlabel(Sender);
+  PnEquip.Visible := true;
+
+  if (Lbl.Name = 'LbA1') or (Lbl.Name = 'LbA2') or (Lbl.Name = 'LbA3') or
+     (Lbl.Name = 'LbA4') or (Lbl.Name = 'LbA5') then
+  begin
+    PnEquip.Left := LbA1.Left - 90;
+    PnEquip.Top  := LbA1.Top - 235;
+
+    Ed1.Text := LbA1.Caption;
+    Ed2.Text := LbA2.Caption;
+    Ed3.Text := LbA3.Caption;
+    Ed4.Text := LbA4.Caption;
+    Ed5.Text := LbA5.Caption;
+    Ed5.Enabled := true;
+
+    LblEdEq.Caption := '1';
+  end;
+
+  if (Lbl.Name = 'LbB1') or (Lbl.Name = 'LbB2') or (Lbl.Name = 'LbB3') or
+     (Lbl.Name = 'LbB4') or (Lbl.Name = 'LbB5') then
+  begin
+    PnEquip.Left := LbB1.Left - 90;
+    PnEquip.Top  := LbB1.Top + 100;
+
+    Ed1.Text := LbB1.Caption;
+    Ed2.Text := LbB2.Caption;
+    Ed3.Text := LbB3.Caption;
+    Ed4.Text := LbB4.Caption;
+    Ed5.Text := LbB5.Caption;
+    Ed5.Enabled := true;
+
+    LblEdEq.Caption := '2';
+  end;
+
+  if (Lbl.Name = 'LbC1') or (Lbl.Name = 'LbC2') or (Lbl.Name = 'LbC3') or
+     (Lbl.Name = 'LbC4') or (Lbl.Name = 'LbC5') then
+  begin
+    PnEquip.Left := LbC1.Left - 90;
+    PnEquip.Top  := LbC1.Top + 100;
+
+    Ed1.Text := LbC1.Caption;
+    Ed2.Text := LbC2.Caption;
+    Ed3.Text := LbC3.Caption;
+    Ed4.Text := LbC4.Caption;
+    Ed5.Text := LbC5.Caption;
+
+    LblEdEq.Caption := '3';
+  end;
+
+  if (Lbl.Name = 'LbD1') or (Lbl.Name = 'LbD2') or (Lbl.Name = 'LbD3') or
+     (Lbl.Name = 'LbD4') or (Lbl.Name = 'LbD5') then
+  begin
+    PnEquip.Left := LbD1.Left - 90;
+    PnEquip.Top  := LbD1.Top + 100;
+
+    Ed1.Text := LbD1.Caption;
+    Ed2.Text := LbD2.Caption;
+    Ed3.Text := LbD3.Caption;
+    Ed4.Text := LbD4.Caption;
+    Ed5.Text := LbD5.Caption;
+    Ed5.Enabled := true;
+
+    LblEdEq.Caption := '4';
+  end;
+
+  if (Lbl.Name = 'LbE1') or (Lbl.Name = 'LbE2') or (Lbl.Name = 'LbE3') or
+     (Lbl.Name = 'LbE4') or (Lbl.Name = 'LbE5') then
+  begin
+    PnEquip.Left := LbE1.Left - 90;
+    PnEquip.Top  := LbE1.Top - 235;
+
+    Ed1.Text := LbE1.Caption;
+    Ed2.Text := LbE2.Caption;
+    Ed3.Text := LbE3.Caption;
+    Ed4.Text := LbE4.Caption;
+    Ed5.Text := LbE5.Caption;
+    Ed5.Enabled := true;
+
+    LblEdEq.Caption := '5';
+  end;
+
+  if (Lbl.Name = 'LbF1') or (Lbl.Name = 'LbF2') or (Lbl.Name = 'LbF3') or
+     (Lbl.Name = 'LbF4') or (Lbl.Name = 'LbF5') then
+  begin
+    PnEquip.Left := LbF1.Left - 90;
+    PnEquip.Top  := LbF1.Top - 235;
+
+    Ed1.Text := LbF1.Caption;
+    Ed2.Text := LbF2.Caption;
+    Ed3.Text := LbF3.Caption;
+    Ed4.Text := LbF4.Caption;
+    Ed5.Text := LbF5.Caption;
+    Ed5.Enabled := true;
+
+    LblEdEq.Caption := '6';
+  end;
+
+  if (Lbl.Name = 'LbG1') or (Lbl.Name = 'LbG2') or (Lbl.Name = 'LbG3') or
+     (Lbl.Name = 'LbG4') then
+  begin
+    PnEquip.Left := LbG1.Left - 90;
+    PnEquip.Top  := LbG1.Top + 80;
+
+    Ed1.Text := LbG1.Caption;
+    Ed2.Text := LbG2.Caption;
+    Ed3.Text := LbG3.Caption;
+    Ed4.Text := LbG4.Caption;
+    Ed5.Text := '';
+    Ed5.Enabled := false;
+
+    LblEdEq.Caption := '7';
+  end;
+end;
+
+
+procedure TSetF.LbA1MouseDown(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+begin
+  if Button = mbRight then
+  begin
+    LbA1DblClick(Sender);
+  end;
+end;
+
+procedure TSetF.Panel2MouseDown(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+begin
+  ReleaseCapture;
+  SendMessage(PnEquip.Handle, WM_SYSCOMMAND, $F012, 0 );
+end;
+
+procedure TSetF.SpeedButton3Click(Sender: TObject);
+begin
+  PnEquip.Visible := False;
+end;
+
+procedure TSetF.TblUupwGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+begin
+  Text := StringOfChar('*', Length(Sender.AsString));
+end;
+
+procedure TSetF.ApplyFieldEvents;
+var
+  F: TField;
+begin
+  F := TblU.FieldByName('upw');
+  if Assigned(F) then
+    F.OnGetText := TblUupwGetText;
+end;
+
+end.

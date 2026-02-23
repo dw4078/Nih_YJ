@@ -1,0 +1,204 @@
+CREATE TABLE t0102001 (
+  Rec timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  V1n float DEFAULT NULL,
+  V2n float DEFAULT NULL,
+  V3n float DEFAULT NULL,
+  I1 float DEFAULT NULL,
+  I2 float DEFAULT NULL,
+  I3 float DEFAULT NULL,
+  Act1 float DEFAULT NULL,
+  Act2 float DEFAULT NULL,
+  Act3 float DEFAULT NULL,
+  Rec1 float DEFAULT NULL,
+  Rec2 float DEFAULT NULL,
+  Rec3 float DEFAULT NULL,
+  App1 float DEFAULT NULL,
+  App2 float DEFAULT NULL,
+  App3 float DEFAULT NULL,
+  pf1 float DEFAULT NULL,
+  pf2 float DEFAULT NULL,
+  pf3 float DEFAULT NULL,
+  Ang1 float DEFAULT NULL,
+  Ang2 float DEFAULT NULL,
+  Ang3 float DEFAULT NULL,
+  V12 float DEFAULT NULL,
+  V23 float DEFAULT NULL,
+  V31 float DEFAULT NULL,
+  Freq float DEFAULT NULL,
+  TotAct float DEFAULT NULL,
+  TotRec float DEFAULT NULL,
+  TotApp float DEFAULT NULL,
+  TotPF float DEFAULT NULL,
+  TotAng float DEFAULT NULL,
+  SumI float DEFAULT NULL,
+  AvgVLN float DEFAULT NULL,
+  AvgVLL float DEFAULT NULL,
+  AvgI float DEFAULT NULL,
+  INeut float DEFAULT NULL,
+  ThdV1 float DEFAULT NULL,
+  ThdV2 float DEFAULT NULL,
+  ThdV3 float DEFAULT NULL,
+  ThdI1 float DEFAULT NULL,
+  ThdI2 float DEFAULT NULL,
+  ThdI3 float DEFAULT NULL,
+  ThdVAvg float DEFAULT NULL,
+  ThdIAvg float DEFAULT NULL,
+  TotActEng float DEFAULT NULL,
+  TotRecEng float DEFAULT NULL,
+  TotAppEng float DEFAULT NULL,
+  PRIMARY KEY (Rec)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+CREATE TABLE t0188001 (
+  Rec timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  TEMP1 float DEFAULT NULL,
+  TEMP2 float DEFAULT NULL,
+  TEMP3 float DEFAULT NULL,
+  TEMP4 float DEFAULT NULL,
+  TEMP5 float DEFAULT NULL,
+  TEMP6 float DEFAULT NULL,
+  TEMP7 float DEFAULT NULL,
+  TEMP8 float DEFAULT NULL,
+  TEMP9 float DEFAULT NULL,
+  TEMP10 float DEFAULT NULL,
+  PRIMARY KEY (Rec)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE t0188002 (
+  Rec timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  FLOW1 float DEFAULT NULL,
+  FLOW2 float DEFAULT NULL,
+  FLOW3 float DEFAULT NULL,
+  FLOW4 float DEFAULT NULL,
+  FLOW5 float DEFAULT NULL,
+  AFLOW1 float DEFAULT NULL,
+  AFLOW2 float DEFAULT NULL,
+  AFLOW3 float DEFAULT NULL,
+  AFLOW4 float DEFAULT NULL,
+  AFLOW5 float DEFAULT NULL,
+  EC float DEFAULT NULL,
+  PH float DEFAULT NULL,
+  PRIMARY KEY (Rec)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+위와 같은 구조의  mysql table  t0102001, t0102002, t0102003 그리고 t0188001, t0188002 등 5개의 테이블에 
+5분 1개씩 레코드를 기록한다고 할 때 1년치의 데이터를 보관 기록할려면 HDD의 용량은 어느정도가 필요한가요? 
+
+
+ChatGPT의 말:
+1년 동안 5분 간격으로 데이터를 기록하는 경우, 필요한 HDD 용량은 테이블당 필드 수 × 레코드 수 × 데이터 타입 크기를 바탕으로 계산할 수 있습니다.
+
+📌 전제 조건
+레코드 수:
+1년간 5분마다 = 12 × 24 × 365 = 105,120건
+
+float = 4바이트
+
+timestamp = 4바이트 (MySQL 내부 저장 기준)
+
+여유 오버헤드 포함 20% 추가
+
+📊 테이블별 계산
+1. t0102001
+필드 수: 45개 (timestamp 1개 + float 44개)
+
+1 레코드 크기 ≈ 1×4 + 44×4 = 180 bytes
+
+1년치: 180 × 105,120 ≈ 18.92 MB
+
+오버헤드 포함 ≈ 22.7 MB
+
+2. t0188001
+필드 수: 11개 (timestamp 1개 + float 10개)
+
+1 레코드 ≈ 4 + 10×4 = 44 bytes
+
+1년치: 44 × 105,120 ≈ 4.42 MB
+
+오버헤드 포함 ≈ 5.3 MB
+
+3. t0188002
+필드 수: 13개 (timestamp 1개 + float 12개)
+
+1 레코드 ≈ 4 + 12×4 = 52 bytes
+
+1년치: 52 × 105,120 ≈ 5.46 MB
+
+오버헤드 포함 ≈ 6.6 MB
+
+✅ 총 용량 요약
+테이블	실데이터 (MB)	오버헤드 포함 (MB)
+t0102001	18.92	22.7
+t0188001	4.42	5.3
+t0188002	5.46	6.6
+합계	28.8 MB	34.6 MB
+
+📁 총 결론
+총 HDD 필요 용량 (1년치, 여유 포함): 약 35MB
+
+여유 있게 잡아도 100MB 이내면 충분합니다.
+
+단, MySQL 인덱스, InnoDB 내부 저장 공간, 로그 등을 포함하면 실제로는 약 100~150MB까지도 필요할 수 있습니다.
+
+💡 참고
+매 5분 → 1일 약 288건 → 1년 약 105,120건
+
+위 계산은 BLOB이나 TEXT 없고, 단순 숫자형 위주이기 때문에 매우 경량입니다.
+
+백업 주기, 로그 보존 등도 고려 시 여유 HDD 용량 0.5GB 정도 확보 권장.
+
+
+
+
+
+
+
+
+나의 말:
+그러면 t0102002, t0102003 정도를 포함하고 인덱스 를 감안해도 150M 정도면 충분하다고 봐야 겠네요?
+
+
+ChatGPT의 말:
+네, 맞습니다. t0102002, t0102003이 t0102001과 비슷한 구조 (즉, 45개 내외의 float 필드 포함)라고 가정한다면:
+
+✅ 각 테이블 용량 예측
+t0102001: 약 22.7MB
+
+t0102002: 유사 구조 → 약 22.7MB
+
+t0102003: 유사 구조 → 약 22.7MB
+
+합계 (3개 테이블) ≈ 68MB
+
+t0188001 ≈ 5.3MB
+
+t0188002 ≈ 6.6MB
+
+🔢 총 데이터 용량
+→ 약 80~85MB
+
+➕ 인덱스, InnoDB 오버헤드, 기타
+기본 PRIMARY KEY 인덱스 (Rec)는 효율적이고 작음
+
+InnoDB 내부 구조(페이지, undo log, redo log, row header 등) 포함
+
+적절히 버퍼와 정렬 공간, binary log (필요시) 포함하면
+
+📌 전체 1년치 보관 기준으로 여유 포함 150MB면 충분합니다.
+
+✅ 결론
+네, t0102002, t0102003까지 포함하고 MySQL의 인덱스와 InnoDB 오버헤드를 감안해도 총 약 150MB면 충분하며, 상당한 여유가 있습니다.
+
+📌 단, 다음의 경우에는 추가 용량을 확보하는 것이 좋습니다:
+
+AUTO_INCREMENT 또는 외래 키 관계가 추가되는 경우
+
+중복된 인덱스, 복잡한 복합 인덱스
+
+binary log 또는 full binlog 설정
+
+장기적인 백업 파일 보존
+
+→ 이런 경우에도 최대 300MB 이내로 충분히 운영 가능합니다.

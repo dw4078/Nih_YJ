@@ -1,0 +1,85 @@
+unit CommonTypes;
+
+interface
+
+type
+  TTPInp = record
+    TblName: string;
+    Rec: TDateTime;
+    V1n, V2n, V3n: Single;
+    I1, I2, I3: Single;
+    Act1, Act2, Act3: Single;
+  end;
+
+  TTPCal = record
+    Rec1, Rec2, Rec3, TotRec: Single;
+    App1, App2, App3, TotApp: Single;
+    Pf1, Pf2, Pf3, TotPF: Single;
+    Ang1, Ang2, Ang3, TotAng: Single;
+    V12, V23, V31: Single;
+    TotAct: Single;
+    SumI, AvgVLN, AvgVLL: Single;
+    AvgI, INeut: Single;
+  end;
+
+  TTPEtc = record
+    Freq: Single;
+    TotRec, TotApp: Single;
+    ThdV1, ThdV2, ThdV3: Single;
+    ThdI1, ThdI2, ThdI3: Single;
+    ThdVAvg, ThdIAvg: Single;
+    TotActEng, TotRecEng, TotAppEng: Single;
+  end;
+
+  TTPFull = record
+    Inp: TTPInp;
+    Cal: TTPCal;
+    Etc: TTPEtc;
+  end;
+
+  TTPFullArr = array of TTPFull;
+
+  TSaveData = record
+    FullArray: TTPFullArr; // 완성된 15개 센서 데이터
+  end;
+
+  TLogEventType = (etInfo, etError, etData);
+
+  TLogEvent = record
+    EventType: TLogEventType;
+    Message: string;
+    Data: string;
+    Timestamp: TDateTime;
+  end;
+
+  TLogProc = procedure(const LogEvent: TLogEvent) of object;
+
+  // 추가된 타입
+  TSensorInfo = record
+    TagId: string;
+    TagName: string;
+    TagLoc: string;
+    TagSeq: Integer;
+  end;
+
+  TSensorAssignment = record
+    ThreadIndex: Integer;
+    TagIds: TArray<string>;
+  end;
+
+  TUpdateSourceType = (ustLocal, ustRemote); // 구분용 열거형 추가
+
+  TTableUpdateEvent = record
+    TableName: string;
+    Timestamp: TDateTime;
+    SourceType: TUpdateSourceType;  // 이벤트 출처 정보
+  end;
+
+  TTableUpdateProc = procedure(const UpdateEvent: TTableUpdateEvent) of object;
+
+var
+  TPFullArr: TTPFullArr; // 전역 변수로 선언
+
+implementation
+
+end.

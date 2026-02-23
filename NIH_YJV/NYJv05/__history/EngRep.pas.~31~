@@ -1,0 +1,51 @@
+unit EngRep;
+
+interface
+
+uses
+  uEnergyBars,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Data.DB, MemDS, DBAccess, Uni,
+  VCLTee.TeEngine, Vcl.ExtCtrls, VCLTee.TeeProcs, VCLTee.Chart, Vcl.StdCtrls,
+  DateUtils;
+
+type
+  TRepF = class(TForm)
+    Chart1: TChart;
+    QryE: TUniQuery;
+    Button1: TButton;
+    Button2: TButton;
+    procedure Button1Click(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  RepF: TRepF;
+
+implementation
+
+{$R *.dfm}
+
+uses DtMdl, YjMain;
+
+procedure TRepF.Button1Click(Sender: TObject);
+begin
+  // 처음 한 번만 지우고 누적해서 그리기
+  TEnergyBars.ClearChart(Chart1);
+
+  TEnergyBars.FillBars_Daily  (Dm.Conn1, Chart1, 't0102003_day'); // 오늘 기준
+//  TEnergyBars.FillBars_Weekly (Dm.Conn1, Chart1, 't0102003_day');
+//  TEnergyBars.FillBars_Monthly(Dm.Conn1, Chart1, 't0102003_day');
+end;
+
+procedure TRepF.FormCreate(Sender: TObject);
+begin
+  if QryE.Connection = nil then QryE.Connection := Dm.Conn1;
+
+end;
+
+end.

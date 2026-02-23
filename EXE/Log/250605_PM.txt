@@ -1,0 +1,6 @@
+﻿2025-06-05 15:30:02 [INFO] CSV 저장 완료:  - D:\Lyh_Swins\Work\D10.2\NIH_YJ\EXE\CSV\전체전력250605153002_(250501_250605).csv
+2025-06-05 15:30:02 [ERROR] Local Db Event record error
+2025-06-05 15:30:03 [ERROR] Remote Db Event record error
+2025-06-05 15:32:49 [INFO] CSV 저장 완료:  - D:\Lyh_Swins\Work\D10.2\NIH_YJ\EXE\CSV\전체전력250605153249_(250401_250605).csv
+2025-06-05 15:32:49 [ERROR] Local Db Event record error
+2025-06-05 15:32:49 [ERROR] Remote Db Event record error

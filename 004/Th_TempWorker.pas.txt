@@ -1,0 +1,242 @@
+// Th_TempWorker.pas
+unit Th_TempWorker;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, CommonTypes, IdTCPClient, IdGlobal, System.SysUtils;
+
+type
+  TTh_Manager = class; // Forward declaration
+
+  TTh_TempWorker = class(TThread)
+  private
+    FMainForm: TForm;
+    FLogProc: TLogProc;
+    FManager: TTh_Manager;
+    FCycleTimestamp: TDateTime;
+    FTmpTemp: TTPTemp;
+    procedure SendLog(const Msg: string);
+    function ProcessSensor_Temp(var Sensor: TSensorInfo): Boolean;
+    function ReadRegisters_Temp(Client: TIdTCPClient; SlaveID: Byte; StartReg, Count: Integer; var Data: array of Word): Boolean;
+    procedure MapTempData(var SensorData: TTPTemp; const Data: array of Word; const TblName: string; const RecTime: TDateTime; GroupIdx, Uid: Integer);
+    function TempDataValid(const Temp: TTPTemp): Boolean;
+    procedure OutputToMemo(const Data: TTPTemp);
+    procedure PushToQueue_Temp(const Data: TTPTemp);
+  public
+    constructor Create(AMainForm: TForm; ALogProc: TLogProc; AManager: TTh_Manager); reintroduce;
+    procedure StartWork(CycleTime: TDateTime);
+    procedure Execute; override;
+  end;
+
+implementation
+
+uses
+  Th_Manager, DtMdl, Yj_004u;
+
+{ TTh_TempWorker }
+
+constructor TTh_TempWorker.Create(AMainForm: TForm; ALogProc: TLogProc; AManager: TTh_Manager);
+begin
+  inherited Create(True);
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FManager := AManager;
+  FreeOnTerminate := False;
+end;
+
+procedure TTh_TempWorker.StartWork(CycleTime: TDateTime);
+begin
+  FCycleTimestamp := CycleTime;
+  if Suspended then
+    Start
+  else
+    Resume;
+end;
+
+procedure TTh_TempWorker.SendLog(const Msg: string);
+begin
+  if Assigned(FLogProc) then
+    FLogProc(TLogEvent.Create(etInfo, Msg, '', Now));
+end;
+
+procedure TTh_TempWorker.Execute;
+var
+  i: Integer;
+  Success: Boolean;
+begin
+  FillChar(FTmpTemp, SizeOf(FTmpTemp), 0);
+  for i := 0 to High(Dm.Sensors) do
+  begin
+    if Dm.Sensors[i].TAG_TYPE = 7 then
+    begin
+      try
+        Success := ProcessSensor_Temp(Dm.Sensors[i]);
+        FManager.ReportSensorStatus(i, Success);
+      except
+        FManager.ReportSensorStatus(i, False);
+      end;
+    end;
+  end;
+
+  if TempDataValid(FTmpTemp) then
+  begin
+    PushToQueue_Temp(FTmpTemp);
+    OutputToMemo(FTmpTemp);
+  end;
+
+  FManager.ReportWorkerDone(False); // Temp
+end;
+
+function TTh_TempWorker.ProcessSensor_Temp(var Sensor: TSensorInfo): Boolean;
+var
+  Client: TIdTCPClient;
+  Data: array[0..0] of Word;
+  Success: Boolean;
+begin
+  Result := False;
+  Client := TIdTCPClient.Create(nil);
+  try
+    Client.Host := Sensor.IP_ADDR;
+    Client.Port := Sensor.TAG_PORT;
+    Client.ConnectTimeout := 3000;
+    Client.ReadTimeout := 3000;
+
+    try
+      Client.Connect;
+      Success := ReadRegisters_Temp(Client, Sensor.TAG_ID, 0, 1, Data);
+      if Success then
+      begin
+        MapTempData(FTmpTemp, Data, Sensor.TBL_NAME, FCycleTimestamp, Sensor.TAG_GROUP, Sensor.TAG_ID);
+        Result := True;
+        SendLog(Format('%s (%s): Temp Read Success', [Sensor.TAG_NAME, Sensor.IP_ADDR]));
+      end
+      else
+        SendLog(Format('%s (%s): Temp Read Failed', [Sensor.TAG_NAME, Sensor.IP_ADDR]));
+    except
+      on E: Exception do
+        SendLog(Format('%s (%s): Connection Failed - %s', [Sensor.TAG_NAME, Sensor.IP_ADDR, E.Message]));
+    end;
+  finally
+    if Client.Connected then
+      Client.Disconnect;
+    Client.Free;
+  end;
+end;
+
+function TTh_TempWorker.ReadRegisters_Temp(Client: TIdTCPClient; SlaveID: Byte; StartReg, Count: Integer; var Data: array of Word): Boolean;
+var
+  Request, Response: TIdBytes;
+  ByteCount, i: Integer;
+begin
+  Result := False;
+  try
+    SetLength(Request, 6);
+    Request[0] := SlaveID;
+    Request[1] := $03;
+    Request[2] := Hi(StartReg);
+    Request[3] := Lo(StartReg);
+    Request[4] := Hi(Count);
+    Request[5] := Lo(Count);
+
+    Client.IOHandler.Write(Request);
+    Client.IOHandler.ReadBytes(Response, 3, False);
+    ByteCount := Response[2];
+    Client.IOHandler.ReadBytes(Response, ByteCount + 2, True);
+
+    for i := 0 to Count - 1 do
+      Data[i] := (Response[3 + i * 2] shl 8) or Response[3 + i * 2 + 1];
+
+    Result := True;
+  except
+    on E: Exception do
+      SendLog('ReadRegisters_Temp failed: ' + E.Message);
+  end;
+end;
+
+procedure TTh_TempWorker.MapTempData(var SensorData: TTPTemp; const Data: array of Word; const TblName: string; const RecTime: TDateTime; GroupIdx, Uid: Integer);
+begin
+  if SensorData.TblName = '' then
+  begin
+    SensorData.TblName := TblName;
+    SensorData.Rec := RecTime;
+  end;
+
+  case Uid of
+    1:
+      case GroupIdx of
+        2: SensorData.TEMP1 := Data[0];
+        3: SensorData.TEMP3 := Data[0];
+        4: SensorData.TEMP5 := Data[0];
+        5: SensorData.TEMP7 := Data[0];
+        6: SensorData.TEMP9 := Data[0];
+      end;
+    2:
+      case GroupIdx of
+        2: SensorData.TEMP2 := Data[0];
+        3: SensorData.TEMP4 := Data[0];
+        4: SensorData.TEMP6 := Data[0];
+        5: SensorData.TEMP8 := Data[0];
+        6: SensorData.TEMP10 := Data[0];
+      end;
+  end;
+end;
+
+function TTh_TempWorker.TempDataValid(const Temp: TTPTemp): Boolean;
+begin
+  Result :=
+    (Temp.TEMP1 <> 0) or (Temp.TEMP2 <> 0) or
+    (Temp.TEMP3 <> 0) or (Temp.TEMP4 <> 0) or
+    (Temp.TEMP5 <> 0) or (Temp.TEMP6 <> 0) or
+    (Temp.TEMP7 <> 0) or (Temp.TEMP8 <> 0) or
+    (Temp.TEMP9 <> 0) or (Temp.TEMP10 <> 0);
+end;
+
+procedure TTh_TempWorker.OutputToMemo(const Data: TTPTemp);
+var
+  Output: TStringList;
+begin
+  Output := TStringList.Create;
+  try
+    Output.Add('--- TTPTemp Data ---');
+    Output.Add(Format('Time: %s | TblName: %s', [FormatDateTime('yyyy-mm-dd hh:nn:ss', Data.Rec), Data.TblName]));
+    Output.Add(Format('TEMP1=%.2f	TEMP2=%.2f	TEMP3=%.2f	TEMP4=%.2f	TEMP5=%.2f',
+      [Data.TEMP1, Data.TEMP2, Data.TEMP3, Data.TEMP4, Data.TEMP5]));
+    Output.Add(Format('TEMP6=%.2f	TEMP7=%.2f	TEMP8=%.2f	TEMP9=%.2f	TEMP10=%.2f',
+      [Data.TEMP6, Data.TEMP7, Data.TEMP8, Data.TEMP9, Data.TEMP10]));
+    Output.Add('----------------------');
+
+    TThread.Synchronize(nil,
+      procedure
+      begin
+        if Assigned(FMainForm) and (FMainForm is TMainF) then
+          (FMainForm as TMainF).MemoLog.Lines.AddStrings(Output);
+      end);
+  finally
+    Output.Free;
+  end;
+end;
+
+procedure TTh_TempWorker.PushToQueue_Temp(const Data: TTPTemp);
+begin
+{ //¿øº»
+  if Assigned(Dm) and (Length(Dm.LocalQueTemp) > 0) then
+  begin
+    if Dm.LocalQueTemp[0].QueueSize < Dm.LocalQueTempCapacity then
+      Dm.LocalQueTemp[0].PushItem(Data)
+    else
+      SendLogEvent(etError, 'Electric Queue size limit exceeded', '');
+  end;
+}
+  if Assigned(Dm) and (Length(Dm.LocalQueTemp) > 0) then
+  begin
+    if Dm.LocalQueTemp[0].QueueSize < Dm.LocalQueTempCapacity then
+      Dm.LocalQueTemp[0].PushItem(Data)
+    else if Assigned(FLogProc) then
+      FLogProc(TLogEvent.Create(etError, 'Temperature Queue size limit exceeded', '', Now));
+  end;
+
+end;
+
+end.
+

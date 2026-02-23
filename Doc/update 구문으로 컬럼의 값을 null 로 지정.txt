@@ -1,0 +1,33 @@
+mysql update 구문으로 컬럼의 값을 null 로 지정하는 sql을 부탁합니다
+
+
+
+
+MySQL에서 컬럼의 값을 NULL로 지정하는 UPDATE 구문은 다음과 같습니다:
+
+sql
+
+접기
+
+자동 줄바꿈
+
+복사
+UPDATE 테이블명
+SET 컬럼명 = NULL
+WHERE 조건;
+예시:
+
+sql
+
+접기
+
+자동 줄바꿈
+
+복사
+UPDATE users
+SET email = NULL
+WHERE user_id = 1;
+테이블명: 값을 변경할 테이블 이름
+컬럼명: NULL로 설정할 컬럼 이름
+WHERE 조건: NULL로 변경할 행을 지정하는 조건 (필요 시)
+WHERE 절을 생략하면 해당 컬럼의 모든 행이 NULL로 설정됩니다. 주의해서 사용하세요!

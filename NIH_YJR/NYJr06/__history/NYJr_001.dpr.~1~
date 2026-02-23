@@ -1,0 +1,40 @@
+program NYJr_001;
+
+uses
+  Vcl.Forms,
+  Vcl.Styles,
+  Vcl.Themes,
+  DtMdl in '..\..\NIH_YJ\008\DtMdl.pas' {Dm: TDataModule},
+  YjMain in '..\..\NIH_YJ\008\YjMain.pas' {MainF},
+  MenuPanel_YJ in '..\..\NIH_YJ\008\MenuPanel_YJ.pas',
+  ModbusUtils in '..\..\NIH_YJ\008\ModbusUtils.pas',
+  CommonLog in '..\..\NIH_YJ\008\CommonLog.pas',
+  CommonTypes in '..\..\NIH_YJ\008\CommonTypes.pas',
+  FileLogger in '..\..\NIH_YJ\008\FileLogger.pas',
+  ElecData in '..\..\NIH_YJ\008\ElecData.pas' {EDataF},
+  TempData in '..\..\NIH_YJ\008\TempData.pas' {TDataF},
+  Events in '..\..\NIH_YJ\008\Events.pas' {EventF},
+  Reports in '..\..\NIH_YJ\008\Reports.pas' {RptF},
+  Settings in '..\..\NIH_YJ\008\Settings.pas' {SetF},
+  Th_WorkEcPh in '..\..\NIH_YJ\008\Th_WorkEcPh.pas',
+  Th_WorkElec in '..\..\NIH_YJ\008\Th_WorkElec.pas',
+  Th_Manager in '..\..\NIH_YJ\008\Th_Manager.pas',
+  Th_RWriteElec in '..\..\NIH_YJ\008\Th_RWriteElec.pas',
+  Th_RWriteFlow in '..\..\NIH_YJ\008\Th_RWriteFlow.pas',
+  Th_RWriteTemp in '..\..\NIH_YJ\008\Th_RWriteTemp.pas',
+  Th_WorkTemp in '..\..\NIH_YJ\008\Th_WorkTemp.pas',
+  Th_WriteElec in '..\..\NIH_YJ\008\Th_WriteElec.pas',
+  Th_WriteFlow in '..\..\NIH_YJ\008\Th_WriteFlow.pas',
+  Th_WriteTemp in '..\..\NIH_YJ\008\Th_WriteTemp.pas',
+  Th_WriteEvent in '..\..\NIH_YJ\008\Th_WriteEvent.pas';
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.Title := '히트펌프 모니터링 시스템';
+  Application.CreateForm(TDm, Dm);
+  Application.CreateForm(TMainF, MainF);
+  Application.Run;
+end.

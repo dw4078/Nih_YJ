@@ -1,0 +1,530 @@
+다음과 같은 구조의 mysql 57 테이블에 대해서 
+CREATE TABLE `t0102001` (
+  `Rec` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `V1n` float DEFAULT NULL,
+  `V2n` float DEFAULT NULL,
+  `V3n` float DEFAULT NULL,
+  `I1` float DEFAULT NULL,
+  `I2` float DEFAULT NULL,
+  `I3` float DEFAULT NULL,
+  `Act1` float DEFAULT NULL,
+  `Act2` float DEFAULT NULL,
+  `Act3` float DEFAULT NULL,
+  `Rec1` float DEFAULT NULL,
+  `Rec2` float DEFAULT NULL,
+  `Rec3` float DEFAULT NULL,
+  `App1` float DEFAULT NULL,
+  `App2` float DEFAULT NULL,
+  `App3` float DEFAULT NULL,
+  `pf1` float DEFAULT NULL,
+  `pf2` float DEFAULT NULL,
+  `pf3` float DEFAULT NULL,
+  `Ang1` float DEFAULT NULL,
+  `Ang2` float DEFAULT NULL,
+  `Ang3` float DEFAULT NULL,
+  `V12` float DEFAULT NULL,
+  `V23` float DEFAULT NULL,
+  `V31` float DEFAULT NULL,
+  `Freq` float DEFAULT NULL,
+  `TotAct` float DEFAULT NULL,
+  `TotRec` float DEFAULT NULL,
+  `TotApp` float DEFAULT NULL,
+  `TotPF` float DEFAULT NULL,
+  `TotAng` float DEFAULT NULL,
+  `SumI` float DEFAULT NULL,
+  `AvgVLN` float DEFAULT NULL,
+  `AvgVLL` float DEFAULT NULL,
+  `AvgI` float DEFAULT NULL,
+  `INeut` float DEFAULT NULL,
+  `ThdV1` float DEFAULT NULL,
+  `ThdV2` float DEFAULT NULL,
+  `ThdV3` float DEFAULT NULL,
+  `ThdI1` float DEFAULT NULL,
+  `ThdI2` float DEFAULT NULL,
+  `ThdI3` float DEFAULT NULL,
+  `ThdVAvg` float DEFAULT NULL,
+  `ThdIAvg` float DEFAULT NULL,
+  `TotActEng` float DEFAULT NULL,
+  `TotRecEng` float DEFAULT NULL,
+  `TotAppEng` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+다음과 같은 스냅샷 테이블을 운용하고 있습니다
+CREATE TABLE `lastelecsnapshot` (
+  `TblName` varchar(255) NOT NULL,
+  `LastRec` datetime DEFAULT NULL,
+  `Prev_V1n` double DEFAULT NULL,
+  `Prev_V2n` double DEFAULT NULL,
+  `Prev_V3n` double DEFAULT NULL,
+  `Prev_I1` double DEFAULT NULL,
+  `Prev_I2` double DEFAULT NULL,
+  `Prev_I3` double DEFAULT NULL,
+  `Prev_Act1` double DEFAULT NULL,
+  `Prev_Act2` double DEFAULT NULL,
+  `Prev_Act3` double DEFAULT NULL,
+  `Prev_Rec1` double DEFAULT NULL,
+  `Prev_Rec2` double DEFAULT NULL,
+  `Prev_Rec3` double DEFAULT NULL,
+  `Prev_App1` double DEFAULT NULL,
+  `Prev_App2` double DEFAULT NULL,
+  `Prev_App3` double DEFAULT NULL,
+  `Prev_TotActEng` double DEFAULT NULL,
+  `Prev_TotRecEng` double DEFAULT NULL,
+  `Prev_TotAppEng` double DEFAULT NULL,
+  `Avg_V1n` double DEFAULT NULL,
+  `Cnt_V1n` bigint(20) DEFAULT NULL,
+  `Avg_V2n` double DEFAULT NULL,
+  `Cnt_V2n` bigint(20) DEFAULT NULL,
+  `Avg_V3n` double DEFAULT NULL,
+  `Cnt_V3n` bigint(20) DEFAULT NULL,
+  `Avg_I1` double DEFAULT NULL,
+  `Cnt_I1` bigint(20) DEFAULT NULL,
+  `Avg_I2` double DEFAULT NULL,
+  `Cnt_I2` bigint(20) DEFAULT NULL,
+  `Avg_I3` double DEFAULT NULL,
+  `Cnt_I3` bigint(20) DEFAULT NULL,
+  `Avg_Act1` double DEFAULT NULL,
+  `Cnt_Act1` bigint(20) DEFAULT NULL,
+  `Avg_Act2` double DEFAULT NULL,
+  `Cnt_Act2` bigint(20) DEFAULT NULL,
+  `Avg_Act3` double DEFAULT NULL,
+  `Cnt_Act3` bigint(20) DEFAULT NULL,
+  `Avg_Rec1` double DEFAULT NULL,
+  `Cnt_Rec1` bigint(20) DEFAULT NULL,
+  `Avg_Rec2` double DEFAULT NULL,
+  `Cnt_Rec2` bigint(20) DEFAULT NULL,
+  `Avg_Rec3` double DEFAULT NULL,
+  `Cnt_Rec3` bigint(20) DEFAULT NULL,
+  `Avg_App1` double DEFAULT NULL,
+  `Cnt_App1` bigint(20) DEFAULT NULL,
+  `Avg_App2` double DEFAULT NULL,
+  `Cnt_App2` bigint(20) DEFAULT NULL,
+  `Avg_App3` double DEFAULT NULL,
+  `Cnt_App3` bigint(20) DEFAULT NULL,
+  `AvgDA_TotActEng` double DEFAULT NULL,
+  `CntDA_TotActEng` bigint(20) DEFAULT NULL,
+  `AvgDA_TotRecEng` double DEFAULT NULL,
+  `CntDA_TotRecEng` bigint(20) DEFAULT NULL,
+  `AvgDA_TotAppEng` double DEFAULT NULL,
+  `CntDA_TotAppEng` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`TblName`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+이중 Avg_??? 컬럼은 ??? 컬럼의 평균값이고 AVGDA_??? 컬럼은 ??? 컬럼의 증분의 평균값입니다.
+증분 = 현재 레코드의 값 - 직전 레코드 값 을 말합니다.
+
+여기서  V1n, V2n, V3n: Single;
+    I1, I2, I3: Single;
+    Act1, Act2, Act3: Single;
+    Rec1, Rec2, Rec3: Single;
+    App1, App2, App3: Single;
+과     TotActEng, TotRecEng, TotAppEng: Single; 의  값에 대해서 보정을 하고자 합니다.
+
+TotActEng, TotRecEng, TotAppEng: 는 누적값이며, 그외는 모두 순시치입니다.
+
+보정 규칙은 다음과 같습니다
+
+A: 순시치: 
+  1. NULL → 직전값, 
+  2. 전압/전력 : 음수 → 직전값(전압/전력에 음수는 일반적으로 비정상),
+  3. 전류는 음수가 될수도 있음 (물론 문제상황이긴 하지만) 
+  4. 현재값이 평균값 대비 10배 이상 +/- 범위를 벗어나면  직전값 유지
+     즉 평균값이 10 이라면 현재값은 -100 ~ +100 사이에 있어야 함.
+
+B. 누적값 :
+  1. NULL → 직전값, 
+  2. 직전값  보다 감소하면 직전값 유지(계기 리셋/롤오버 방지), 
+  3. 증분(Δ)이 과거 평균 증분의 10배 초과면 직전값 유지
+
+이러한 규칙을 적용하여 데이터를 보정하는 저장 프로시져를 작성하고자 합니다
+여기서 
+ 1. 테이블명 과 날짜를 인자로 받아 해당 날짜의 데이터 모두에 대해서 실행을 하고
+ 2. 만일 맨처음 레코드 직전의 데이터가 없거나 Null인 경우를 제외하고는 직전의 데이터를 받아옴
+ 3. 첫 레코드의 “직전값”은 가능하면 원본 테이블에서 Rec < 첫시각의 가장 최근 레코드를 사용하고, 없으면 그냥 Null 로 처리하면 됩니다.
+ 4. 스냅샷은 참조만 하고 수정/갱신은 하지 않습니다 
+ 5. 범용으로 사용하기 위함으로 스키마 명(yj2503)은 지정할 필요가 없습니다
+ 
+조건을 적용하고자 합니다
+
+ 테이블은 t0102001, t0102002, t0102003 세개의 테이블에 적용됩니다.
+
+DROP PROCEDURE IF EXISTS Fix_Elec_With_Rules_OnDate;
+DELIMITER $$
+
+CREATE PROCEDURE `Fix_Elec_With_Rules_OnDate`(
+    IN p_table VARCHAR(32),
+    IN p_date  DATE
+)
+proc_block: BEGIN
+    DECLARE done INT DEFAULT 0;
+
+    /* 허용 테이블만 */
+    IF p_table NOT IN ('t0102001','t0102002','t0102003') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unsupported table name';
+    END IF;
+
+    /* ---------- 스냅샷: 평균/증분평균만 참조(업데이트 금지) ---------- */
+    DECLARE a_V1n,a_V2n,a_V3n DOUBLE;
+    DECLARE a_I1,a_I2,a_I3 DOUBLE;
+    DECLARE a_Act1,a_Act2,a_Act3 DOUBLE;
+    DECLARE a_Rec1,a_Rec2,a_Rec3 DOUBLE;
+    DECLARE a_App1,a_App2,a_App3 DOUBLE;
+    DECLARE aDA_TotActEng,aDA_TotRecEng,aDA_TotAppEng DOUBLE;
+
+    /* 행이 없어도 한 줄이 반환되도록 MAX 집계 사용 */
+    SELECT
+      MAX(Avg_V1n), MAX(Avg_V2n), MAX(Avg_V3n),
+      MAX(Avg_I1),  MAX(Avg_I2),  MAX(Avg_I3),
+      MAX(Avg_Act1),MAX(Avg_Act2),MAX(Avg_Act3),
+      MAX(Avg_Rec1),MAX(Avg_Rec2),MAX(Avg_Rec3),
+      MAX(Avg_App1),MAX(Avg_App2),MAX(Avg_App3),
+      MAX(AvgDA_TotActEng), MAX(AvgDA_TotRecEng), MAX(AvgDA_TotAppEng)
+    INTO
+      a_V1n,a_V2n,a_V3n,
+      a_I1,a_I2,a_I3,
+      a_Act1,a_Act2,a_Act3,
+      a_Rec1,a_Rec2,a_Rec3,
+      a_App1,a_App2,a_App3,
+      aDA_TotActEng,aDA_TotRecEng,aDA_TotAppEng
+    FROM lastElecSnapshot
+    WHERE TblName = p_table;
+
+    /* ---------- 대상행 임시테이블 적재 ---------- */
+    DROP TEMPORARY TABLE IF EXISTS work_elec;
+    SET @sql := CONCAT('CREATE TEMPORARY TABLE work_elec LIKE ', p_table);
+    PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
+
+    SET @sql := CONCAT('INSERT INTO work_elec SELECT * FROM ', p_table,
+                       ' WHERE DATE(Rec)=? ORDER BY Rec');
+    PREPARE st FROM @sql; SET @d := p_date; EXECUTE st USING @d; DEALLOCATE PREPARE st;
+
+    /* 데이터 없으면 종료 */
+    DECLARE firstRec DATETIME;
+    SELECT MIN(Rec) INTO firstRec FROM work_elec;
+    IF firstRec IS NULL THEN
+        LEAVE proc_block;
+    END IF;
+
+    /* ---------- 첫 레코드의 직전값: 원본에서만 조회(없으면 NULL 유지) ---------- */
+    /* 사용자 변수 초기화 */
+    SET @qV1n=NULL,@qV2n=NULL,@qV3n=NULL,@qI1=NULL,@qI2=NULL,@qI3=NULL,
+        @qA1=NULL,@qA2=NULL,@qA3=NULL,@qR1=NULL,@qR2=NULL,@qR3=NULL,
+        @qAp1=NULL,@qAp2=NULL,@qAp3=NULL,@qE1=NULL,@qE2=NULL,@qE3=NULL;
+
+    SET @sql := CONCAT(
+      'SELECT V1n,V2n,V3n,I1,I2,I3,Act1,Act2,Act3,Rec1,Rec2,Rec3,',
+             'App1,App2,App3,TotActEng,TotRecEng,TotAppEng ',
+      'INTO @qV1n,@qV2n,@qV3n,@qI1,@qI2,@qI3,@qA1,@qA2,@qA3,',
+           '@qR1,@qR2,@qR3,@qAp1,@qAp2,@qAp3,@qE1,@qE2,@qE3 ',
+      'FROM ', p_table, ' WHERE Rec<? ORDER BY Rec DESC LIMIT 1'
+    );
+    PREPARE st FROM @sql; SET @t := firstRec; EXECUTE st USING @t; DEALLOCATE PREPARE st;
+
+    /* Prev(직전) 값들 (없으면 NULL) */
+    DECLARE p_V1n,p_V2n,p_V3n DOUBLE DEFAULT NULL;
+    DECLARE p_I1,p_I2,p_I3 DOUBLE DEFAULT NULL;
+    DECLARE p_Act1,p_Act2,p_Act3 DOUBLE DEFAULT NULL;
+    DECLARE p_Rec1,p_Rec2,p_Rec3 DOUBLE DEFAULT NULL;
+    DECLARE p_App1,p_App2,p_App3 DOUBLE DEFAULT NULL;
+    DECLARE p_TotActEng,p_TotRecEng,p_TotAppEng DOUBLE DEFAULT NULL;
+
+    SET p_V1n=@qV1n; SET p_V2n=@qV2n; SET p_V3n=@qV3n;
+    SET p_I1=@qI1;   SET p_I2=@qI2;   SET p_I3=@qI3;
+    SET p_Act1=@qA1; SET p_Act2=@qA2; SET p_Act3=@qA3;
+    SET p_Rec1=@qR1; SET p_Rec2=@qR2; SET p_Rec3=@qR3;
+    SET p_App1=@qAp1;SET p_App2=@qAp2;SET p_App3=@qAp3;
+    SET p_TotActEng=@qE1; SET p_TotRecEng=@qE2; SET p_TotAppEng=@qE3;
+
+    /* ---------- 커서 ---------- */
+    DECLARE cur_rec DATETIME;
+    DECLARE v_V1n,v_V2n,v_V3n DOUBLE;
+    DECLARE v_I1,v_I2,v_I3 DOUBLE;
+    DECLARE v_Act1,v_Act2,v_Act3 DOUBLE;
+    DECLARE v_Rec1,v_Rec2,v_Rec3 DOUBLE;
+    DECLARE v_App1,v_App2,v_App3 DOUBLE;
+    DECLARE v_TotActEng,v_TotRecEng,v_TotAppEng DOUBLE;
+
+    DECLARE cur CURSOR FOR
+        SELECT Rec,
+               V1n,V2n,V3n,
+               I1,I2,I3,
+               Act1,Act2,Act3,
+               Rec1,Rec2,Rec3,
+               App1,App2,App3,
+               TotActEng,TotRecEng,TotAppEng
+        FROM work_elec
+        ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN cur;
+    read_loop: LOOP
+        FETCH cur INTO cur_rec,
+            v_V1n,v_V2n,v_V3n,
+            v_I1,v_I2,v_I3,
+            v_Act1,v_Act2,v_Act3,
+            v_Rec1,v_Rec2,v_Rec3,
+            v_App1,v_App2,v_App3,
+            v_TotActEng,v_TotRecEng,v_TotAppEng;
+        IF done=1 THEN LEAVE read_loop; END IF;
+
+        /* ---------- A. 순시치 보정 ---------- */
+        /* 전압(음수 금지 + 10배 룰) */
+        IF v_V1n IS NULL THEN IF p_V1n IS NOT NULL THEN SET v_V1n=p_V1n; END IF;
+        ELSE
+          IF v_V1n < 0 OR (a_V1n IS NOT NULL AND a_V1n<>0 AND ABS(v_V1n)>10*ABS(a_V1n)) THEN
+            IF p_V1n IS NOT NULL THEN SET v_V1n=p_V1n; END IF;
+          END IF;
+        END IF;
+
+        IF v_V2n IS NULL THEN IF p_V2n IS NOT NULL THEN SET v_V2n=p_V2n; END IF;
+        ELSE
+          IF v_V2n < 0 OR (a_V2n IS NOT NULL AND a_V2n<>0 AND ABS(v_V2n)>10*ABS(a_V2n)) THEN
+            IF p_V2n IS NOT NULL THEN SET v_V2n=p_V2n; END IF;
+          END IF;
+        END IF;
+
+        IF v_V3n IS NULL THEN IF p_V3n IS NOT NULL THEN SET v_V3n=p_V3n; END IF;
+        ELSE
+          IF v_V3n < 0 OR (a_V3n IS NOT NULL AND a_V3n<>0 AND ABS(v_V3n)>10*ABS(a_V3n)) THEN
+            IF p_V3n IS NOT NULL THEN SET v_V3n=p_V3n; END IF;
+          END IF;
+        END IF;
+
+        /* 전류(음수 허용, 10배 룰만) */
+        IF v_I1 IS NULL THEN IF p_I1 IS NOT NULL THEN SET v_I1=p_I1; END IF;
+        ELSE
+          IF a_I1 IS NOT NULL AND a_I1<>0 AND ABS(v_I1)>10*ABS(a_I1) THEN
+            IF p_I1 IS NOT NULL THEN SET v_I1=p_I1; END IF;
+          END IF;
+        END IF;
+
+        IF v_I2 IS NULL THEN IF p_I2 IS NOT NULL THEN SET v_I2=p_I2; END IF;
+        ELSE
+          IF a_I2 IS NOT NULL AND a_I2<>0 AND ABS(v_I2)>10*ABS(a_I2) THEN
+            IF p_I2 IS NOT NULL THEN SET v_I2=p_I2; END IF;
+          END IF;
+        END IF;
+
+        IF v_I3 IS NULL THEN IF p_I3 IS NOT NULL THEN SET v_I3=p_I3; END IF;
+        ELSE
+          IF a_I3 IS NOT NULL AND a_I3<>0 AND ABS(v_I3)>10*ABS(a_I3) THEN
+            IF p_I3 IS NOT NULL THEN SET v_I3=p_I3; END IF;
+          END IF;
+        END IF;
+
+        /* Act/Rec/App (음수 금지 + 10배 룰) */
+        /* Act */
+        IF v_Act1 IS NULL THEN IF p_Act1 IS NOT NULL THEN SET v_Act1=p_Act1; END IF;
+        ELSE
+          IF v_Act1<0 OR (a_Act1 IS NOT NULL AND a_Act1<>0 AND ABS(v_Act1)>10*ABS(a_Act1)) THEN
+            IF p_Act1 IS NOT NULL THEN SET v_Act1=p_Act1; END IF;
+          END IF;
+        END IF;
+
+        IF v_Act2 IS NULL THEN IF p_Act2 IS NOT NULL THEN SET v_Act2=p_Act2; END IF;
+        ELSE
+          IF v_Act2<0 OR (a_Act2 IS NOT NULL AND a_Act2<>0 AND ABS(v_Act2)>10*ABS(a_Act2)) THEN
+            IF p_Act2 IS NOT NULL THEN SET v_Act2=p_Act2; END IF;
+          END IF;
+        END IF;
+
+        IF v_Act3 IS NULL THEN IF p_Act3 IS NOT NULL THEN SET v_Act3=p_Act3; END IF;
+        ELSE
+          IF v_Act3<0 OR (a_Act3 IS NOT NULL AND a_Act3<>0 AND ABS(v_Act3)>10*ABS(a_Act3)) THEN
+            IF p_Act3 IS NOT NULL THEN SET v_Act3=p_Act3; END IF;
+          END IF;
+        END IF;
+
+        /* Rec */
+        IF v_Rec1 IS NULL THEN IF p_Rec1 IS NOT NULL THEN SET v_Rec1=p_Rec1; END IF;
+        ELSE
+          IF v_Rec1<0 OR (a_Rec1 IS NOT NULL AND a_Rec1<>0 AND ABS(v_Rec1)>10*ABS(a_Rec1)) THEN
+            IF p_Rec1 IS NOT NULL THEN SET v_Rec1=p_Rec1; END IF;
+          END IF;
+        END IF;
+
+        IF v_Rec2 IS NULL THEN IF p_Rec2 IS NOT NULL THEN SET v_Rec2=p_Rec2; END IF;
+        ELSE
+          IF v_Rec2<0 OR (a_Rec2 IS NOT NULL AND a_Rec2<>0 AND ABS(v_Rec2)>10*ABS(a_Rec2)) THEN
+            IF p_Rec2 IS NOT NULL THEN SET v_Rec2=p_Rec2; END IF;
+          END IF;
+        END IF;
+
+        IF v_Rec3 IS NULL THEN IF p_Rec3 IS NOT NULL THEN SET v_Rec3=p_Rec3; END IF;
+        ELSE
+          IF v_Rec3<0 OR (a_Rec3 IS NOT NULL AND a_Rec3<>0 AND ABS(v_Rec3)>10*ABS(a_Rec3)) THEN
+            IF p_Rec3 IS NOT NULL THEN SET v_Rec3=p_Rec3; END IF;
+          END IF;
+        END IF;
+
+        /* App */
+        IF v_App1 IS NULL THEN IF p_App1 IS NOT NULL THEN SET v_App1=p_App1; END IF;
+        ELSE
+          IF v_App1<0 OR (a_App1 IS NOT NULL AND a_App1<>0 AND ABS(v_App1)>10*ABS(a_App1)) THEN
+            IF p_App1 IS NOT NULL THEN SET v_App1=p_App1; END IF;
+          END IF;
+        END IF;
+
+        IF v_App2 IS NULL THEN IF p_App2 IS NOT NULL THEN SET v_App2=p_App2; END IF;
+        ELSE
+          IF v_App2<0 OR (a_App2 IS NOT NULL AND a_App2<>0 AND ABS(v_App2)>10*ABS(a_App2)) THEN
+            IF p_App2 IS NOT NULL THEN SET v_App2=p_App2; END IF;
+          END IF;
+        END IF;
+
+        IF v_App3 IS NULL THEN IF p_App3 IS NOT NULL THEN SET v_App3=p_App3; END IF;
+        ELSE
+          IF v_App3<0 OR (a_App3 IS NOT NULL AND a_App3<>0 AND ABS(v_App3)>10*ABS(a_App3)) THEN
+            IF p_App3 IS NOT NULL THEN SET v_App3=p_App3; END IF;
+          END IF;
+        END IF;
+
+        /* ---------- B. 누적값(에너지) 보정 ---------- */
+        /* TotActEng */
+        IF v_TotActEng IS NULL THEN
+            IF p_TotActEng IS NOT NULL THEN SET v_TotActEng=p_TotActEng; END IF;
+        ELSE
+            IF p_TotActEng IS NOT NULL THEN
+                IF v_TotActEng < p_TotActEng THEN
+                    SET v_TotActEng = p_TotActEng;
+                ELSE
+                    IF aDA_TotActEng IS NOT NULL AND aDA_TotActEng<>0
+                       AND (v_TotActEng - p_TotActEng) > 10*aDA_TotActEng THEN
+                        SET v_TotActEng = p_TotActEng;
+                    END IF;
+                END IF;
+            END IF;
+        END IF;
+
+        /* TotRecEng */
+        IF v_TotRecEng IS NULL THEN
+            IF p_TotRecEng IS NOT NULL THEN SET v_TotRecEng=p_TotRecEng; END IF;
+        ELSE
+            IF p_TotRecEng IS NOT NULL THEN
+                IF v_TotRecEng < p_TotRecEng THEN
+                    SET v_TotRecEng = p_TotRecEng;
+                ELSE
+                    IF aDA_TotRecEng IS NOT NULL AND aDA_TotRecEng<>0
+                       AND (v_TotRecEng - p_TotRecEng) > 10*aDA_TotRecEng THEN
+                        SET v_TotRecEng = p_TotRecEng;
+                    END IF;
+                END IF;
+            END IF;
+        END IF;
+
+        /* TotAppEng */
+        IF v_TotAppEng IS NULL THEN
+            IF p_TotAppEng IS NOT NULL THEN SET v_TotAppEng=p_TotAppEng; END IF;
+        ELSE
+            IF p_TotAppEng IS NOT NULL THEN
+                IF v_TotAppEng < p_TotAppEng THEN
+                    SET v_TotAppEng = p_TotAppEng;
+                ELSE
+                    IF aDA_TotAppEng IS NOT NULL AND aDA_TotAppEng<>0
+                       AND (v_TotAppEng - p_TotAppEng) > 10*aDA_TotAppEng THEN
+                        SET v_TotAppEng = p_TotAppEng;
+                    END IF;
+                END IF;
+            END IF;
+        END IF;
+
+        /* Prev 갱신 */
+        SET p_V1n=v_V1n; SET p_V2n=v_V2n; SET p_V3n=v_V3n;
+        SET p_I1=v_I1;   SET p_I2=v_I2;   SET p_I3=v_I3;
+        SET p_Act1=v_Act1; SET p_Act2=v_Act2; SET p_Act3=v_Act3;
+        SET p_Rec1=v_Rec1; SET p_Rec2=v_Rec2; SET p_Rec3=v_Rec3;
+        SET p_App1=v_App1; SET p_App2=v_App2; SET p_App3=v_App3;
+
+        SET p_TotActEng=v_TotActEng; SET p_TotRecEng=v_TotRecEng; SET p_TotAppEng=v_TotAppEng;
+
+        /* 보정값 반영 */
+        UPDATE work_elec
+        SET
+          V1n=v_V1n, V2n=v_V2n, V3n=v_V3n,
+          I1=v_I1,   I2=v_I2,   I3=v_I3,
+          Act1=v_Act1, Act2=v_Act2, Act3=v_Act3,
+          Rec1=v_Rec1, Rec2=v_Rec2, Rec3=v_Rec3,
+          App1=v_App1, App2=v_App2, App3=v_App3,
+          TotActEng=v_TotActEng, TotRecEng=v_TotRecEng, TotAppEng=v_TotAppEng
+        WHERE Rec=cur_rec;
+    END LOOP;
+    CLOSE cur;
+
+    /* 원본 테이블 일괄 업데이트 */
+    SET @sql := CONCAT(
+      'UPDATE ', p_table, ' t JOIN work_elec w USING(Rec) SET ',
+      't.V1n=w.V1n, t.V2n=w.V2n, t.V3n=w.V3n, ',
+      't.I1=w.I1, t.I2=w.I2, t.I3=w.I3, ',
+      't.Act1=w.Act1, t.Act2=w.Act2, t.Act3=w.Act3, ',
+      't.Rec1=w.Rec1, t.Rec2=w.Rec2, t.Rec3=w.Rec3, ',
+      't.App1=w.App1, t.App2=w.App2, t.App3=w.App3, ',
+      't.TotActEng=w.TotActEng, t.TotRecEng=w.TotRecEng, t.TotAppEng=w.TotAppEng'
+    );
+    PREPARE st FROM @sql; EXECUTE st; DEALLOCATE PREPARE st;
+
+    DROP TEMPORARY TABLE IF EXISTS work_elec;
+END$$
+DELIMITER ;
+
+
+실행 예
+CALL Fix_Elec_With_Rules_OnDate('t0102001', '2025-07-10');
+CALL Fix_Elec_With_Rules_OnDate('t0102002', '2025-07-10');
+CALL Fix_Elec_With_Rules_OnDate('t0102003', '2025-07-10');
+
+
+배치(여러 테이블/여러 날짜 반복) 버전을 부탁합니다
+
+DROP PROCEDURE IF EXISTS Fix_Elec_With_Rules_Batch;
+DELIMITER $$
+
+CREATE PROCEDURE `Fix_Elec_With_Rules_Batch`(
+    IN p_start DATE,
+    IN p_end   DATE,
+    IN p_do_t0102001 TINYINT(1) DEFAULT 1,
+    IN p_do_t0102002 TINYINT(1) DEFAULT 1,
+    IN p_do_t0102003 TINYINT(1) DEFAULT 1
+)
+BEGIN
+    DECLARE v_d DATE;
+
+    /* 유효성 검사 */
+    IF p_start IS NULL OR p_end IS NULL OR p_start > p_end THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Invalid date range';
+    END IF;
+
+    SET v_d = p_start;
+    date_loop: WHILE v_d <= p_end DO
+
+        /* 테이블별 실행 여부 플래그로 제어 (기본값: 모두 실행) */
+        IF p_do_t0102001 = 1 THEN
+            CALL Fix_Elec_With_Rules_OnDate('t0102001', v_d);
+        END IF;
+
+        IF p_do_t0102002 = 1 THEN
+            CALL Fix_Elec_With_Rules_OnDate('t0102002', v_d);
+        END IF;
+
+        IF p_do_t0102003 = 1 THEN
+            CALL Fix_Elec_With_Rules_OnDate('t0102003', v_d);
+        END IF;
+
+        SET v_d = DATE_ADD(v_d, INTERVAL 1 DAY);
+    END WHILE;
+END$$
+DELIMITER ;
+
+
+사용 예시
+
+세 테이블 전부, 2025-07-01 ~ 2025-07-10:
+
+   CALL Fix_Elec_With_Rules_Batch('2025-07-01', '2025-07-10', 1, 1, 1);
+
+t0102001, t0102003만, 2025-07-09 하루:
+
+   CALL Fix_Elec_With_Rules_Batch('2025-07-09', '2025-07-09', 1, 0, 1);
+

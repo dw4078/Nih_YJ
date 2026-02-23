@@ -1,0 +1,23 @@
+program NYJ_002;
+
+uses
+  Vcl.Forms,
+  Th_ReadElec002 in 'Th_ReadElec002.pas',
+  DtMdl in 'DtMdl.pas' {Dm: TDataModule},
+  MenuPanel in 'MenuPanel.pas',
+  CommonTypes in 'CommonTypes.pas',
+  Th_WriteElec002 in 'Th_WriteElec002.pas',
+  Th_WriteEtc002 in 'Th_WriteEtc002.pas',
+  Yj_002u in 'Yj_002u.pas' {MainF},
+  Th_ReadTemp002 in 'Th_ReadTemp002.pas';
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.Title := 'YJ_002';
+  Application.CreateForm(TDm, Dm);
+  Application.CreateForm(TMainF, MainF);
+  Application.Run;
+end.

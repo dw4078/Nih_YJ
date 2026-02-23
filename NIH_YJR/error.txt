@@ -1,0 +1,49 @@
+logid	evtime	evcls	evsrc	evrem
+1900179	2025-11-27 오후 2:00:08	Info	TempWorker	DoCycle:  172.30.1.93 Cycle started: 14:00:00
+1900178	2025-11-27 오후 2:00:07	Info	TempWorker	DoCycle:  172.30.1.92 Cycle started: 14:00:00
+1900177	2025-11-27 오후 2:00:03	Info	TempWorker	DoCycle:  172.30.1.95 Cycle started: 14:00:00
+1900176	2025-11-27 오후 2:00:00	Info	ElecWorker	DoCycle:  172.30.1.86 Cycle started: 14:00:00
+1900175	2025-11-27 오후 2:00:00	Info	Manager	Cycle Started: Start: 2025-11-27 14:00:00, Next: 2025-11-27 14:05:00, Interval: 5 Min
+1900174	2025-11-27 오후 1:59:58	Info	MainF	Thread Manager Start
+1900173	2025-11-27 오후 1:59:45	Error	MainF	Application Exception: : Cannot terminate an externally created thread
+1900172	2025-11-27 오후 1:59:29	Error	MainF	Application Exception: : Cannot terminate an externally created thread
+1900171	2025-11-27 오후 1:59:29	Error	MainF	Application Exception: : Cannot terminate an externally created thread
+1900170	2025-11-27 오후 1:59:28	Error	MainF	Application Exception: : Cannot terminate an externally created thread
+1900169	2025-11-27 오후 1:59:10	Error	MainF	Application Exception: : Cannot terminate an externally created thread
+1900168	2025-11-27 오후 1:50:15	Warn	TempWorker	온도센서1 (172.30.1.95)  Read Failed (Retry 2)
+1900167	2025-11-27 오후 1:50:15	Error	TempWorker	온도센서1 (172.30.1.95): SocketError - Socket Error # 10054
+Connection reset by peer. (Retry 2/2)
+1900166	2025-11-27 오후 1:50:13	Warn	TempWorker	온도센서1 (172.30.1.95) Indy Exception: Read timed out. (Retry 1/2)
+1900165	2025-11-27 오후 1:50:09	Warn	TempWorker	온도센서1 (172.30.1.95)  Read Failed (Retry 1)
+1900164	2025-11-27 오후 1:50:09	Error	TempWorker	온도센서1 (172.30.1.95): giving up after 2 Indy exceptions
+1900163	2025-11-27 오후 1:50:09	Warn	TempWorker	온도센서1 (172.30.1.95) Indy Exception: Read timed out. (Retry 2/2)
+1900162	2025-11-27 오후 1:50:06	Warn	TempWorker	온도센서1 (172.30.1.95) Indy Exception: Read timed out. (Retry 1/2)
+1900161	2025-11-27 오후 1:50:03	Info	TempWorker	DoCycle:  172.30.1.95 Cycle started: 13:50:00
+1900160	2025-11-27 오후 1:50:00	Info	ElecWorker	DoCycle:  172.30.1.86 Cycle started: 13:50:00
+1900159	2025-11-27 오후 1:50:00	Info	Manager	Cycle Started: Start: 2025-11-27 13:50:00, Next: 2025-11-27 13:55:00, Interval: 5 Min
+1900158	2025-11-27 오후 1:49:09	Info	Manager	Cycle Ended: 13:49:08 (8.6초 소요), 다음주기: 13:50:00 (대기 중...)
+1900157	2025-11-27 오후 1:49:09	Info	Manager	데이터 수집 완료!!
+1900156	2025-11-27 오후 1:49:09	Info	Manager	SensorErrCnt :Elec[0], Temp[0], flow[0], EcPh[0]
+
+logid	evtime	evcls	evsrc	evrem
+1900168	2025-11-27 오후 1:50:15	Warn	TempWorker	온도센서1 (172.30.1.95)  Read Failed (Retry 2)
+1900167	2025-11-27 오후 1:50:15	Error	TempWorker	온도센서1 (172.30.1.95): SocketError - Socket Error # 10054
+Connection reset by peer. (Retry 2/2)
+1900166	2025-11-27 오후 1:50:13	Warn	TempWorker	온도센서1 (172.30.1.95) Indy Exception: Read timed out. (Retry 1/2)
+1900165	2025-11-27 오후 1:50:09	Warn	TempWorker	온도센서1 (172.30.1.95)  Read Failed (Retry 1)
+1900164	2025-11-27 오후 1:50:09	Error	TempWorker	온도센서1 (172.30.1.95): giving up after 2 Indy exceptions
+1900163	2025-11-27 오후 1:50:09	Warn	TempWorker	온도센서1 (172.30.1.95) Indy Exception: Read timed out. (Retry 2/2)
+1900162	2025-11-27 오후 1:50:06	Warn	TempWorker	온도센서1 (172.30.1.95) Indy Exception: Read timed out. (Retry 1/2)
+1900161	2025-11-27 오후 1:50:03	Info	TempWorker	DoCycle:  172.30.1.95 Cycle started: 13:50:00
+1900160	2025-11-27 오후 1:50:00	Info	ElecWorker	DoCycle:  172.30.1.86 Cycle started: 13:50:00
+1900159	2025-11-27 오후 1:50:00	Info	Manager	Cycle Started: Start: 2025-11-27 13:50:00, Next: 2025-11-27 13:55:00, Interval: 5 Min
+1900158	2025-11-27 오후 1:49:09	Info	Manager	Cycle Ended: 13:49:08 (8.6초 소요), 다음주기: 13:50:00 (대기 중...)
+1900157	2025-11-27 오후 1:49:09	Info	Manager	데이터 수집 완료!!
+1900156	2025-11-27 오후 1:49:09	Info	Manager	SensorErrCnt :Elec[0], Temp[0], flow[0], EcPh[0]
+1900155	2025-11-27 오후 1:49:08	Info	EcPhWorker	DoCycle: Temp+EcPh 172.30.1.94 Cycle started: 13:49:00
+1900154	2025-11-27 오후 1:49:07	Info	TempWorker	DoCycle:  172.30.1.90 Cycle started: 13:49:00
+1900153	2025-11-27 오후 1:49:06	Info	TempWorker	DoCycle:  172.30.1.91 Cycle started: 13:49:00
+1900152	2025-11-27 오후 1:49:05	Info	TempWorker	DoCycle:  172.30.1.93 Cycle started: 13:49:00
+1900151	2025-11-27 오후 1:49:04	Info	TempWorker	DoCycle:  172.30.1.92 Cycle started: 13:49:00
+1900150	2025-11-27 오후 1:49:03	Info	TempWorker	DoCycle:  172.30.1.95 Cycle started: 13:49:00
+1900149	2025-11-27 오후 1:49:00	Info	ElecWorker	DoCycle:  172.30.1.86 Cycle started: 13:49:00

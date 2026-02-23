@@ -1,0 +1,99 @@
+﻿2025-07-20 12:46:01 [DATA] MainF: All DataQueues Checking...
+2025-07-20 12:46:01 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 12:46:01 [DATA] MainF: All DataQueues are empty!
+2025-07-20 12:54:18 [DATA] EDataF: Chart Data Updated!!
+2025-07-20 12:54:19 [DATA] EDataF: Chart Data Updated!!
+2025-07-20 12:54:19 [DATA] MainF: All DataQueues Checking...
+2025-07-20 12:54:19 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 12:54:19 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:23:47 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:23:48 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:23:48 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:23:48 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:32:08 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:32:08 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:32:10 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:32:10 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:32:10 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:38:04 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:38:04 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:38:06 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:38:06 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 13:38:17 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:38:17 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:38:18 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:40:45 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:40:46 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:40:46 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 13:40:56 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:40:56 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:40:56 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:41:14 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:41:15 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:41:16 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 13:41:19 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:41:19 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:41:19 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:42:09 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:42:09 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:42:10 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:42:10 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 13:42:16 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:42:16 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:42:17 [DATA] MainF: All DataQueues are empty!
+2025-07-20 13:43:42 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:43:43 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:43:43 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 13:43:44 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 13:43:45 [DATA] MainF: All DataQueues Checking...
+2025-07-20 13:43:45 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 13:43:45 [DATA] MainF: All DataQueues are empty!
+2025-07-20 19:17:02 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 19:17:02 [DATA] MainF: All DataQueues Checking...
+2025-07-20 19:17:02 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 19:17:02 [DATA] MainF: All DataQueues are empty!
+2025-07-20 19:23:09 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 19:23:10 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 19:23:11 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 19:23:29 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 19:23:32 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 19:23:40 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-20 19:23:58 [DATA] MainF: All DataQueues Checking...
+2025-07-20 19:23:58 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 19:23:59 [DATA] MainF: All DataQueues are empty!
+2025-07-20 19:26:01 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 19:26:02 [DATA] MainF: All DataQueues Checking...
+2025-07-20 19:26:02 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 19:26:02 [DATA] MainF: All DataQueues are empty!
+2025-07-20 19:47:01 [DATA] MainF: All DataQueues Checking...
+2025-07-20 19:47:01 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 19:47:02 [DATA] MainF: All DataQueues are empty!
+2025-07-20 19:53:44 [DATA] MainF: All DataQueues Checking...
+2025-07-20 19:53:44 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 19:53:44 [DATA] MainF: All DataQueues are empty!
+2025-07-20 20:00:27 [DATA] MainF: All DataQueues Checking...
+2025-07-20 20:00:27 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 20:00:27 [DATA] MainF: All DataQueues are empty!
+2025-07-20 20:00:53 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 20:01:06 [DATA] MainF: All DataQueues Checking...
+2025-07-20 20:01:06 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 20:01:07 [DATA] MainF: All DataQueues are empty!
+2025-07-20 20:01:24 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 20:01:45 [DATA] MainF: All DataQueues Checking...
+2025-07-20 20:01:45 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 20:01:45 [DATA] MainF: All DataQueues are empty!
+2025-07-20 20:49:55 [DATA] MainF: All DataQueues Checking...
+2025-07-20 20:49:55 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 20:49:55 [DATA] MainF: All DataQueues are empty!
+2025-07-20 21:24:45 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 21:24:52 [DATA] MainF: All DataQueues Checking...
+2025-07-20 21:24:52 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 21:24:52 [DATA] MainF: All DataQueues are empty!
+2025-07-20 21:26:36 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 21:26:39 [DATA] MainF: All DataQueues Checking...
+2025-07-20 21:26:39 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 21:26:39 [DATA] MainF: All DataQueues are empty!
+2025-07-20 21:48:54 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-20 21:48:57 [DATA] MainF: All DataQueues Checking...
+2025-07-20 21:48:57 [DATA] MainF: Wait For all DataQueues Being Empty!
+2025-07-20 21:48:57 [DATA] MainF: All DataQueues are empty!

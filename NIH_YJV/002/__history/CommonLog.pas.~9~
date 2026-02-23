@@ -1,0 +1,132 @@
+unit CommonLog;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, CommonTypes, Uni;
+
+procedure SendLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string); overload;
+
+procedure SendLog(EventProc: TLogProc; const ALog: TLogEvent); overload;
+
+procedure SendAndLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string;
+  Qry: TUniQuery; ConnL, ConnR: TUniConnection);
+
+procedure LogInfo(EventProc: TLogProc; const Source, Msg, Data: string);
+procedure LogWarning(EventProc: TLogProc; const Source, Msg, Data: string);
+procedure LogError(EventProc: TLogProc; const Source, Msg, Data: string);
+procedure LogData(EventProc: TLogProc; const Source, Msg, Data: string);
+procedure LogReport(EventProc: TLogProc; const Source, Msg, Data: string);
+
+implementation
+
+// 기본 방식: 문자열 파라미터로 로그 전송
+procedure SendLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string);
+begin
+  if Assigned(EventProc) then
+    TThread.Queue(nil, procedure
+    begin
+      EventProc(TLogEvent.Create(EventType, Source, Msg, Data));
+    end);
+end;
+
+// 개선된 방식: 이미 생성된 TLogEvent를 재사용
+procedure SendLog(EventProc: TLogProc; const ALog: TLogEvent); overload;
+begin
+  if Assigned(EventProc) then
+    TThread.Queue(nil, procedure
+    begin
+      EventProc(ALog);
+    end);
+end;
+
+// DB 및 로그 큐 동시에 처리
+procedure SendAndLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string;
+  Qry: TUniQuery; ConnL, ConnR: TUniConnection);
+var
+  E: TLogEvent;
+  eCls: string;
+begin
+  E := TLogEvent.Create(EventType, Source, Msg, Data);
+  SendLog(EventProc, E);  // 동일한 로그 객체 사용
+
+  if E.EventType = etData then Exit;
+
+  case E.EventType of
+    etError:   eCls := 'Error';
+    etWarning: eCls := 'Warn';
+    etInfo:    eCls := 'Info';
+    etReport:  eCls := 'Report';
+  else
+    Exit;
+  end;
+
+  Qry.Close;
+  Qry.SQL.Text :=
+    'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+    'VALUES (:evtime, :evcls, :evsrc, :evrem)';
+  Qry.ParamByName('evtime').AsDateTime := E.Timestamp;
+  Qry.ParamByName('evcls').AsString := eCls;
+  Qry.ParamByName('evsrc').AsString := E.Source;
+  Qry.ParamByName('evrem').AsString := E.Message;
+
+  // Local DB
+  if Assigned(ConnL) and ConnL.Connected then
+  begin
+    try
+      Qry.Connection := ConnL;
+      Qry.ExecSQL;
+    except
+      on Ex: Exception do
+        SendLog(EventProc, TLogEvent.Create(etError, 'CommonLog',
+          'SendAndLog: Local DB 저장 실패', Ex.Message));
+    end;
+  end;
+
+  // Remote DB
+  if Assigned(ConnR) and ConnR.Connected then
+  begin
+    try
+      Qry.Connection := ConnR;
+      Qry.ExecSQL;
+    except
+      on Ex: Exception do
+        SendLog(EventProc, TLogEvent.Create(etError, 'CommonLog',
+          'SendAndLog: Remote DB 저장 실패', Ex.Message));
+    end;
+  end;
+end;
+
+// 편의용 함수들
+procedure LogInfo(EventProc: TLogProc; const Source, Msg, Data: string);
+begin
+  SendLog(EventProc, etInfo, Source, Msg, Data);
+end;
+
+procedure LogWarning(EventProc: TLogProc; const Source, Msg, Data: string);
+begin
+  SendLog(EventProc, etWarning, Source, Msg, Data);
+end;
+
+procedure LogError(EventProc: TLogProc; const Source, Msg, Data: string);
+begin
+  SendLog(EventProc, etError, Source, Msg, Data);
+end;
+
+procedure LogData(EventProc: TLogProc; const Source, Msg, Data: string);
+begin
+  SendLog(EventProc, etData, Source, Msg, Data);
+end;
+
+procedure LogReport(EventProc: TLogProc; const Source, Msg, Data: string);
+begin
+  SendLog(EventProc, etReport, Source, Msg, Data);
+end;
+
+end.
+
+

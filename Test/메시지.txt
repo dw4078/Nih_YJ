@@ -1,0 +1,81 @@
+Connected to server: 192.168.0.152
+
+[ID=1] 01 03 00 01 00 03 54 0B
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 01
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 FE → Word = 254 → Decimal = 25.4
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+[ID=2] 02 03 00 01 00 03 54 38
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 02
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 E6 → Word = 230 → Decimal = 23.0
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+[ID=11] 0B 03 00 22 00 02 64 AB
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 0B
+Function: 03
+Data Bytes: 4
+RegPair[0] = 00 00 00 00 → CV = 0x00000000 → 0 [리터]
+
+Connected to server
+
+[ID=1] 01 03 00 01 00 03 54 0B
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 01
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 FE → Word = 254 → Decimal = 25.4
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+[ID=2] 02 03 00 01 00 03 54 38
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 02
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 E6 → Word = 230 → Decimal = 23.0
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+[ID=11] 0B 03 00 22 00 02 64 AB
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 0B
+Function: 03
+Data Bytes: 4
+Reg[0] = 00 00 → Word = 0 → Decimal = 0.0
+Reg[1] = 00 00 → Word = 0 → Decimal = 0.0
+
+
+
+
+Connected to server
+
+01 03 00 01 00 03 54 0B
+
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 01
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 FD → Word = 253 → Decimal = 25.3
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+02 03 00 01 00 03 54 38
+
+Modbus 요청 프레임 전송 완료
+CRC 불일치 - 응답 무시

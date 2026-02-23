@@ -1,0 +1,285 @@
+unit Th_WriteEvent;
+
+interface
+
+uses
+  DtMdl, CommonTypes, FileLogger,
+  System.SysUtils, System.Classes, DateUtils,
+  Uni, Data.DB, MemDS, UniProvider, MySQLUniProvider;
+
+type
+  // hevent 테이블에 (로컬 → 항상 시도), (원격 → 회로차단/짧은 타임아웃)으로 기록
+  TTh_WriteEvent = class(TThread)
+  private
+    FQueue: TLogEventQueue;
+
+    FConnL, FConnR: TUniConnection;
+    FQryL,  FQryR : TUniQuery;
+
+    // 회로차단기(원격)
+    FRemoteFailCount : Integer;
+    FRemoteCoolUntil : TDateTime;
+
+    // 종료 제어
+    FStopRequested: Boolean;
+
+    // 내부 유틸
+    procedure SafeLogDebug(const Tag, Msg: string);
+    procedure BuildLocalConnection;
+    procedure BuildRemoteConnection;
+    procedure PrepareInsertQueries;
+
+    procedure BindParamsAndExec(Q: TUniQuery; const Item: TLogEvent; const ECls: string);
+    function  MapEventClass(const E: TLogEventType): string;
+
+    // 회로차단 유틸
+    function  RemoteAllowedNow: Boolean;
+    procedure OnRemoteSuccess;
+    procedure OnRemoteFail;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AQueue: TLogEventQueue);
+    destructor Destroy; override;
+
+    procedure TerminateThread;
+  end;
+
+implementation
+
+const
+  // UniDAC 7.2: SpecificOptions는 문자열(초 단위)
+  LOCAL_CONNECT_TIMEOUT_SEC  = '5';  // 로컬 접속 타임아웃 5초
+  REMOTE_CONNECT_TIMEOUT_SEC = '2';  // 원격 접속 타임아웃 2초
+
+  LOCAL_CMD_TIMEOUT_SEC      = '5';  // 로컬 쿼리(Read/Write) 타임아웃 5초
+  REMOTE_CMD_TIMEOUT_SEC     = '2';  // 원격 쿼리(Read/Write) 타임아웃 2초
+
+  REMOTE_FAIL_THRESHOLD      = 3;    // 연속 실패 3회 → 회로 오픈
+  REMOTE_COOLDOWN_SEC        = 30;   // 회로 오픈 후 30초 쉬었다 재시도
+
+{ TTh_WriteEvent }
+
+constructor TTh_WriteEvent.Create(AQueue: TLogEventQueue);
+begin
+  inherited Create(True);     // ← 일시정지 상태로 생성 (Start는 외부에서)
+  FreeOnTerminate := False;   // ← 호출측에서 WaitFor/Free 관리
+  FQueue := AQueue;
+
+  FRemoteFailCount := 0;
+  FRemoteCoolUntil := 0;
+  FStopRequested   := False;
+
+  BuildLocalConnection;
+  BuildRemoteConnection;
+  PrepareInsertQueries;
+end;
+
+destructor TTh_WriteEvent.Destroy;
+begin
+  FreeAndNil(FQryR);
+  FreeAndNil(FQryL);
+  FreeAndNil(FConnR);
+  FreeAndNil(FConnL);
+  inherited;
+end;
+
+procedure TTh_WriteEvent.BuildLocalConnection;
+begin
+  FConnL := TUniConnection.Create(nil);
+  try
+    FConnL.Assign(Dm.Conn1);                 // 연결설정 복사(Connected는 복사 안됨)
+    FConnL.Connected := False;
+
+    // UniDAC 7.2: SpecificOptions로 타임아웃(초 단위 문자열)
+    FConnL.SpecificOptions.Values['ConnectTimeout'] := LOCAL_CONNECT_TIMEOUT_SEC;
+    FConnL.SpecificOptions.Values['ReadTimeout']    := LOCAL_CMD_TIMEOUT_SEC;
+    FConnL.SpecificOptions.Values['WriteTimeout']   := LOCAL_CMD_TIMEOUT_SEC;
+
+    FConnL.Connect;
+
+    FQryL := TUniQuery.Create(nil);
+    FQryL.Connection := FConnL;
+    // 7.2는 Query 단위 타임아웃 프로퍼티가 애매 → 커넥션 Read/WriteTimeout으로 처리
+  except
+    on E: Exception do
+      SafeLogDebug('WriteEvent', 'Local DB connect fail: ' + E.Message);
+  end;
+end;
+
+procedure TTh_WriteEvent.BuildRemoteConnection;
+begin
+  FConnR := TUniConnection.Create(nil);
+  try
+    FConnR.Assign(Dm.Conn2);
+    FConnR.Connected := False;
+
+    FConnR.SpecificOptions.Values['ConnectTimeout'] := REMOTE_CONNECT_TIMEOUT_SEC;
+    FConnR.SpecificOptions.Values['ReadTimeout']    := REMOTE_CMD_TIMEOUT_SEC;
+    FConnR.SpecificOptions.Values['WriteTimeout']   := REMOTE_CMD_TIMEOUT_SEC;
+
+    FConnR.Connect;
+
+    FQryR := TUniQuery.Create(nil);
+    FQryR.Connection := FConnR;
+  except
+    on E: Exception do
+      SafeLogDebug('WriteEvent', 'Remote DB connect fail: ' + E.Message);
+  end;
+end;
+
+procedure TTh_WriteEvent.PrepareInsertQueries;
+const
+  INS_SQL = 'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+            'VALUES (:evtime, :evcls, :evsrc, :evrem)';
+begin
+  if Assigned(FQryL) then
+  begin
+    FQryL.SQL.Text := INS_SQL;
+    FQryL.Prepare;
+    FQryL.ParamByName('evtime').DataType := ftDateTime;
+    FQryL.ParamByName('evcls').DataType  := ftString;
+    FQryL.ParamByName('evsrc').DataType  := ftString;
+    FQryL.ParamByName('evrem').DataType  := ftString;
+  end;
+
+  if Assigned(FQryR) then
+  begin
+    FQryR.SQL.Text := INS_SQL;
+    FQryR.Prepare;
+    FQryR.ParamByName('evtime').DataType := ftDateTime;
+    FQryR.ParamByName('evcls').DataType  := ftString;
+    FQryR.ParamByName('evsrc').DataType  := ftString;
+    FQryR.ParamByName('evrem').DataType  := ftString;
+  end;
+end;
+
+procedure TTh_WriteEvent.TerminateThread;
+begin
+  FStopRequested := True;
+  Terminate; // 외부에서 WaitFor 호출 권장
+end;
+
+procedure TTh_WriteEvent.Execute;
+var
+  Item: TLogEvent;
+  ECls: string;
+begin
+  while not Terminated do
+  begin
+    if FStopRequested then Break;
+
+    if not FQueue.PopItem(Item) then
+    begin
+      Sleep(30);
+      Continue;
+    end;
+
+    // 필요 시 종료 신호 사용
+    if Item.EventType = etExit then
+      Break;
+
+    ECls := MapEventClass(Item.EventType);
+
+    // 1) 로컬: 항상 시도(개별 예외 처리)
+    try
+      if (FConnL = nil) or (not FConnL.Connected) then
+      begin
+        if FConnL = nil then BuildLocalConnection else FConnL.Connect;
+        if Assigned(FQryL) and (FQryL.SQL.Text = '') then PrepareInsertQueries;
+      end;
+
+      if Assigned(FQryL) and FConnL.Connected then
+        BindParamsAndExec(FQryL, Item, ECls);
+    except
+      on E: Exception do
+        SafeLogDebug('WriteEvent.Local', 'Insert fail: ' + E.Message);
+    end;
+
+    // 2) 원격: 회로차단 + 짧은 타임아웃
+    if RemoteAllowedNow then
+    begin
+      try
+        if (FConnR = nil) or (not FConnR.Connected) then
+        begin
+          if FConnR = nil then BuildRemoteConnection else FConnR.Connect;
+          if Assigned(FQryR) and (FQryR.SQL.Text = '') then PrepareInsertQueries;
+        end;
+
+        if Assigned(FQryR) and FConnR.Connected then
+        begin
+          BindParamsAndExec(FQryR, Item, ECls);
+          OnRemoteSuccess;
+        end;
+      except
+        on E: Exception do
+        begin
+          SafeLogDebug('WriteEvent.Remote', 'Insert fail: ' + E.Message);
+          OnRemoteFail;
+        end;
+      end;
+    end;
+  end;
+end;
+
+function TTh_WriteEvent.MapEventClass(const E: TLogEventType): string;
+begin
+  case E of
+    etError:  Result := 'Error';
+    etWarning:Result := 'Warn';
+    etInfo:   Result := 'Info';
+    etReport: Result := 'Report';
+    etData:   Result := 'Data';
+    etDebug:  Result := 'Debug';
+  else
+    Result := 'Info';
+  end;
+end;
+
+procedure TTh_WriteEvent.BindParamsAndExec(Q: TUniQuery; const Item: TLogEvent; const ECls: string);
+begin
+  Q.ParamByName('evtime').AsDateTime := Item.Timestamp;
+  Q.ParamByName('evcls').AsString    := ECls;
+
+  if Item.Source <> '' then Q.ParamByName('evsrc').AsString := Item.Source
+                        else Q.ParamByName('evsrc').Clear;
+
+  if Item.Message <> '' then Q.ParamByName('evrem').AsString := Item.Message
+                         else Q.ParamByName('evrem').Clear;
+
+  Q.ExecSQL;
+end;
+
+function TTh_WriteEvent.RemoteAllowedNow: Boolean;
+begin
+  if (FRemoteCoolUntil > 0) and (Now < FRemoteCoolUntil) then
+    Exit(False);
+  Result := True;
+end;
+
+procedure TTh_WriteEvent.OnRemoteSuccess;
+begin
+  FRemoteFailCount := 0;
+  FRemoteCoolUntil := 0;
+end;
+
+procedure TTh_WriteEvent.OnRemoteFail;
+begin
+  Inc(FRemoteFailCount);
+  if FRemoteFailCount >= REMOTE_FAIL_THRESHOLD then
+    FRemoteCoolUntil := IncSecond(Now, REMOTE_COOLDOWN_SEC);
+end;
+
+procedure TTh_WriteEvent.SafeLogDebug(const Tag, Msg: string);
+begin
+  try
+    if Assigned(Dm) and Assigned(Dm.FileLogger) then
+      Dm.FileLogger.WriteLog_Direct(etDebug, Tag, Msg, '')
+    else
+      LogFileFallback(etDebug, Tag, Msg, '');
+  except
+    // 로깅 실패는 무시
+  end;
+end;
+
+end.

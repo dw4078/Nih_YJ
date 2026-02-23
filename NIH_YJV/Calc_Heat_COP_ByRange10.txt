@@ -1,0 +1,38 @@
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByRange10;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByRange10`(
+    IN p_start_date DATE,
+    IN p_end_date   DATE
+)
+BEGIN
+
+-- ===========================
+-- 10분(윈도우) 날짜 구간 배치
+-- ===========================
+
+    DECLARE v_cur_date DATE;
+
+    SET v_cur_date = p_start_date;
+
+    WHILE v_cur_date <= p_end_date DO
+        -- (선택) 기존 계산값 초기화
+        UPDATE t0188001
+        SET dtime = NULL,
+            dtemp = NULL,
+            dFlow = NULL,
+            Deng  = NULL,
+            scal  = NULL,
+            cop   = NULL
+        WHERE DATE(rec) = v_cur_date;
+
+        -- 하루치 계산 실행 (10분 윈도우)
+        CALL yj2503.Calc_Heat_COP_ByDate10(v_cur_date);
+
+        -- 다음 날짜
+        SET v_cur_date = DATE_ADD(v_cur_date, INTERVAL 1 DAY);
+    END WHILE;
+END$$
+
+DELIMITER ;

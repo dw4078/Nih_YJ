@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>1899-12-30 00:00:00.000.027,D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYJ_test.dfm=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.346,D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYJ_test1u.pas=D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYJ_test.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.289,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.410,D:\Lyh_Swins\Work\D10.2\Nih_YJ\Test\NYJ_test1u.pas=D:\Lyh_Swins\Work\D10.2\Nih_YJ\Test\NYJ_test2u.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.027,D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYJ_test.pas=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.853,D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYj_Test1.dproj=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Project1.dproj</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.346,D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYJ_test1u.dfm=D:\Lyh_Swins\Work\D10.2\Nih_YJ\NYJ_test.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.668,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.537,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.096,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.410,D:\Lyh_Swins\Work\D10.2\Nih_YJ\Test\NYJ_test1u.dfm=D:\Lyh_Swins\Work\D10.2\Nih_YJ\Test\NYJ_test2u.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.475,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.384,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.705,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.671,=C:\Users\Administrator\Documents\Embarcadero\Studio\Projects\Unit1.pas</Transaction>
+  </Transactions>
+</BorlandProject>

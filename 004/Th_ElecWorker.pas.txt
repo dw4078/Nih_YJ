@@ -1,0 +1,205 @@
+﻿// Th_ElecWorker.pas
+unit Th_ElecWorker;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, CommonTypes, IdTCPClient, IdGlobal, System.SysUtils;
+
+type
+  TTh_Manager = class; // Forward declaration
+
+  TTh_ElecWorker = class(TThread)
+  private
+    FMainForm: TForm;
+    FLogProc: TLogProc;
+    FManager: TTh_Manager;
+    FCycleTimestamp: TDateTime;
+    procedure SendLog(const Msg: string);
+    function ProcessSensor_Elec(var Sensor: TSensorInfo): Boolean;
+    function ReadRegisters_Elec(Client: TIdTCPClient; SlaveID: Byte; StartReg, Count: Integer; var Data: array of Word): Boolean;
+    function MapElecData(const Data: array of Word; const TblName: string; const RecTime: TDateTime): TTPElec;
+    procedure OutputToMemo(const Data: TTPElec);
+    procedure PushToQueue_Elec(const Data: TTPElec);
+  public
+    constructor Create(AMainForm: TForm; ALogProc: TLogProc; AManager: TTh_Manager); reintroduce;
+    procedure StartWork(CycleTime: TDateTime);
+    procedure Execute; override;
+  end;
+
+implementation
+
+uses
+  Th_Manager, DtMdl, Yj_004u;
+
+{ TTh_ElecWorker }
+
+constructor TTh_ElecWorker.Create(AMainForm: TForm; ALogProc: TLogProc; AManager: TTh_Manager);
+begin
+  inherited Create(True);
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FManager := AManager;
+  FreeOnTerminate := False;
+end;
+
+procedure TTh_ElecWorker.StartWork(CycleTime: TDateTime);
+begin
+  FCycleTimestamp := CycleTime;
+  if Suspended then
+    Start
+  else
+    Resume;
+end;
+
+procedure TTh_ElecWorker.SendLog(const Msg: string);
+begin
+  if Assigned(FLogProc) then
+    FLogProc(TLogEvent.Create(etInfo, Msg, '', Now));
+end;
+
+procedure TTh_ElecWorker.Execute;
+var
+  i: Integer;
+  Success: Boolean;
+begin
+  for i := 0 to High(Dm.Sensors) do
+  begin
+    if Dm.Sensors[i].TAG_TYPE = 2 then
+    begin
+      try
+        Success := ProcessSensor_Elec(Dm.Sensors[i]);
+        FManager.ReportSensorStatus(i, Success);
+      except
+        FManager.ReportSensorStatus(i, False);
+      end;
+    end;
+  end;
+
+  FManager.ReportWorkerDone(True);  // Elec
+end;
+
+function TTh_ElecWorker.ProcessSensor_Elec(var Sensor: TSensorInfo): Boolean;
+var
+  Client: TIdTCPClient;
+  Data: array[0..9] of Word;
+  Success: Boolean;
+  ElecData: TTPElec;
+begin
+  Result := False;
+  Client := TIdTCPClient.Create(nil);
+  try
+    Client.Host := Sensor.IP_ADDR;
+    Client.Port := Sensor.TAG_PORT;
+    Client.ConnectTimeout := 3000;
+    Client.ReadTimeout := 3000;
+
+    try
+      Client.Connect;
+      Success := ReadRegisters_Elec(Client, Sensor.TAG_ID, 0, 10, Data);
+      if Success then
+      begin
+        ElecData := MapElecData(Data, Sensor.TBL_NAME, FCycleTimestamp);
+        PushToQueue_Elec(ElecData);
+        OutputToMemo(ElecData);
+        Result := True;
+        SendLog(Format('%s (%s): Data Read Success', [Sensor.TAG_NAME, Sensor.IP_ADDR]));
+      end
+      else
+        SendLog(Format('%s (%s): Data Read Failed', [Sensor.TAG_NAME, Sensor.IP_ADDR]));
+    except
+      on E: Exception do
+        SendLog(Format('%s (%s): Connection Failed - %s', [Sensor.TAG_NAME, Sensor.IP_ADDR, E.Message]));
+    end;
+  finally
+    if Client.Connected then
+      Client.Disconnect;
+    Client.Free;
+  end;
+end;
+
+function TTh_ElecWorker.ReadRegisters_Elec(Client: TIdTCPClient; SlaveID: Byte; StartReg, Count: Integer; var Data: array of Word): Boolean;
+var
+  Request, Response: TIdBytes;
+  ByteCount, i: Integer;
+  CRC: Word;
+begin
+  Result := False;
+  try
+    SetLength(Request, 6);
+    Request[0] := SlaveID;
+    Request[1] := $04;
+    Request[2] := Hi(StartReg);
+    Request[3] := Lo(StartReg);
+    Request[4] := Hi(Count);
+    Request[5] := Lo(Count);
+    CRC := $FFFF; // 실제 구현에서는 CRC 계산 필요
+    Client.IOHandler.Write(Request);
+    Client.IOHandler.ReadBytes(Response, 3, False);
+    ByteCount := Response[2];
+    Client.IOHandler.ReadBytes(Response, ByteCount + 2, True);
+
+    for i := 0 to Count - 1 do
+      Data[i] := (Response[3 + i * 2] shl 8) or Response[3 + i * 2 + 1];
+
+    Result := True;
+  except
+    on E: Exception do
+      SendLog('ReadRegisters_Elec failed: ' + E.Message);
+  end;
+end;
+
+function TTh_ElecWorker.MapElecData(const Data: array of Word; const TblName: string; const RecTime: TDateTime): TTPElec;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  Result.TblName := TblName;
+  Result.Rec := RecTime;
+  Result.V1n := Data[0];
+  Result.V2n := Data[1];
+  Result.V3n := Data[2];
+end;
+
+procedure TTh_ElecWorker.OutputToMemo(const Data: TTPElec);
+var
+  Output: TStringList;
+begin
+  Output := TStringList.Create;
+  try
+    Output.Add('--- TTPElec Data ---');
+    Output.Add(Format('Time: %s | TblName: %s', [FormatDateTime('yyyy-mm-dd hh:nn:ss', Data.Rec), Data.TblName]));
+    Output.Add(Format('V1n=%.2f\tV2n=%.2f\tV3n=%.2f', [Data.V1n, Data.V2n, Data.V3n]));
+    Output.Add('----------------------');
+
+    TThread.Synchronize(nil,
+      procedure
+      begin
+        if Assigned(FMainForm) and (FMainForm is TMainF) then
+          (FMainForm as TMainF).MemoLog.Lines.AddStrings(Output);
+      end);
+  finally
+    Output.Free;
+  end;
+end;
+
+procedure TTh_ElecWorker.PushToQueue_Elec(Data: TTPElec);
+begin
+{ //원본
+  if Assigned(Dm) and (Length(Dm.LocalQueElec) > 0) then
+  begin
+    if Dm.LocalQueElec[0].QueueSize < Dm.LocalQueElecCapacity then
+      Dm.LocalQueElec[0].PushItem(Data)
+    else
+      SendLogEvent(etError, 'Electric Queue size limit exceeded', '');
+  end;
+}
+  if Assigned(Dm) and (Length(Dm.LocalQueElec) > 0) then
+  begin
+    if Dm.LocalQueElec[0].QueueSize < Dm.LocalQueElecCapacity then
+      Dm.LocalQueElec[0].PushItem(Data)
+    else if Assigned(FLogProc) then
+      FLogProc(TLogEvent.Create(etError, 'Electric Queue size limit exceeded', '', Now));
+  end;
+end;
+
+end.
+

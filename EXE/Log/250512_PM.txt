@@ -1,0 +1,136 @@
+﻿2025-05-12 12:18:33 [INFO] Start Data Gathering Process..
+2025-05-12 14:08:26 [INFO] Start Data Gathering Process..
+2025-05-12 14:09:55 [INFO] Start Data Gathering Process..
+2025-05-12 14:11:02 [INFO] Start Data Gathering Process..
+2025-05-12 14:11:12 [INFO] Electric Thread Start
+2025-05-12 14:11:12 [DATA] >
+2025-05-12 14:11:12 [INFO] Electric Data Read Start: 2025-05-12 14:11:12
+2025-05-12 14:11:29 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:11:44 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:11:50 [INFO] Electric Thread Paused
+2025-05-12 14:12:59 [INFO] Start Data Gathering Process..
+2025-05-12 14:13:04 [INFO] Electric Thread Start
+2025-05-12 14:13:04 [DATA] >
+2025-05-12 14:13:04 [INFO] Electric Data Read Start: 2025-05-12 14:13:04
+2025-05-12 14:13:07 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:13:30 [ERROR] ReadInputRegisters Exception - Access violation at address 00812AC2 in module 'NYJ_003.exe'. Read of address 000000A8
+2025-05-12 14:14:46 [INFO] Start Data Gathering Process..
+2025-05-12 14:14:52 [INFO] Electric Thread Start
+2025-05-12 14:14:52 [DATA] >
+2025-05-12 14:14:52 [INFO] Electric Data Read Start: 2025-05-12 14:14:52
+2025-05-12 14:14:55 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:15:11 [ERROR] ReadInputRegisters Exception - Access violation at address 00812AC2 in module 'NYJ_003.exe'. Read of address 000000A8
+2025-05-12 14:22:33 [INFO] Start Data Gathering Process..
+2025-05-12 14:22:36 [INFO] Electric Thread Start
+2025-05-12 14:22:36 [DATA] >
+2025-05-12 14:22:36 [INFO] Electric Data Read Start: 2025-05-12 14:22:36
+2025-05-12 14:22:37 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:22:52 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:23:07 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:23:22 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:23:22 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 14:23:22 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+2025-05-12 14:24:45 [INFO] Start Data Gathering Process..
+2025-05-12 14:24:50 [INFO] Electric Thread Start
+2025-05-12 14:24:50 [DATA] >
+2025-05-12 14:24:50 [INFO] Electric Data Read Start: 2025-05-12 14:24:50
+2025-05-12 14:24:50 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:25:05 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:25:20 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:25:35 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:25:35 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 14:25:35 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+2025-05-12 14:26:48 [INFO] Start Data Gathering Process..
+2025-05-12 14:26:51 [INFO] Electric Thread Start
+2025-05-12 14:26:51 [DATA] >
+2025-05-12 14:26:51 [INFO] Electric Data Read Start: 2025-05-12 14:26:51
+2025-05-12 14:26:54 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:27:09 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:27:24 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:32:42 [INFO] Start Data Gathering Process..
+2025-05-12 14:32:45 [INFO] Electric Thread Start
+2025-05-12 14:32:45 [DATA] >
+2025-05-12 14:32:45 [INFO] Electric Data Read Start: 2025-05-12 14:32:45
+2025-05-12 14:32:47 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:33:02 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:33:18 [ERROR] ReadInputRegisters Failed
+2025-05-12 14:42:17 [INFO] Start Data Gathering Process..
+2025-05-12 14:42:20 [INFO] Electric Thread Start
+2025-05-12 14:42:20 [DATA] >
+2025-05-12 14:42:20 [INFO] Electric Data Read Start: 2025-05-12 14:42:20
+2025-05-12 14:42:20 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:42:28 [ERROR] ReadInputRegisters Exception - Access violation at address 00812AC2 in module 'NYJ_003.exe'. Read of address 000000A8
+2025-05-12 14:42:28 [ERROR] ReadInputRegisters Exception - Access violation at address 00000000 in module 'NYJ_003.exe'. Read of address 00000000
+2025-05-12 14:42:29 [ERROR] ReadInputRegisters Exception - Access violation at address 00000000 in module 'NYJ_003.exe'. Read of address 00000000
+2025-05-12 14:42:29 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 14:42:29 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+2025-05-12 14:43:00 [INFO] Start Data Gathering Process..
+2025-05-12 14:43:06 [INFO] Electric Thread Start
+2025-05-12 14:43:06 [DATA] >
+2025-05-12 14:43:06 [INFO] Electric Data Read Start: 2025-05-12 14:43:06
+2025-05-12 14:43:06 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:43:13 [ERROR] ReadInputRegisters Exception - Access violation at address 00812AC2 in module 'NYJ_003.exe'. Read of address 000000A8
+2025-05-12 14:43:13 [ERROR] ReadInputRegisters Exception - Access violation at address 00000000 in module 'NYJ_003.exe'. Read of address 00000000
+2025-05-12 14:43:14 [ERROR] ReadInputRegisters Exception - Access violation at address 00000000 in module 'NYJ_003.exe'. Read of address 00000000
+2025-05-12 14:43:14 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 14:43:14 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+2025-05-12 14:44:30 [INFO] Start Data Gathering Process..
+2025-05-12 14:44:33 [INFO] Electric Thread Start
+2025-05-12 14:44:33 [DATA] >
+2025-05-12 14:44:33 [INFO] Electric Data Read Start: 2025-05-12 14:44:33
+2025-05-12 14:44:36 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 14:44:53 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:21:09 [INFO] Start Data Gathering Process..
+2025-05-12 15:21:14 [INFO] Electric Thread Start
+2025-05-12 15:21:14 [DATA] >
+2025-05-12 15:21:14 [INFO] Electric Data Read Start: 2025-05-12 15:21:14
+2025-05-12 15:21:14 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 15:21:29 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:21:45 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:22:00 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:22:00 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 15:22:00 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+2025-05-12 15:27:13 [INFO] Start Data Gathering Process..
+2025-05-12 15:27:21 [INFO] Start Data Gathering Process..
+2025-05-12 15:27:24 [INFO] Electric Thread Start
+2025-05-12 15:27:25 [DATA] >
+2025-05-12 15:27:25 [INFO] Electric Data Read Start: 2025-05-12 15:27:25
+2025-05-12 15:27:25 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 15:27:40 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:27:40 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+2025-05-12 15:31:59 [INFO] Start Data Gathering Process..
+2025-05-12 15:32:03 [INFO] Electric Thread Start
+2025-05-12 15:32:03 [DATA] >
+2025-05-12 15:32:03 [INFO] Electric Data Read Start: 2025-05-12 15:32:03
+2025-05-12 15:33:21 [INFO] Start Data Gathering Process..
+2025-05-12 15:33:38 [INFO] Electric Thread Start
+2025-05-12 15:33:38 [DATA] >
+2025-05-12 15:33:38 [INFO] Electric Data Read Start: 2025-05-12 15:33:38
+2025-05-12 15:34:04 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 15:34:30 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:34:45 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:35:00 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:35:00 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 16:01:26 [INFO] Start Data Gathering Process..
+2025-05-12 16:01:30 [INFO] Electric Thread Start
+2025-05-12 16:01:30 [DATA] >
+2025-05-12 16:01:30 [INFO] Electric Data Read Start: 2025-05-12 16:01:30
+2025-05-12 16:02:16 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 16:02:55 [ERROR] ReadInputRegisters Failed
+2025-05-12 16:03:10 [ERROR] ReadInputRegisters Failed
+2025-05-12 16:03:20 [INFO] Start Data Gathering Process..
+2025-05-12 16:03:24 [INFO] Electric Thread Start
+2025-05-12 16:03:24 [DATA] >
+2025-05-12 16:03:24 [INFO] Electric Data Read Start: 2025-05-12 16:03:24
+2025-05-12 16:03:29 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 16:12:02 [INFO] Start Data Gathering Process..
+2025-05-12 16:12:05 [INFO] Electric Thread Start
+2025-05-12 16:12:05 [DATA] >
+2025-05-12 16:12:05 [INFO] Electric Data Read Start: 2025-05-12 16:12:05
+2025-05-12 16:12:07 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 16:15:28 [INFO] Start Data Gathering Process..
+2025-05-12 16:15:31 [INFO] Electric Thread Start
+2025-05-12 16:15:32 [DATA] >
+2025-05-12 16:15:32 [INFO] Electric Data Read Start: 2025-05-12 16:15:32
+2025-05-12 16:15:34 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-12 16:16:04 [ERROR] ReadInputRegisters Failed

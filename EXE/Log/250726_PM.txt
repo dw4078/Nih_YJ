@@ -1,0 +1,6 @@
+﻿2025-07-26 22:21:11 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-26 22:21:11 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.06, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-26 22:21:11 [REPORT] EDataF: YMinVal 0.00, YMaxVal 398.73, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-26 22:21:11 [REPORT] EDataF: YMinVal 0.00, YMaxVal 397.58, XMinVal 45847.70, XMaxVal 45858.80
+2025-07-26 22:21:15 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-26 22:21:15 [INFO] MainF: All DataQueues are empty!

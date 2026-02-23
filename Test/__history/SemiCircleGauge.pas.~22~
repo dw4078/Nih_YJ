@@ -1,0 +1,305 @@
+﻿unit SemiCircleGauge;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Classes, Controls, Graphics, Math, Types,
+  Winapi.GDIPAPI, Winapi.GDIPOBJ, Winapi.GDIPUTIL, GDIPAPI, GDIPUTIL;
+
+type
+  TSemiCircleGauge = class(TCustomControl)
+  private
+    FValue: Single;
+    FMinValue: Single;
+    FMaxValue: Single;
+    FGaugeThickness: Integer;
+    FBackgroundColor: TColor;
+    FProgressColor: TColor;
+    FNeedleColor: TColor;
+    FCanvasColor: TColor;
+    procedure SetValue(AValue: Single);
+    procedure SetMinValue(AValue: Single);
+    procedure SetMaxValue(AValue: Single);
+    procedure SetGaugeThickness(AValue: Integer);
+    procedure SetBackgroundColor(AValue: TColor);
+    procedure SetProgressColor(AValue: TColor);
+    procedure SetNeedleColor(AValue: TColor);
+    procedure SetCanvasColor(AValue: TColor);
+  protected
+    procedure Paint; override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  published
+    property Value: Single read FValue write SetValue;
+    property MinValue: Single read FMinValue write SetMinValue;
+    property MaxValue: Single read FMaxValue write SetMaxValue;
+    property GaugeThickness: Integer read FGaugeThickness write SetGaugeThickness default 40;
+    property BackgroundColor: TColor read FBackgroundColor write SetBackgroundColor default clSilver;
+    property ProgressColor: TColor read FProgressColor write SetProgressColor default clBlue;
+    property NeedleColor: TColor read FNeedleColor write SetNeedleColor default clBlack;
+    property CanvasColor: TColor read FCanvasColor write SetCanvasColor default clWhite;
+    property Align;
+    property Visible;
+    property Enabled;
+  end;
+
+procedure Register;
+
+implementation
+
+procedure Register;
+begin
+  RegisterComponents('Custom', [TSemiCircleGauge]);
+end;
+
+{ TSemiCircleGauge }
+
+function ColorToARGB(Color: TColor): ARGB;
+begin
+  Result := MakeColor(GetRValue(Color), GetGValue(Color), GetBValue(Color));
+end;
+
+procedure DrawGauge(Graphics: TGPGraphics; CenterX, CenterY, RadiusX, RadiusY: Integer);
+var
+  GaugeRect, InnerRect: TGPRectF;
+  Brush: TGPSolidBrush;
+begin
+  // 외부 타원 영역 계산 (TGPRectF로 직접 지정)
+  GaugeRect := MakeRect(CenterX - RadiusX, CenterY - RadiusY, RadiusX * 2, RadiusY * 2);
+  InnerRect := MakeRect(CenterX - RadiusX + FGaugeThickness,
+                        CenterY - RadiusY + FGaugeThickness,
+                        (RadiusX - FGaugeThickness) * 2,
+                        (RadiusY - FGaugeThickness) * 2);
+
+  // RectF 타입으로 변환
+  GaugeRect := TGPRectF.Create(GaugeRect.X, GaugeRect.Y, GaugeRect.Width, GaugeRect.Height);
+  InnerRect := TGPRectF.Create(InnerRect.X, InnerRect.Y, InnerRect.Width, InnerRect.Height);
+
+  // 배경 타원 그리기
+  Brush := TGPSolidBrush.Create(ColorToARGB(FBackgroundColor));
+  try
+    Graphics.FillPie(Brush, GaugeRect, 180, 180); // 외부 반원
+    Brush.SetColor(ColorToARGB(clWhite));
+    Graphics.FillPie(Brush, InnerRect, 180, 180); // 내부 반원
+  finally
+    Brush.Free;
+  end;
+end;
+
+constructor TSemiCircleGauge.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  Width := 200;
+  Height := 100;
+  FMinValue := 0;
+  FMaxValue := 100;
+  FValue := 0;
+  FGaugeThickness := 40;
+  FBackgroundColor := clSilver;
+  FProgressColor := clBlue;
+  FNeedleColor := clBlack;
+  FCanvasColor := clWhite;
+end;
+
+destructor TSemiCircleGauge.Destroy;
+begin
+  inherited Destroy;
+end;
+
+procedure TSemiCircleGauge.SetValue(AValue: Single);
+begin
+  if not SameValue(AValue, FValue) then
+  begin
+    FValue := EnsureRange(AValue, FMinValue, FMaxValue);
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetMinValue(AValue: Single);
+begin
+  if not SameValue(AValue, FMinValue) then
+  begin
+    FMinValue := AValue;
+    if FValue < FMinValue then
+      FValue := FMinValue;
+    if FMaxValue < FMinValue then
+      FMaxValue := FMinValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetMaxValue(AValue: Single);
+begin
+  if not SameValue(AValue, FMaxValue) then
+  begin
+    FMaxValue := AValue;
+    if FValue > FMaxValue then
+      FValue := FMaxValue;
+    if FMinValue > FMaxValue then
+      FMinValue := FMaxValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetGaugeThickness(AValue: Integer);
+begin
+  if (AValue <> FGaugeThickness) and (AValue >= 10) then
+  begin
+    FGaugeThickness := AValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetBackgroundColor(AValue: TColor);
+begin
+  if AValue <> FBackgroundColor then
+  begin
+    FBackgroundColor := AValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetProgressColor(AValue: TColor);
+begin
+  if AValue <> FProgressColor then
+  begin
+    FProgressColor := AValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetNeedleColor(AValue: TColor);
+begin
+  if AValue <> FNeedleColor then
+  begin
+    FNeedleColor := AValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.SetCanvasColor(AValue: TColor);
+begin
+  if AValue <> FCanvasColor then
+  begin
+    FCanvasColor := AValue;
+    Invalidate;
+  end;
+end;
+
+procedure TSemiCircleGauge.Paint;
+var
+  CenterX, CenterY: Integer;
+  RadiusX, RadiusY: Integer;
+  Percent: Double;
+  Graphics: TGPGraphics;
+  Pen: TGPPen;
+  Brush: TGPSolidBrush;
+  GaugeRect, InnerRect, CenterCircle: TGPRectF;
+  StartAngle, SweepAngle: Single;
+  NeedleAngle: Double;
+  X2, Y2: Integer;
+  NeedleLengthX, NeedleLengthY: Integer;
+  NeedlePoints: array[0..3] of TPoint;
+begin
+  inherited;
+
+  Graphics := TGPGraphics.Create(Canvas.Handle);
+  try
+    Graphics.SetSmoothingMode(SmoothingModeAntiAlias);
+    Graphics.SetPixelOffsetMode(PixelOffsetModeHighQuality);
+
+    // 캔버스 배경
+    Brush := TGPSolidBrush.Create(MakeColor(255, GetRValue(ColorToRGB(FCanvasColor)),
+                                           GetGValue(ColorToRGB(FCanvasColor)),
+                                           GetBValue(ColorToRGB(FCanvasColor))));
+    try
+      Graphics.FillRectangle(Brush, 0, 0, Width, Height);
+    finally
+      Brush.Free;
+    end;
+
+    // 중심점과 타원 반지름 계산
+    CenterX := Width div 2;
+    CenterY := Height - 5;
+    RadiusX := Width div 2 - 5;
+    RadiusY := Height - 10;
+    if RadiusX < 10 then RadiusX := 10;
+    if RadiusY < 10 then RadiusY := 10;
+
+    // 외부 타원
+    GaugeRect := MakeRect(CenterX - RadiusX, CenterY - RadiusY, RadiusX * 2, RadiusY * 2);
+    InnerRect := MakeRect(CenterX - RadiusX + FGaugeThickness,
+                          CenterY - RadiusY + FGaugeThickness,
+                          (RadiusX - FGaugeThickness) * 2,
+                          (RadiusY - FGaugeThickness) * 2);
+
+    // 배경 타원
+    Brush := TGPSolidBrush.Create(ColorToARGB(FBackgroundColor));
+    try
+      Graphics.FillPie(Brush, GaugeRect, 180, 180);
+      Brush.SetColor(ColorToARGB(clWhite));
+      Graphics.FillPie(Brush, InnerRect, 180, 180);
+    finally
+      Brush.Free;
+    end;
+
+    // 진행률
+    if FMaxValue > FMinValue then
+      Percent := (FValue - FMinValue) / (FMaxValue - FMinValue)
+    else
+      Percent := 0;
+
+    if Percent > 0 then
+    begin
+      Brush := TGPSolidBrush.Create(ColorToARGB(FProgressColor));
+      try
+        SweepAngle := Percent * 180;
+        Graphics.FillPie(Brush, GaugeRect, 180, SweepAngle);
+        Brush.SetColor(ColorToARGB(clWhite));
+        Graphics.FillPie(Brush, InnerRect, 180, 180);
+      finally
+        Brush.Free;
+      end;
+    end;
+
+    // 바늘
+    Brush := TGPSolidBrush.Create(ColorToARGB(FNeedleColor));
+    try
+      NeedleAngle := DegToRad(180 - Percent * 180);
+      NeedleLengthX := RadiusX;
+      NeedleLengthY := RadiusY;
+      X2 := CenterX + Round(Cos(NeedleAngle) * NeedleLengthX);
+      Y2 := CenterY - Round(Sin(NeedleAngle) * NeedleLengthY);
+
+      NeedlePoints[0] := Point(CenterX + Round(Cos(NeedleAngle + Pi / 2) * 5),
+                               CenterY - Round(Sin(NeedleAngle + Pi / 2) * 5));
+      NeedlePoints[1] := Point(CenterX + Round(Cos(NeedleAngle - Pi / 2) * 5),
+                               CenterY - Round(Sin(NeedleAngle - Pi / 2) * 5));
+      NeedlePoints[2] := Point(X2, Y2);
+      NeedlePoints[3] := NeedlePoints[2];
+      Graphics.FillPolygon(Brush, PGPPoint(@NeedlePoints), 4);
+    finally
+      Brush.Free;
+    end;
+
+    // 중심 원
+    Pen := TGPPen.Create(ColorToARGB(clBlack), 1);
+    Brush := TGPSolidBrush.Create(ColorToARGB(clWhite));
+    try
+      CenterCircle := MakeRect(CenterX - 8, CenterY - 8, 16, 16);
+      Graphics.FillEllipse(Brush, CenterCircle);
+      Graphics.DrawEllipse(Pen, CenterCircle);
+    finally
+      Pen.Free;
+      Brush.Free;
+    end;
+
+  finally
+    Graphics.Free;
+  end;
+end;
+
+end.
+
+

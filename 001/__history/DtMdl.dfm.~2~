@@ -1,0 +1,43 @@
+object Dm: TDm
+  OldCreateOrder = False
+  OnCreate = DataModuleCreate
+  Height = 345
+  Width = 518
+  object MySQLProv: TMySQLUniProvider
+    Left = 24
+    Top = 24
+  end
+  object QryG: TUniQuery
+    Left = 80
+    Top = 24
+  end
+  object TblG: TUniTable
+    Left = 128
+    Top = 24
+  end
+  object TblTag: TUniTable
+    TableName = 'atag'
+    Left = 176
+    Top = 24
+  end
+  object QryH: TUniQuery
+    Left = 80
+    Top = 80
+  end
+  object TblH: TUniTable
+    Left = 128
+    Top = 80
+  end
+  object ConnT: TUniConnection
+    ProviderName = 'MySQL'
+    Port = 3306
+    Database = 'tkf2503'
+    Username = 'tkf2503'
+    Server = 'localhost'
+    Connected = True
+    LoginPrompt = False
+    Left = 24
+    Top = 88
+    EncryptedPassword = 'D5FF8BFF94FF99FFCDFFCAFFCFFFCCFF'
+  end
+end

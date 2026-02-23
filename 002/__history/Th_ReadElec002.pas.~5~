@@ -1,0 +1,414 @@
+unit Th_ReadElec002;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes,
+  IdBaseComponent, IdComponent, IdTCPConnection, IdTCPClient, IdModBusClient,
+  System.Diagnostics, System.Generics.Collections, SyncObjs, CommonTypes;
+
+type
+  TDataReadThreadElec = class(TThread)
+  private
+    FStopEvent: TEvent;
+    FPauseEvent: TEvent;
+    FPaused: Boolean;
+    FModBusClients: TDictionary<string, TIdModBusClient>;
+    FLogProc: TLogProc;
+
+    function GetModBusClient(const IP: string; Port: Integer): TIdModBusClient;
+    procedure SendLogEvent(EventType: TLogEventType; const Msg, Data: string);
+    procedure PnNetErr;
+    procedure PnDataErr;
+    procedure PushToQueue(Data: TTPElec);
+    function WordsToFloat(HighWord, LowWord: Word): Single;
+    function GetMinuteTimestamp: TDateTime;
+  protected
+    procedure Execute; override;
+  public
+    INTERVAL_MS: Integer;
+    constructor Create(LogProc: TLogProc); reintroduce;
+    destructor Destroy; override;
+    procedure TerminateThread;
+    procedure Pause;
+    procedure Resume;
+    property Paused: Boolean read FPaused;
+  end;
+
+implementation
+
+uses DtMdl, YJ_002u;
+
+{ TDataReadThreadElec }
+
+function TDataReadThreadElec.WordsToFloat(HighWord, LowWord: Word): Single;
+var
+  Combined: Cardinal;
+  ResultFloat: Single absolute Combined;
+begin
+  Combined := (HighWord shl 16) or LowWord;
+  Result := ResultFloat;
+end;
+
+function TDataReadThreadElec.GetMinuteTimestamp: TDateTime;
+begin
+  Result := StrToDateTime(FormatDateTime('yyyy-mm-dd hh:nn', Now));
+end;
+
+function TDataReadThreadElec.GetModBusClient(const IP: string; Port: Integer): TIdModBusClient;
+var
+  Key: string;
+begin
+  Key := IP + ':' + IntToStr(Port);
+  if not FModBusClients.TryGetValue(Key, Result) then
+  begin
+    Result := TIdModBusClient.Create(nil);
+    Result.Host := IP;
+    Result.Port := Port;
+    Result.ConnectTimeout := 5000;
+    FModBusClients.Add(Key, Result);
+  end;
+end;
+
+constructor TDataReadThreadElec.Create(LogProc: TLogProc);
+begin
+  inherited Create(True);
+  FreeOnTerminate := False;
+
+  FStopEvent := TEvent.Create(nil, True, False, '');
+  FPauseEvent := TEvent.Create(nil, True, True, '');
+  FPaused := False;
+  FModBusClients := TDictionary<string, TIdModBusClient>.Create;
+  FLogProc := LogProc;
+
+  INTERVAL_MS := 300000; // 5분
+  Start;
+end;
+
+destructor TDataReadThreadElec.Destroy;
+var
+  Pair: TPair<string, TIdModBusClient>;
+begin
+  for Pair in FModBusClients do
+  begin
+    if Pair.Value.Connected then
+      Pair.Value.Disconnect;
+    Pair.Value.Free;
+  end;
+  FModBusClients.Free;
+
+  FPauseEvent.Free;
+  FStopEvent.Free;
+
+  inherited Destroy;
+end;
+
+procedure TDataReadThreadElec.TerminateThread;
+begin
+  FStopEvent.SetEvent;
+  Terminate;
+end;
+
+procedure TDataReadThreadElec.Pause;
+begin
+  if not FPaused then
+  begin
+    FPaused := True;
+    FPauseEvent.ResetEvent;
+    SendLogEvent(etInfo, 'Elec Thread Paused', '');
+  end;
+end;
+
+procedure TDataReadThreadElec.Resume;
+begin
+  if FPaused then
+  begin
+    FPaused := False;
+    FPauseEvent.SetEvent;
+    SendLogEvent(etInfo, 'Elec Thread Resumed', '');
+  end;
+end;
+
+procedure TDataReadThreadElec.PnNetErr;
+begin
+  if Dm.TcpErr then
+    MainF.PnNetErr(True)
+  else
+    MainF.PnNetErr(False);
+end;
+
+procedure TDataReadThreadElec.PnDataErr;
+begin
+  if Dm.DataErr then
+    MainF.PnDataErr(True)
+  else
+    MainF.PnDataErr(False);
+end;
+
+procedure TDataReadThreadElec.PushToQueue(Data: TTPElec);
+begin
+  if Assigned(Dm) and (Length(Dm.LocalQueElec) > 0) then
+  begin
+    if Dm.LocalQueElec[0].QueueSize < Dm.LocalQueElecCapacity then
+      Dm.LocalQueElec[0].PushItem(Data)
+    else
+      SendLogEvent(etError, 'Elec Queue size limit exceeded', '');
+  end;
+end;
+
+procedure TDataReadThreadElec.SendLogEvent(EventType: TLogEventType; const Msg, Data: string);
+var
+  LogEvent: TLogEvent;
+begin
+  if Assigned(FLogProc) then
+  begin
+    LogEvent.EventType := EventType;
+    LogEvent.Message := Msg;
+    LogEvent.Data := Data;
+    LogEvent.Timestamp := Now;
+    Synchronize(procedure
+    begin
+      FLogProc(LogEvent);
+    end);
+  end;
+end;
+
+procedure TDataReadThreadElec.Execute;
+const
+  MAX_RETRIES = 3;
+  DELAY_MS = 30;
+  MAIN_READ_REG = 0; // 0x0000 (V1n 시작)
+  MAIN_READ_COUNT = 94; // 47 변수 * 2 워드 (V1n ~ ThdIAvg)
+  ENERGY_READ_REG = 1280; // 0x0500 (TotActEng 시작)
+  ENERGY_READ_COUNT = 10; // 5 변수 * 2 워드 (TotActEng, L1TotActEng, TotRecEng, L1TotRecEng, TotAppEng)
+var
+  MainData: array[0..93] of Word; // 94 워드 (V1n ~ ThdIAvg)
+  EnergyData: array[0..17] of Word; // 10 워드 (TotActEng ~ L1TotRecEng)
+  WkTtl, ErrMsg: string;
+  i, RetryCount, Uid, SleepDuration: Integer;
+  StartTime, EndTime, NextRunTime, CycleTimestamp: TDateTime;
+  Stopwatch: TStopwatch;
+  SensorData: TTPElec;
+  SElec: TIdModBusClient;
+begin
+  NextRunTime := Now;
+  SendLogEvent(etInfo, 'Elec Thread Start', '');
+
+  while not Terminated do
+  begin
+    if FPaused then
+    begin
+      FPauseEvent.WaitFor(INFINITE);
+      if Terminated then
+        Break;
+    end;
+
+    try
+      StartTime := Now;
+      CycleTimestamp := GetMinuteTimestamp;
+      NextRunTime := Now + (INTERVAL_MS / MSecsPerDay);
+      Stopwatch := TStopwatch.StartNew;
+      SendLogEvent(etData, '>', '');
+      SendLogEvent(etInfo, 'Elec Data Read Start: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', StartTime), '');
+
+      for i := 0 to Length(Dm.Sensors) - 1 do
+      begin
+        if Terminated or (FStopEvent.WaitFor(0) = wrSignaled) then
+          Exit;
+
+        if Dm.Sensors[i].TAG_TYPE <> 2 then // 전력 센서
+          Continue;
+
+        WkTtl := Dm.Sensors[i].TBL_NAME; // 예: t0102001
+        Uid := Dm.Sensors[i].TAG_ID;
+
+        if (Uid < 1) or (Uid > 3) then
+          Continue;
+
+        SElec := GetModBusClient(Dm.Sensors[i].IP_ADDR, Dm.Sensors[i].TAG_PORT);
+        SElec.UnitID := Uid;
+
+        if not SElec.Connected then
+        begin
+          try
+            SElec.Connect;
+            SendLogEvent(etInfo, Dm.Sensors[i].TAG_NAME + ' Connect Ok! (' + Dm.Sensors[i].IP_ADDR + ')', '');
+            Dm.TcpErr := False;
+            Synchronize(PnNetErr);
+            Dm.TcpErr_Cnt := 0;
+          except
+            on E: Exception do
+            begin
+              SendLogEvent(etError, Dm.Sensors[i].TAG_NAME + ' Connect Failed: ' + E.Message, '');
+              Dm.TcpErr := True;
+              Synchronize(PnNetErr);
+              Inc(Dm.TcpErr_Cnt);
+              SendLogEvent(etError, Dm.Sensors[i].TAG_NAME + ' Network Error #1', '');
+              Continue;
+            end;
+          end;
+        end;
+
+        FillChar(SensorData, SizeOf(SensorData), 0);
+        SensorData.TblName := WkTtl;
+        SensorData.Rec := CycleTimestamp;
+
+        // 1차 읽기: V1n ~ ThdIAvg (47 변수, 94 워드)
+        FillChar(MainData, SizeOf(MainData), 0);
+        if SElec.ReadInputRegisters(MAIN_READ_REG, MAIN_READ_COUNT, MainData) then
+        begin
+          SensorData.V1n := WordsToFloat(MainData[0], MainData[1]);
+          SensorData.V2n := WordsToFloat(MainData[2], MainData[3]);
+          SensorData.V3n := WordsToFloat(MainData[4], MainData[5]);
+          SensorData.I1 := WordsToFloat(MainData[6], MainData[7]);
+          SensorData.I2 := WordsToFloat(MainData[8], MainData[9]);
+          SensorData.I3 := WordsToFloat(MainData[10], MainData[11]);
+          SensorData.Act1 := WordsToFloat(MainData[12], MainData[13]);
+          SensorData.Act2 := WordsToFloat(MainData[14], MainData[15]);
+          SensorData.Act3 := WordsToFloat(MainData[16], MainData[17]);
+          SensorData.Rec1 := WordsToFloat(MainData[18], MainData[19]);
+          SensorData.Rec2 := WordsToFloat(MainData[20], MainData[21]);
+          SensorData.Rec3 := WordsToFloat(MainData[22], MainData[23]);
+          SensorData.App1 := WordsToFloat(MainData[24], MainData[25]);
+          SensorData.App2 := WordsToFloat(MainData[26], MainData[27]);
+          SensorData.App3 := WordsToFloat(MainData[28], MainData[29]);
+          SensorData.pf1 := WordsToFloat(MainData[30], MainData[31]);
+          SensorData.pf2 := WordsToFloat(MainData[32], MainData[33]);
+          SensorData.pf3 := WordsToFloat(MainData[34], MainData[35]);
+          SensorData.Ang1 := WordsToFloat(MainData[36], MainData[37]);
+          SensorData.Ang2 := WordsToFloat(MainData[38], MainData[39]);
+          SensorData.Ang3 := WordsToFloat(MainData[40], MainData[41]);
+          SensorData.V12 := WordsToFloat(MainData[42], MainData[43]);
+          SensorData.V23 := WordsToFloat(MainData[44], MainData[45]);
+          SensorData.V31 := WordsToFloat(MainData[46], MainData[47]);
+          SensorData.Freq := WordsToFloat(MainData[48], MainData[49]);
+          SensorData.TotAct := WordsToFloat(MainData[50], MainData[51]);
+          SensorData.TotRec := WordsToFloat(MainData[52], MainData[53]);
+          SensorData.TotApp := WordsToFloat(MainData[54], MainData[55]);
+          SensorData.TotPF := WordsToFloat(MainData[56], MainData[57]);
+          SensorData.TotAng := WordsToFloat(MainData[58], MainData[59]);
+          SensorData.SumI := WordsToFloat(MainData[60], MainData[61]);
+          SensorData.AvgVLN := WordsToFloat(MainData[62], MainData[63]);
+          SensorData.AvgVLL := WordsToFloat(MainData[64], MainData[65]);
+          SensorData.AvgI := WordsToFloat(MainData[66], MainData[67]);
+          SensorData.INeut := WordsToFloat(MainData[68], MainData[69]);
+          SensorData.ThdV1 := WordsToFloat(MainData[70], MainData[71]);
+          SensorData.ThdV2 := WordsToFloat(MainData[72], MainData[73]);
+          SensorData.ThdV3 := WordsToFloat(MainData[74], MainData[75]);
+          SensorData.ThdI1 := WordsToFloat(MainData[76], MainData[77]);
+          SensorData.ThdI2 := WordsToFloat(MainData[78], MainData[79]);
+          SensorData.ThdI3 := WordsToFloat(MainData[80], MainData[81]);
+          SensorData.ThdVAvg := WordsToFloat(MainData[82], MainData[83]);
+          SensorData.ThdIAvg := WordsToFloat(MainData[84], MainData[85]);
+        end
+        else
+        begin
+          Dm.DataErr := True;
+          Synchronize(PnDataErr);
+          ErrMsg := SElec.GetLastErrorMessage;
+          SendLogEvent(etError, Dm.Sensors[i].TAG_NAME + ' : Main Read Failed!! - ' + ErrMsg, '');
+          Dm.Sensors[i].ERRCNT := Dm.Sensors[i].ERRCNT + 1;
+          Continue;
+        end;
+
+        // 2차 읽기: TotActEng, L1TotActEng, TotRecEng, L1TotRecEng, TotAppEng (5 변수, 10 워드)
+        FillChar(EnergyData, SizeOf(EnergyData), 0);
+        if SElec.ReadInputRegisters(ENERGY_READ_REG, ENERGY_READ_COUNT, EnergyData) then
+        begin
+          SensorData.TotActEng := WordsToFloat(EnergyData[0], EnergyData[1]);   // 0x0500
+          SensorData.TotRecEng := WordsToFloat(EnergyData[8], EnergyData[9]);   // 0x0508
+          SensorData.TotAppEng := WordsToFloat(EnergyData[16], EnergyData[17]); // 0x0510
+          // 추가 변수 (예: L1TotActEng, L1TotRecEng)
+          // SensorData.L1TotActEng := WordsToFloat(EnergyData[2], EnergyData[3]); // 0x0502
+          // SensorData.L1TotRecEng := WordsToFloat(EnergyData[10], EnergyData[11]); // 0x050A
+        end
+        else
+        begin
+          Dm.DataErr := True;
+          Synchronize(PnDataErr);
+          ErrMsg := SElec.GetLastErrorMessage;
+          SendLogEvent(etError, Dm.Sensors[i].TAG_NAME + ' : Energy Read Failed!! - ' + ErrMsg, '');
+          Dm.Sensors[i].ERRCNT := Dm.Sensors[i].ERRCNT + 1;
+          Continue;
+        end;
+
+        // 데이터 유효성 검사
+        if (SensorData.TotActEng < Dm.Min3Pow) or (SensorData.TotActEng > Dm.Max3Pow) or
+           (SensorData.TotRecEng < Dm.Min3Pow) or (SensorData.TotRecEng > Dm.Max3Pow) or
+           (SensorData.TotAppEng < Dm.Min3Pow) or (SensorData.TotAppEng > Dm.Max3Pow) then
+        begin
+          SendLogEvent(etError, 'Data Error(' + WkTtl + ')',
+            'TotActEng=' + CurrToStrF(SensorData.TotActEng, ffNumber, 0) +
+            ', TotRecEng=' + CurrToStrF(SensorData.TotRecEng, ffNumber, 0) +
+            ', TotAppEng=' + CurrToStrF(SensorData.TotAppEng, ffNumber, 0));
+          Continue;
+        end;
+
+        Dm.TcpErr_Cnt := 0;
+        Dm.Sensors[i].ERRCNT := 0;
+        SendLogEvent(etData, Dm.Sensors[i].TAG_NAME + ' : Read Success', '');
+
+        PushToQueue(SensorData);
+
+        if Dm.Sensors[i].ERRCNT >= 3 then
+        begin
+          Dm.Sensors[i].ERRCNT := 0;
+          SendLogEvent(etError, Dm.Sensors[i].TAG_NAME + ' : Skipped due to repeated errors', '');
+          Continue;
+        end;
+
+        Sleep(DELAY_MS);
+      end;
+
+      MainF.RefreshData;
+
+      Stopwatch.Stop;
+      EndTime := Now;
+      SendLogEvent(etInfo, 'Elec Finish Time: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', EndTime),
+        'Tag Read Duration: ' + FormatFloat('0.00', Stopwatch.Elapsed.TotalSeconds) + ' Sec');
+      SendLogEvent(etData, '<', '');
+
+    except
+      on E: Exception do
+      begin
+        Dm.TcpErr := True;
+        Synchronize(PnNetErr);
+        Inc(Dm.TcpErr_Cnt);
+        SendLogEvent(etError, 'Elec Data Collection Error: ' + E.Message, '');
+        Break;
+      end;
+    end;
+
+    if Dm.TcpErr_Cnt = 0 then
+      SleepDuration := Round((NextRunTime - Now) * MSecsPerDay)
+    else
+      SleepDuration := Dm.TcpErr_Hold;
+
+    FStopEvent.ResetEvent;
+    if SleepDuration > 0 then
+    begin
+      if FStopEvent.WaitFor(SleepDuration) = wrSignaled then
+        Break;
+    end
+    else
+      Continue;
+  end;
+
+  SendLogEvent(etInfo, 'Elec Thread Stop', '');
+
+  TThread.Queue(nil,
+    procedure
+    begin
+      if Assigned(MainF) then
+      begin
+        MainF.BtnStart.Enabled := True;
+        MainF.BtnPause.Enabled := False;
+        MainF.BtnResume.Enabled := False;
+        MainF.BtnStop.Enabled := False;
+      end;
+      if Dm.TcpErr_Cnt > 0 then
+        MainF.Timer1.Enabled := True;
+    end);
+end;
+
+end.

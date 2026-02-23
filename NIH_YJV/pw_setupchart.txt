@@ -1,0 +1,2035 @@
+unit CopData;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, VclTee.TeeGDIPlus,
+  Data.DB, Vcl.ExtCtrls, Vcl.ComCtrls, VCLTee.TeEngine, VCLTee.TeeProcs,
+  VCLTee.Chart, VCLTee.DBChart, Vcl.Imaging.pngimage, Vcl.WinXPanels,
+  MemTableDataEh, MemTableEh, DBAccess, Uni, MemDS, DBGridEhGrouping,
+  ToolCtrlsEh, DBGridEhToolCtrls, DynVarsEh, Vcl.DBCtrls, Vcl.Buttons, EhLibVCL,
+  GridsEh, DBAxisGridsEh, DBGridEh, System.DateUtils, VCLTee.Series, Math,
+  System.Threading, System.IOUtils;
+
+type
+  TCopF = class(TForm)
+    BtnCls: TBitBtn;
+    BtnCSV: TBitBtn;
+    BtnOutput: TBitBtn;
+    Card1: TCard;
+    Card3: TCard;
+    CardPn: TCardPanel;
+    Cdar1: TMonthCalendar;
+    DbChart1: TDBChart;
+    Dbg1: TDBGridEh;
+    DbN1: TDBNavigator;
+    DtpE: TDateTimePicker;
+    DtpS: TDateTimePicker;
+    EdCsv: TEdit;
+    ImgCal: TImage;
+    ImgCop1: TImage;
+    ImgRet: TImage;
+    ImgZoomIn: TImage;
+    ImgZoomOut: TImage;
+    Label4: TLabel;
+    Label5: TLabel;
+    LbCop: TLabel;
+    LbDEng: TLabel;
+    LbDFlow: TLabel;
+    LbDt: TLabel;
+    LbDTemp: TLabel;
+    LbDTime: TLabel;
+    LbLastData: TLabel;
+    LbLastTime: TLabel;
+    LbRec: TLabel;
+    LbS1: TLabel;
+    LbS1T: TLabel;
+    LbSCal: TLabel;
+    LbTimeT: TLabel;
+    Panel1: TPanel;
+    Panel2: TPanel;
+    PgDta: TLabel;
+    PgCop: TLabel;
+    PnCsv: TPanel;
+    PnCsvTop: TPanel;
+    PnDate: TPanel;
+    PnDisp: TPanel;
+    PnLegend: TPanel;
+    Rb1M: TRadioButton;
+    Rb1W: TRadioButton;
+    Rb1Y: TRadioButton;
+    Rb3M: TRadioButton;
+    Rb6M: TRadioButton;
+    RbAll: TRadioButton;
+    Rb60: TRadioButton;
+    RbSel: TRadioButton;
+    Rb30: TRadioButton;
+    sBtn3: TSpeedButton;
+    Timer1: TTimer;
+    TimerDisp: TTimer;
+    SL30: TFastLineSeries;
+    SL1D: TFastLineSeries;
+    SB60: TBarSeries;
+    SB1D: TBarSeries;
+    Timer1H: TTimer;
+    LbCop1: TLabel;
+    LbDTime1: TLabel;
+    LbRec1: TLabel;
+    LbSCal1: TLabel;
+    LbDTemp1: TLabel;
+    LbDFlow1: TLabel;
+    LbDEng1: TLabel;
+    PgEng: TLabel;
+    Card2: TCard;
+    GroupBox1: TGroupBox;
+    Rb001: TRadioButton;
+    Rb002: TRadioButton;
+    RB003: TRadioButton;
+    GroupBox2: TGroupBox;
+    RbD: TRadioButton;
+    RbW: TRadioButton;
+    RbM: TRadioButton;
+    PnPow: TPanel;
+    PnEng: TPanel;
+    QryE: TUniQuery;
+    DsE: TUniDataSource;
+    DBChart2: TDBChart;
+    Series1: TBarSeries;
+    procedure FormCreate(Sender: TObject);
+    procedure Label1Click(Sender: TObject);
+    procedure PgCopClick(Sender: TObject);
+    procedure Rb30Click(Sender: TObject);
+    procedure Rb60Click(Sender: TObject);
+    procedure ImgZoomOutClick(Sender: TObject);
+    procedure ImgZoomInClick(Sender: TObject);
+    procedure ImgRetClick(Sender: TObject);
+    procedure DbChart1Zoom(Sender: TObject);
+    procedure DbChart1Scroll(Sender: TObject);
+    procedure DbChart1MouseMove(Sender: TObject; Shift: TShiftState; X,
+      Y: Integer);
+    procedure DbChart1ClickSeries(Sender: TCustomChart; Series: TChartSeries;
+      ValueIndex: Integer; Button: TMouseButton; Shift: TShiftState; X,
+      Y: Integer);
+    procedure ImgCalClick(Sender: TObject);
+    procedure TimerDispTimer(Sender: TObject);
+    procedure Timer1Timer(Sender: TObject);
+    procedure Cdar1Click(Sender: TObject);
+    procedure Timer1HTimer(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure BtnCSVClick(Sender: TObject);
+    procedure sBtn3Click(Sender: TObject);
+    procedure BtnClsClick(Sender: TObject);
+    procedure BtnOutputClick(Sender: TObject);
+    procedure RbAllClick(Sender: TObject);
+    procedure PnPowClick(Sender: TObject);
+  private
+    { Private declarations }
+    QryN: TUniQuery;
+    QryC: TUniQuery;
+
+    MTblB: TMemTableEh;
+    MTblL: TMemTableEh;
+    MTblB1D: TMemTableEh;
+    MTblL1D: TMemTableEh;
+    MDsB: TUniDataSource;
+    MDsL: TUniDataSource;
+    MDsB1D: TUniDataSource;
+    MDsL1D: TUniDataSource;
+    LastRec30, LastRec60 : TDatetime;
+
+    FYMin, FYMax, FYRange: Double; // Y축 범위 저장
+    FXMin, FXMax: Double; // 전체 X축 범위 저장
+    F1DayMode : boolean;
+
+    procedure LoadInitialData;
+
+    procedure SetLabalBlank;
+    procedure StartTimerAtSecond(TargetSecond: Integer; Timer: TTimer);
+    procedure StartTimerAtMinute(TargetMinute: Integer; Timer: TTimer);
+    procedure AlignTimerOnce(Sender: TObject);
+    procedure InitChart;
+    procedure BuildMTblSchemaFrom(Q: TDataSet; M:TMemTableEh);
+    procedure AppendQryToMTbl(Q: TDataSet; M:TMemTableEh);
+    procedure SetupChart30(SL: TFastLineSeries);
+    procedure SetupChart60(SB: TBarSeries);
+    procedure SetupChart30_1D(SL: TFastLineSeries);
+    procedure SetupChart60_1D(SB: TBarSeries);
+    procedure DispData30;
+    procedure DispData60;
+    procedure AppendIncrements30;
+    procedure SetDbgColumn30(DSet: TDataSet);
+    procedure SetDbgColumn60(DSet: TDataSet);
+    procedure LoadCalendarDay(ADate: TDatetime);
+    function  FindIndexByX(Series: TChartSeries; XVal: Double; Tolerance: Double = 0.0001): Integer;
+    procedure LoadHourCop(ADate: TDatetime);
+    procedure SaveQueryToCSV(Query: TUniQuery; const FileNameOnly: string);
+    procedure GetPowData(TblName, DWM : string);
+    procedure BindBarSeries(const ValueField: string);
+    procedure SetupChartPw;
+
+  public
+    { Public declarations }
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+var
+  CopF: TCopF;
+
+implementation
+
+{$R *.dfm}
+uses
+  DtMdl, YjMain;
+
+const
+  DAYS_WINDOW = 5;     // 최근 5일
+  X_PAD_RATIO = 0.15;  // X축 오른쪽 여유
+  Y_PAD_RATIO = 0.10;  // Y축 상/하 여유
+  EPS        = 1e-6;   // SameValue 비교용
+
+function IsValidFloat(Value: Double): Boolean;
+begin
+  Result := not (IsNan(Value) or IsInfinite(Value) or (Abs(Value) > 1E100));
+end;
+
+function GetLastRecFromDataSet(ds: TDataSet; const FieldName: string = 'Rec'): TDateTime;
+var
+  bm: TBookmark;
+  hadBookmark: Boolean;
+begin
+  Result := Now;
+  if (ds = nil) or (not ds.Active) or ds.IsEmpty then Exit;
+
+  hadBookmark := ds.BookmarkValid(ds.Bookmark);
+  if hadBookmark then bm := ds.Bookmark;
+
+  ds.DisableControls;
+  try
+    ds.Last;  // 쿼리에서 ORDER BY Rec ASC가 되어 있으면 정확
+    Result := ds.FieldByName(FieldName).AsDateTime;
+  finally
+    if hadBookmark then ds.Bookmark := bm;
+    ds.EnableControls;
+  end;
+end;
+
+function GetLatestRecAnyOrder(ds: TDataSet; const FieldName: string = 'Rec'): TDateTime;
+var
+  bm: TBookmark;
+  hadBm: Boolean;
+  dtFirst, dtLast: TDateTime;
+begin
+  Result := 0;
+  if (ds = nil) or (not ds.Active) or ds.IsEmpty then Exit;
+
+  hadBm := ds.BookmarkValid(ds.Bookmark);
+  if hadBm then bm := ds.Bookmark;
+
+  ds.DisableControls;
+  try
+    // First의 Rec
+    ds.First;
+    dtFirst := ds.FieldByName(FieldName).AsDateTime;
+
+    // Last의 Rec
+    ds.Last;
+    dtLast := ds.FieldByName(FieldName).AsDateTime;
+
+    // 둘 중 최신값
+    if dtLast > dtFirst then Result := dtLast else Result := dtFirst;
+
+    if hadBm then ds.Bookmark := bm;
+  finally
+    ds.EnableControls;
+  end;
+end;
+
+constructor TCopF.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+
+  QryN := TUniQuery.Create(Self); // 역시 Owner는 Self
+  QryN.Connection := Dm.Conn1;
+
+  QryC := TUniQuery.Create(Self);
+  QryC.Connection := Dm.Conn1;
+
+  // 메모 테이블 + 그리드 바인딩
+  MTblB := TMemTableEh.Create(Self);
+  MDsB := TUniDataSource.Create(Self);
+  MDsB.DataSet := MTblB;
+
+  MTblL := TMemTableEh.Create(Self);
+  MDsL := TUniDataSource.Create(Self);
+  MDsL.DataSet := MTblL;
+
+  MTblL1D := TMemTableEh.Create(Self);
+  MDsL1D := TUniDataSource.Create(Self);
+  MDsL1D.DataSet := MTblL1D;
+
+  MTblB1D := TMemTableEh.Create(Self);
+  MDsB1D := TUniDataSource.Create(Self);
+  MDsB1D.DataSet := MTblB1D;
+
+  Dbg1.DataSource := MDsL;
+  DbN1.DataSource := MDsL;
+  // UI 초기 정렬 등 기존 코드
+  ImgCop1.Align := alClient;
+
+  PnCsv.Left := 935;
+  PnCsv.Top := 0;
+
+end;
+
+destructor TCopF.Destroy;
+begin
+  // 굳이 Free할 필요는 없지만 명시적 해제를 원한다면 다음처럼:
+  QryN.Free;
+  QryC.Free;
+
+  MTblB.Free;
+  MTblL.Free;
+  MTblB1D.Free;
+  MTblL1D.Free;
+  MDsB.Free;
+  MDsL.Free;
+  MDsB1D.Free;
+  MDsL1D.Free;
+
+  inherited Destroy;
+end;
+
+procedure TCopF.FormCreate(Sender: TObject);
+begin
+  if QryE.Connection = nil then QryE.Connection := Dm.Conn1;
+  DsE.DataSet := QryE;
+
+  SetLabalBlank;
+
+  LastRec30 := 0;   LastRec60 := 0;
+  DtpS.Date := Now - 7;
+  DtpE.Date := Now;
+  Cdar1.Date := Now;
+  F1DayMode := False;
+
+  LoadInitialData;
+  InitChart;
+  Rb30Click(Rb30);
+
+  StartTimerAtSecond(20, TimerDisp);
+  StartTimerAtMinute(5, Timer1H);
+
+  CardPn.ActiveCardIndex := 0;
+  GetPowData('t0102003', 'D');
+
+end;
+
+procedure TCopF.GetPowData(tblName, DWM: string);
+begin
+  with QryE do
+  begin
+    Close;
+    Sql.Text := 'SELECT day, e_kwh, p_avg_24h_kw, p_avg_obs_kw FROM ' +
+                TblName + '_day ' +
+                'WHERE day  >= MAKEDATE(YEAR(CURDATE()), 1) ' +
+                'ORDER BY day ';
+    Open;
+  end;
+
+  BindBarSeries('e_kwh');
+  SetupChartPw;
+end;
+
+
+procedure TCopF.BindBarSeries(const ValueField: string);
+begin
+  Series1.Marks.Visible := False;
+
+  // 데이터 바인딩 (QryE는 이미 Open 상태)
+  Series1.DataSource := QryE;
+  Series1.XValues.ValueSource := 'day';           // 날짜 컬럼
+  Series1.XValues.DateTime := True;
+  Series1.YValues.ValueSource := ValueField;      // 'e_kwh' 또는 'p_avg_obs_kw'
+
+  If SameText(ValueField,'e_kwh') Then
+     Series1.Title :='Energy (kWh)'
+  else
+     Series1.Title :='Avg Power (kW)';
+end;
+
+function GetRealMinY(Series: TChartSeries): Double;
+var
+  i: Integer;
+  v: Double;
+  Found: Boolean;
+begin
+  Result := MaxDouble;
+  Found := False;
+
+  for i := 0 to Series.Count - 1 do
+  begin
+    v := Series.YValue[i];
+    if not IsNaN(v) and not SameValue(v, 0.0) then
+    begin
+      if not Found or (v < Result) then
+      begin
+        Result := v;
+        Found := True;
+      end;
+    end;
+  end;
+
+  if not Found then
+    Result := NaN; // 또는 적절한 기본값 지정
+end;
+
+
+
+procedure TCopF.SetupChartPw;
+const
+  N_DAYS = 30;     // 최근 30일 창
+//  X_PAD_RATIO  = 0.10;   // X축 오른쪽 10% 여백
+//  X_PAD_RATIO  = 0.10;   // Y축 상/하 10% 여백
+var
+  YMin, YMax, YRange, YMinR: Double;
+  XMin, XMax, XRange: Double;
+  i: Integer;
+  S: TChartSeries;
+  HasData: Boolean;
+  WinStart, WinEnd: Double;
+begin
+  // 1) 전체 시리즈의 X,Y 범위 산출 (보이는 시리즈만)
+  YMin :=  MaxDouble;  YMax := -MaxDouble;
+  XMin :=  MaxDouble;  XMax := -MaxDouble;
+  HasData := False;
+
+  for i := 0 to DBChart1.SeriesCount - 1 do
+  begin
+    S := DBChart1.Series[i];
+    if not S.Visible then Continue;
+    if S.Count = 0 then Continue;
+
+    // X 범위
+    XMin := Min(XMin, S.XValues.MinValue);
+    XMax := Max(XMax, S.XValues.MaxValue);
+
+    // Y 범위
+    if IsValidFloat(S.YValues.MinValue) and IsValidFloat(S.YValues.MaxValue) then
+    begin
+      HasData := True;
+      YMinR := GetRealMinY(S);               // NaN/Inf 등 실값 필터 함수 사용
+      YMin  := Min(YMin, YMinR);
+      YMax  := Max(YMax, S.YValues.MaxValue);
+    end;
+  end;
+
+  if not HasData then
+  begin
+    // 데이터 없을 때 기본 범위
+    DBChart1.Axes.Left.Automatic   := False;
+    DBChart1.Axes.Left.SetMinMax(0, 1);
+    DBChart1.Axes.Bottom.Automatic := False;
+    DBChart1.Axes.Bottom.SetMinMax(Now - 1, Now + 1);  // ±1일
+    Exit;
+  end;
+
+  // 3) Y축 패딩(상/하 10%)
+  YRange := YMax - YMin;
+  DBChart1.Axes.Left.Automatic := False;
+  if YRange <= 0 then
+  begin
+    // 동일값 등 예외
+    DBChart1.Axes.Left.SetMinMax(YMin - 1, YMax + 1);
+  end
+  else
+  begin
+    DBChart1.Axes.Left.SetMinMax(YMin - YRange*Y_PAD_RATIO, YMax + YRange*Y_PAD_RATIO);
+  end;
+
+  // 4) X축: 최근 30일 창 + 오른쪽 10% 여백
+  //    날짜 축은 "일 단위"가 1.0 이므로, XMax - N_DAYS 로 시작점 산정
+  WinEnd   := XMax;                               // 가장 최근 날짜
+  WinStart := Max(XMin, XMax - N_DAYS + 1);       // 최근 30일 창(오늘 포함)
+  XRange   := WinEnd - WinStart;
+  if XRange <= 0 then
+    XRange := 1; // 최소 폭 보호
+
+  DBChart1.Axes.Bottom.Automatic := False;
+  DBChart1.Axes.Bottom.SetMinMax(WinStart, WinEnd + XRange*X_PAD_RATIO);
+
+  // 5) X축 라벨 포맷/보조 설정 (yy-mm-dd)
+  DBChart1.Axes.Bottom.LabelStyle     := talValue;
+  DBChart1.Axes.Bottom.DateTimeFormat := 'yy-mm-dd';
+  DBChart1.Axes.Bottom.ExactDateTime  := True;
+
+  // 라벨이 너무 촘촘하면 간격/각도 조정
+  DBChart1.Axes.Bottom.Increment      := 1.0;    // 1일 간격
+  // DBChart1.Axes.Bottom.LabelsStep  := 2;      // 필요시 라벨 한 칸씩 건너뛰기
+  DBChart1.Axes.Bottom.LabelsAngle    := 315;    // 대각선
+  DBChart1.Axes.Bottom.LabelsSeparation := 30;
+
+  // 6) 팬/줌 설정 (수평 팬 + 줌 허용)
+  {$IF Declared(TChartPanning)}
+  DBChart1.Panning.Active := True;
+  DBChart1.Panning.Allow  := pmHorizontal;
+  {$ELSE}
+  DBChart1.AllowPanning   := pmHorizontal;
+  {$IFEND}
+  DBChart1.Zoom.Allow     := True;
+  DBChart1.Zoom.MouseWheel:= pmwNormal;
+end;
+
+
+
+
+procedure TCopF.FormDestroy(Sender: TObject);
+begin
+  TimerDisp.Enabled := False;
+  Timer1H.Enabled   := False;
+end;
+
+procedure TCopF.SetLabalBlank;
+begin
+  LbCop.Caption  := '';  LbDEng.Caption := '';  LbDFlow.Caption:= '';
+  LbDt.Caption   := '';  LbDTemp.Caption:= '';  LbDTime.Caption:= '';
+  LbRec.Caption  := '';  LbS1.Caption   := '';  LbS1T.Caption  := '';
+  LbSCal.Caption := '';  LbTimeT.Caption:= '';
+  LbLastTime.Caption := '';
+
+  LbCop1.top  := LbCop.top;      LbCop1.Left  := LbCop.Left;
+  LbDTime1.top:= LbDTime.top;    LbDTime1.Left:= LbDTime.Left;
+  LbRec1.top  := LbRec.top;      LbRec1.Left  := LbRec.Left;
+  LbSCal1.top := LbSCal.top;     LbSCal1.Left := LbSCal.Left;
+  LbDTemp1.top:= LbDTemp.top;    LbDTemp1.Left:= LbDTemp.Left;
+  LbDFlow1.top:= LbDFlow.top;    LbDFlow1.Left:= LbDFlow.Left;
+  LbDEng1.top := LbDEng.top;     LbDEng1.Left := LbDEng.Left;
+
+  LbCop1.BringToFront;           LbCop1.Visible := False;
+  LbDTime1.BringToFront;         LbDTime1.Visible := False;
+  LbRec1.BringToFront;           LbRec1.Visible := False;
+  LbSCal1.BringToFront;          LbSCal1.Visible := False;
+  LbDTemp1.BringToFront;         LbDTemp1.Visible := False;
+  LbDFlow1.BringToFront;         LbDFlow1.Visible := False;
+  LbDEng1.BringToFront;          LbDEng1.Visible := False;
+
+end;
+
+procedure TCopF.AlignTimerOnce(Sender: TObject);
+var
+  Timer: TTimer;
+begin
+  Timer := TTimer(Sender);
+  Timer.Enabled := False;
+  try
+    if Timer.Tag <> 0 then
+    begin
+      TTimer(Pointer(Timer.Tag)).Enabled := True; // Target 타이머 활성화
+    end;
+  finally
+    Timer.Free; // 1회용 타이머 해제
+  end;
+end;
+
+procedure TCopF.StartTimerAtSecond(TargetSecond: Integer; Timer: TTimer);
+var
+  nowT, targetT: TDateTime;
+  msUntil: Cardinal;
+  alignTimer: TTimer;
+begin
+  if (TargetSecond < 0) or (TargetSecond > 59) then
+    raise Exception.Create('TargetSecond must be 0..59');
+
+  Timer.Enabled  := False;
+  Timer.Interval := 60*1000; // 이후 매분 반복
+
+  nowT := Now;
+  if SecondOf(nowT) < TargetSecond then
+    targetT := RecodeTime(nowT, HourOf(nowT), MinuteOf(nowT), TargetSecond, 0)
+  else
+  begin
+    nowT    := IncMinute(nowT, 1);
+    targetT := RecodeTime(nowT, HourOf(nowT), MinuteOf(nowT), TargetSecond, 0);
+  end;
+
+  msUntil := MilliSecondsBetween(Now, targetT);
+  if msUntil = 0 then msUntil := 1;
+
+  alignTimer := TTimer.Create(Self);
+  alignTimer.Interval := msUntil;
+  alignTimer.Tag := NativeInt(Timer); // Target 타이머를 Tag에 저장
+  alignTimer.OnTimer := AlignTimerOnce; // 객체 메서드 연결
+  alignTimer.Enabled := True;
+end;
+
+procedure TCopF.StartTimerAtMinute(TargetMinute: Integer; Timer: TTimer);
+var
+  nowT, targetT: TDateTime;
+  msUntil: Cardinal;
+  alignTimer: TTimer;
+begin
+  if (TargetMinute < 0) or (TargetMinute > 59) then
+    raise Exception.Create('TargetMinute must be 0..59');
+
+  nowT := Now;
+  if MinuteOf(nowT) < TargetMinute then
+    targetT := RecodeTime(nowT, HourOf(nowT), TargetMinute, 0, 0)
+  else
+    targetT := RecodeTime(IncHour(nowT, 1), HourOf(IncHour(nowT, 1)), TargetMinute, 0, 0);
+
+  msUntil := MilliSecondsBetween(nowT, targetT);
+  if msUntil = 0 then msUntil := 1;
+
+  Timer.Enabled := False;
+  Timer.Interval := 60*60*1000; // 이후 매시간 반복
+
+  alignTimer := TTimer.Create(Self);
+  alignTimer.Interval := msUntil;
+  alignTimer.Tag := NativeInt(Timer); // Target 타이머를 Tag에 저장
+  alignTimer.OnTimer := AlignTimerOnce; // AlignTimerOnce 사용
+  alignTimer.Enabled := True;
+end;
+
+function TCopF.FindIndexByX(Series: TChartSeries; XVal: Double; Tolerance: Double = 0.0001): Integer;
+var
+  j: Integer;
+begin
+  Result := -1;
+  for j := 0 to Series.Count - 1 do
+  begin
+    if Abs(Series.XValue[j] - XVal) < Tolerance then
+    begin
+      Result := j;
+      Exit;
+    end;
+  end;
+end;
+
+function FindRecordByDateTime(Table: TDataSet; FieldName: string; TargetDate: TDateTime): Boolean;
+var
+  Tolerance: Double;
+begin
+  Result := False;
+  Tolerance := 1 / (24 * 3600 * 1000); // 1밀리초 허용 오차
+  Table.First;
+  while not Table.Eof do
+  begin
+    if Abs(Table.FieldByName(FieldName).AsDateTime - TargetDate) < Tolerance then
+    begin
+      Result := True;
+      Exit;
+    end;
+    Table.Next;
+  end;
+end;
+
+procedure TCopF.DbChart1ClickSeries(Sender: TCustomChart; Series: TChartSeries;
+  ValueIndex: Integer; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  XVal, YVal: Double;
+  i, idx: Integer;
+  MTbl_Sel : TMemTableEh;
+begin
+  if Series = SL1D then MTbl_Sel  := MTblL1D
+  else if Series = SB1D then MTbl_Sel  := MTblB1D
+  else if Series = SL30 then MTbl_Sel  := MTblL
+  else if Series = SB60 then MTbl_Sel  := MTblB;
+
+  XVal := Series.XValue[ValueIndex];
+  LbDt.Caption := FormatDateTime('mm-dd HH:nn', Series.XValue[ValueIndex]);
+
+  for i := 0 to DBChart1.SeriesCount - 1 do
+  begin
+
+    if not DBChart1.Series[i].Visible then Continue;
+
+    idx := FindIndexByX(DBChart1.Series[i], XVal);
+    if idx <> -1 then
+    begin
+      YVal := DBChart1.Series[i].YValue[idx];
+      LbS1.Caption := FormatFloat('#,##0.0', YVal);
+
+      if FindRecordByDateTime(MTbl_Sel, 'Rec', XVal) then
+      begin
+        LbCop1.Visible  := True;   LbCop.Visible  := False;
+        LbDTime1.Visible:= True;   LbDTime.Visible:= False;
+        LbRec1.Visible  := True;   LbRec.Visible  := False;
+        LbSCal1.Visible := True;   LbSCal.Visible := False;
+        LbDTemp1.Visible:= True;   LbDTemp.Visible:= False;
+        LbDFlow1.Visible:= True;   LbDFlow.Visible:= False;
+        LbDEng1.Visible := True;   LbDEng.Visible := False;
+
+        LbCop1.Caption  := FormatFloat('#,##0.0',MTbl_Sel.FieldByName('COP').AsFloat);
+        LbSCal1.Caption := FormatFloat('#,##0.0',MTbl_Sel.FieldByName('SCAL').AsFloat);
+        LbDEng1.Caption := FormatFloat('#,##0.0',MTbl_Sel.FieldByName('DENG').AsFloat);
+        LbDFlow1.Caption:= FormatFloat('#,##0.0',MTbl_Sel.FieldByName('DFLOW').AsFloat);
+        LbDTemp1.Caption:= FormatFloat('#,##0.0',MTbl_Sel.FieldByName('DTEMP').AsFloat);
+        LbDTime1.Caption:= FormatFloat('#,##0.0',MTbl_Sel.FieldByName('DTIME').AsFloat);
+        LbRec1.Caption  := FormatDateTime('yy-mm-dd hh:nn:ss', MTbl_Sel.FieldByName('Rec').AsDatetime);
+      end
+      else
+      begin
+        LbCop1.Visible  := False;   LbCop.Visible  := True;
+        LbDTime1.Visible:= False;   LbDTime.Visible:= True;
+        LbRec1.Visible  := False;   LbRec.Visible  := True;
+        LbSCal1.Visible := False;   LbSCal.Visible := True;
+        LbDTemp1.Visible:= False;   LbDTemp.Visible:= True;
+        LbDFlow1.Visible:= False;   LbDFlow.Visible:= True;
+        LbDEng1.Visible := False;   LbDEng.Visible := True;
+      end;
+    end;
+  end;
+
+  PnDisp.Visible := True;
+  LbS1t.Caption := '---';
+
+end;
+
+procedure TCopF.DbChart1MouseMove(Sender: TObject; Shift: TShiftState; X,
+  Y: Integer);
+var
+  i, ValueIndex: Integer;
+  XVal, YVal: Double;
+  FoundX: Boolean;
+begin
+  FoundX := False;
+
+  for i := 0 to DBChart1.SeriesCount - 1 do
+  begin
+
+    if not DBChart1.Series[i].Visible then Continue;
+
+    ValueIndex := DBChart1.Series[i].Clicked(X, Y);
+    if ValueIndex <> -1 then
+    begin
+      // 기준이 될 XVal 저장
+      XVal := DBChart1.Series[i].XValue[ValueIndex];
+      FoundX := True;
+      Break;
+    end;
+  end;
+
+  if FoundX then
+  begin
+    LbS1t.Caption := '---';
+    LbDt.Caption := FormatDateTime('mm-dd HH:nn', XVal);
+
+    for i := 0 to DBChart1.SeriesCount - 1 do
+    begin
+      if not DBChart1.Series[i].Visible then Continue;
+
+      ValueIndex := FindIndexByX(DBChart1.Series[i], XVal); // 아래 함수 사용
+
+      if ValueIndex <> -1 then
+        LbS1.Caption := FormatFloat('#,##0.0', DBChart1.Series[i].YValue[ValueIndex]);
+    end;
+
+  end
+  else
+  begin
+    // 마우스가 어떤 포인트 위에도 없을 때
+    LbDt.Caption := '';
+    LbS1.Caption := '';
+    LbS1t.Caption:= '';
+    PnDisp.BevelOuter := bvNone;
+
+    LbCop1.Visible  := False;   LbCop.Visible  := True;
+    LbDTime1.Visible:= False;   LbDTime.Visible:= True;
+    LbRec1.Visible  := False;   LbRec.Visible  := True;
+    LbSCal1.Visible := False;   LbSCal.Visible := True;
+    LbDTemp1.Visible:= False;   LbDTemp.Visible:= True;
+    LbDFlow1.Visible:= False;   LbDFlow.Visible:= True;
+    LbDEng1.Visible := False;   LbDEng.Visible := True;
+
+  end;
+end;
+
+procedure TCopF.DbChart1Scroll(Sender: TObject);
+begin
+  ImgRet.Visible := true;
+end;
+
+procedure TCopF.DbChart1Zoom(Sender: TObject);
+begin
+  ImgRet.Visible := true;
+end;
+
+procedure GetVisibleSeriesRangeWithPad(
+  Chart: TDBChart;
+  out XMin, XMax, YMin, YMax: Double;
+  out HasData: Boolean);
+var
+  i: Integer;
+  S: TChartSeries;
+  vxMin, vxMax, vyMin, vyMax, xRange, yRange: Double;
+begin
+  XMin :=  MaxDouble;  XMax := -MaxDouble;
+  YMin :=  MaxDouble;  YMax := -MaxDouble;
+  HasData := False;
+
+  for i := 0 to Chart.SeriesCount - 1 do
+  begin
+    S := Chart.Series[i];
+    if (S = nil) or (not S.Active) or (not S.Visible) or (S.Count = 0) then
+      Continue;
+
+    vxMin := S.XValues.MinValue;
+    vxMax := S.XValues.MaxValue;
+    vyMin := S.YValues.MinValue;
+    vyMax := S.YValues.MaxValue;
+
+    if vxMin < XMin then XMin := vxMin;
+    if vxMax > XMax then XMax := vxMax;
+    if vyMin < YMin then YMin := vyMin;
+    if vyMax > YMax then YMax := vyMax;
+
+    HasData := True;
+  end;
+
+  if HasData then
+  begin
+    xRange := XMax - XMin;
+    yRange := YMax - YMin;
+
+    // X: 우측만 15% 여유
+    if xRange > 0 then
+      XMax := XMax + xRange * X_PAD_RATIO;
+
+    // Y: 위/아래 각각 10% 여유
+    if yRange > 0 then
+    begin
+      YMin := YMin - yRange * Y_PAD_RATIO;
+      YMax := YMax + yRange * Y_PAD_RATIO;
+    end
+    else
+    begin
+      // yRange=0 보호(수평선 등)
+      YMin := YMin - 1;
+      YMax := YMax + 1;
+    end;
+  end;
+end;
+
+// 허용 구간 안으로 "폭을 유지"하며 대칭 보정
+procedure ClampSymmetric(var AMin, AMax: Double; const AllowedMin, AllowedMax: Double);
+var
+  W: Double;
+begin
+  W := AMax - AMin;
+  if W <= 0 then Exit;
+
+  if AMin < AllowedMin then
+  begin
+    AMin := AllowedMin;
+    AMax := AMin + W;
+  end;
+  if AMax > AllowedMax then
+  begin
+    AMax := AllowedMax;
+    AMin := AMax - W;
+  end;
+end;
+
+
+
+// === 줌인 ===
+procedure TCopF.ImgCalClick(Sender: TObject);
+begin
+  ImgRet.Visible := True;
+  ImgCal.Visible := False;
+
+  Cdar1.Top := 560;
+  Cdar1.Left := PnLegend.Left;
+  Cdar1.Visible := True;
+end;
+
+procedure TCopF.Cdar1Click(Sender: TObject);
+begin
+  F1DayMode := True;
+  LoadCalendarDay(Cdar1.Date);
+
+  SL30.Visible := False;
+  SB60.Visible := False;
+  SL1D.Visible := False;
+  SB1D.Visible := False;
+
+  if Rb30.Checked then begin
+    SL1D.CheckDataSource;
+    SL1D.Visible := True;
+    SetupChart30_1D(SL1D);
+  end
+  else if Rb60.Checked then begin
+    SB1D.CheckDataSource;
+    SB1D.Visible := True;
+    SetupChart60_1D(SB1D);
+  end
+
+end;
+
+procedure TCopF.ImgRetClick(Sender: TObject);
+var
+  i : integer;
+begin
+  ImgCal.Visible:= True;
+  ImgRet.Visible:= False;
+  Cdar1.Visible := False;
+
+  SL30.Visible := False;
+  SB60.Visible := False;
+  SL1D.Visible := False;
+  SB1D.Visible := False;
+
+  // 22개 본문 시리즈 복원
+  if F1DayMode then
+    F1DayMode := False;
+
+  if Rb30.Checked then
+  begin
+    SL30.Visible := True;
+    SetupChart30(SL30)
+  end
+  else if Rb60.Checked then
+  begin
+    SB60.Visible := True;
+    SetupChart60(SB60);
+  end;
+end;
+
+procedure TCopF.ImgZoomInClick(Sender: TObject);
+const
+  FACTOR = 0.90; // 90%로 좁힘(줌인)
+var
+  curMin, curMax, curRange, newRange, half, center: Double;
+  allowXMin, allowXMax, allowYMin, allowYMax: Double;
+  hasData: Boolean;
+begin
+  ImgRet.Visible := True;
+
+  // 현재 X 범위
+  curMin := DBChart1.Axes.Bottom.Minimum;
+  curMax := DBChart1.Axes.Bottom.Maximum;
+  curRange := curMax - curMin;
+  if curRange <= 0 then Exit;
+
+  // 보이는 시리즈 전체 범위를 패딩 포함으로 계산(허용 구간)
+  GetVisibleSeriesRangeWithPad(DBChart1, allowXMin, allowXMax, allowYMin, allowYMax, hasData);
+  if (not hasData) or (allowXMax <= allowXMin) then Exit;
+
+  // 중심 기준으로 새 범위 계산
+  center   := (curMin + curMax) / 2;
+  newRange := curRange * FACTOR;
+  if newRange <= 0 then Exit;
+
+  half   := newRange / 2;
+  curMin := center - half;
+  curMax := center + half;
+
+  // 허용 구간 내에서 대칭 클램프
+  ClampSymmetric(curMin, curMax, allowXMin, allowXMax);
+
+  DBChart1.Axes.Bottom.Automatic := False;
+  DBChart1.Axes.Bottom.SetMinMax(curMin, curMax);
+
+  // Y축은 헤드룸 포함 허용 구간을 그대로 고정(원하시면 생략 가능)
+  DBChart1.Axes.Left.Automatic := False;
+  DBChart1.Axes.Left.SetMinMax(allowYMin, allowYMax);
+end;
+
+// === 줌아웃 ===
+procedure TCopF.ImgZoomOutClick(Sender: TObject);
+const
+  FACTOR = 1.10; // 110%로 넓힘(줌아웃)
+var
+  curMin, curMax, curRange, newRange, half, center: Double;
+  allowXMin, allowXMax, allowYMin, allowYMax, allowXRange: Double;
+  hasData: Boolean;
+begin
+  ImgRet.Visible := True;
+
+  // 현재 X 범위
+  curMin := DBChart1.Axes.Bottom.Minimum;
+  curMax := DBChart1.Axes.Bottom.Maximum;
+  curRange := curMax - curMin;
+  if curRange <= 0 then Exit;
+
+  // 보이는 시리즈 전체 범위를 패딩 포함으로 계산(허용 구간)
+  GetVisibleSeriesRangeWithPad(DBChart1, allowXMin, allowXMax, allowYMin, allowYMax, hasData);
+  if (not hasData) or (allowXMax <= allowXMin) then Exit;
+
+  allowXRange := allowXMax - allowXMin;
+
+  // 새 범위
+  newRange := curRange * FACTOR;
+
+  // 새 범위가 허용 범위를 넘으면 곧바로 "헤드룸 포함 전체"로 복귀
+  if (allowXRange > 0) and (newRange >= allowXRange) then
+  begin
+    DBChart1.Axes.Bottom.Automatic := False;
+    DBChart1.Axes.Bottom.SetMinMax(allowXMin, allowXMax);
+
+    DBChart1.Axes.Left.Automatic := False;
+    DBChart1.Axes.Left.SetMinMax(allowYMin, allowYMax);
+    Exit;
+  end;
+
+  // 중심 기준으로 새 범위 배치
+  center := (curMin + curMax) / 2;
+  half   := newRange / 2;
+  curMin := center - half;
+  curMax := center + half;
+
+  // 허용 구간 내로 대칭 클램프
+  ClampSymmetric(curMin, curMax, allowXMin, allowXMax);
+
+  DBChart1.Axes.Bottom.Automatic := False;
+  DBChart1.Axes.Bottom.SetMinMax(curMin, curMax);
+
+  // Y축은 헤드룸 포함 허용 구간을 그대로 고정(원하시면 생략 가능)
+  DBChart1.Axes.Left.Automatic := False;
+  DBChart1.Axes.Left.SetMinMax(allowYMin, allowYMax);
+end;
+
+procedure TCopF.InitChart;
+begin
+  // ── 줌/팬(휠로 X축만 줌) ─────────────────────────────────────────
+  DBChart1.Zoom.Allow      := True;
+  DBChart1.Zoom.MouseWheel := pmwNormal;
+  DBChart1.Zoom.Direction  := tzdHorizontal;   // X만 줌
+  DBChart1.AllowPanning    := pmHorizontal;    // 수평만 패닝
+
+  // ── 공통 외형 ─────────────────────────────────────────────────────
+  DBChart1.View3D        := False;
+  DBChart1.Legend.Visible:= False;
+  DBChart1.Title.Text.Clear;
+
+  // ── SL30 (Line) ───────────────────────────────────────────────────
+  SL30.DataSource := MTblL;
+  SL30.XValues.ValueSource := 'Rec';
+  SL30.XValues.DateTime    := True;
+  SL30.MandatoryValueList.ValueSource := 'COP';
+  SL30.TreatNulls := tnSkip;
+  SL30.Marks.Visible := False;
+  SL30.SeriesColor := clGreen;
+  SL30.Pen.Width   := 2;
+
+  // ── SL1D (Line) ───────────────────────────────────────────────────
+  SL1D.DataSource := MTblL1D;
+  SL1D.XValues.ValueSource := 'Rec';
+  SL1D.XValues.DateTime    := True;
+  SL1D.MandatoryValueList.ValueSource := 'COP';
+  SL1D.TreatNulls := tnSkip;
+  SL1D.Marks.Visible := False;
+  SL1D.SeriesColor := clGreen;
+  SL1D.Pen.Width   := 2;
+
+  // ── SB60 (Bar) ────────────────────────────────────────────────────
+  SB60.DataSource := MTblB;
+  SB60.XValues.ValueSource := 'Rec';
+  SB60.XValues.DateTime    := True;
+  SB60.MandatoryValueList.ValueSource := 'COP';
+  SB60.TreatNulls := tnSkip;
+  SB60.Marks.Visible := False;
+  SB60.SeriesColor := clGreen;
+  SB60.Pen.Width   := 2;
+  SB60.ColorEachPoint := False; // 한 색상 유지
+  SB60.MultiBar := mbNone;
+  SB60.BarWidthPercent := 120; // 70;   // 필요 시 조정
+//  SB60.XValues.Order := loAscending;
+
+  // ── SB1D (Bar) ────────────────────────────────────────────────────
+  SB1D.DataSource := MTblB1D;
+  SB1D.XValues.ValueSource := 'Rec';
+  SB1D.XValues.DateTime    := True;
+  SB1D.MandatoryValueList.ValueSource := 'COP';
+  SB1D.TreatNulls := tnSkip;
+  SB1D.Marks.Visible := False;
+  SB1D.SeriesColor := clGreen;
+  SB1D.Pen.Width   := 2;
+  SB1D.ColorEachPoint := False; // 한 색상 유지
+  SB1D.MultiBar := mbNone;
+  SB1D.BarWidthPercent := 80; // 70;   // 필요 시 조정
+
+  // 바인딩 직후 1회 갱신(안전)
+  SL30.CheckDataSource;
+  SB60.CheckDataSource;
+//  SL1D.CheckDataSource;
+//  SB1D.CheckDataSource;
+end;
+
+procedure TCopF.Label1Click(Sender: TObject);
+begin
+{
+//    MTbl.Next;
+    LbCop.Caption  := FormatFloat('#,##0.0',MTbl.FieldByName('Cop').AsFloat);
+    LbSCal.Caption := FormatFloat('#,##0.0',MTbl.FieldByName('SCal').AsFloat);
+    LbDtemp.Caption:= FormatFloat('#,##0.0',MTbl.FieldByName('Dtemp').AsFloat);
+    LbDFlow.Caption:= FormatFloat('#,##0',  MTbl.FieldByName('Dflow').AsFloat);
+    LbDEng.Caption := FormatFloat('#,##0.00',MTbl.FieldByName('DEng').AsFloat);
+
+//    MTbl.First;
+}
+end;
+
+procedure TCopF.PnPowClick(Sender: TObject);
+var
+  Pn : Tpanel;
+begin
+  Pn := Tpanel(Sender);
+
+  PnPow.Color := clBtnFace;
+  PnPow.Font.Name := '나눔스퀘어OTF';
+  PnEng.Color := clBtnFace;
+  PnEng.Font.Name := '나눔스퀘어OTF';
+
+  Pn.Color := $00FCF2EB;
+  Pn.Font.Name := '나눔스퀘어OTF ExtraBold';
+
+  if Pn = PnPow  then
+  begin
+    Dbg1.DataSource := DsE;
+    DbN1.DataSource := DsE;
+
+
+
+  end;
+end;
+
+
+procedure TCopF.PgCopClick(Sender: TObject);
+var
+  iTag : integer;
+begin
+  CardPn.ActiveCardIndex := Tlabel(Sender).Tag;
+
+//나눔스퀘어OTF
+//#45208#45588#49828#53272#50612'OTF ExtraBold'
+  PgCop.Font.Name:= '나눔스퀘어OTF';
+  PgDta.Font.Name:= '나눔스퀘어OTF';
+  PgCop.Font.Color := clBlack;
+  PgEng.Font.Color := clBlack;
+  PgDta.Font.Color := clBlack;
+
+  iTag := Tlabel(Sender).Tag;
+
+  LbLastData.Visible:= False;
+  LbLastTime.Visible:= False;
+  DbN1.Visible  := False;
+  BtnCSV.Visible:= False;
+
+  case iTag of
+   0 :
+     begin
+       PgCop.Font.Name := '나눔스퀘어OTF ExtraBold';
+       PgCop.Font.Color := ClGreen;
+       LbLastData.Visible:= True;
+       LbLastTime.Visible:= True;
+     end;
+   1 :
+     begin
+       PgEng.Font.Name := '나눔스퀘어OTF ExtraBold';
+       PgEng.Font.Color := ClGreen;
+       LbLastData.Visible:= True;
+       LbLastTime.Visible:= True;
+     end;
+   2 :
+     begin
+       PgDta.Font.Name := '나눔스퀘어OTF ExtraBold';
+       PgDta.Font.Color := ClGreen;
+       DbN1.Visible  := True;
+       BtnCSV.Visible:= True;
+     end;
+  end;
+
+end;
+
+procedure TCopF.Rb30Click(Sender: TObject);
+begin
+  SL30.Visible := False;
+  SL1D.Visible := False;
+  SB60.Visible := False;
+  SB1D.Visible := False;
+
+  Dbg1.DataSource := MDsL;
+  DbN1.DataSource := MDsL;
+
+
+  if F1DayMode then
+  begin
+    SL1D.CheckDataSource;
+    SL1D.Visible := True;
+    SetupChart30_1D(SL1D);
+
+//    Dbg1.DataSource := MDsL;
+//    Dbg1.Columns.Clear;   // ← 동일하게 초기화
+//    SetDbgColumn30(MTblL);
+
+//    DispData30;
+  end
+  else
+  begin
+    SL30.Visible := True;
+    SetupChart30(SL30);
+
+//    Dbg1.DataSource := MDsL;
+    Dbg1.Columns.Clear;   // ← 동일하게 초기화
+    SetDbgColumn30(MTblL);
+    DispData30;
+  end;
+
+end;
+
+procedure TCopF.Rb60Click(Sender: TObject);
+begin
+  SL30.Visible := False;
+  SL1D.Visible := False;
+  SB60.Visible := False;
+  SB1D.Visible := False;
+
+  Dbg1.DataSource := MDsB;
+  DbN1.DataSource := MDsB;
+
+  if F1DayMode then
+  begin
+    SB1D.CheckDataSource;
+    SB1D.Visible := True;
+    SetupChart60_1D(SB1D);
+
+//    SetupChart60_1D(SB1D);
+//    Dbg1.DataSource := MDsL;
+//    Dbg1.Columns.Clear;   // ← 동일하게 초기화
+//    SetDbgColumn30(MTblL);
+
+//    DispData30;
+  end
+  else
+  begin
+    SB60.Visible := True;
+    SetupChart60(SB60);
+
+//    Dbg1.DataSource := MDsB;
+    Dbg1.Columns.Clear;   // ← 중요: 이전 컬럼-필드 타입 꼬임 방지
+    SetDbgColumn60(MTblB);
+    DispData60;
+  end;
+
+end;
+
+procedure TCopF.RbAllClick(Sender: TObject);
+var
+  i : integer;
+begin
+  i := TRadioButton(Sender).Tag;
+
+  PnDate.Enabled := False;
+  if i < 6 then
+    DtpE.Date := Now;
+
+  case i of
+    0: DtpS.Date := EncodeDate(2025,1,1);  //All
+    1: DtpS.Date := Now - 7;               // 1w
+    2: DtpS.Date := IncMonth(Now, -1);     // 1M
+    3: DtpS.Date := IncMonth(Now, -3);     // 3M
+    4: DtpS.Date := IncMonth(Now, -6);     // 6M
+    5: DtpS.Date := IncYear(Now, -1);      // 1Y
+    6: DtpS.SetFocus;                      // Open
+  end;
+end;
+
+procedure TCopF.sBtn3Click(Sender: TObject);
+begin
+  BtnClsClick(sBtn3);
+end;
+
+procedure TCopF.LoadInitialData;
+var
+  d0, d1: TDateTime;
+  key: string;
+  cnt, totalPts: Integer;
+begin
+  d1 := Now;
+  d0 := EncodeDate(YearOf(d1), 1, 1);  // 올해 1월 1일
+
+  // 0) MTblB 채우기
+  QryN.Close;
+  QryN.SQL.Text :=
+    'SELECT CAST(Rec AS DATETIME(0)) AS Rec, Rec_Prev, DTIME, ' +
+    ' DTEMP, DFLOW, DENG, SCAL, COP, COP_ROW ' +
+    'FROM thourcop WHERE Rec BETWEEN :S AND :E ORDER BY Rec';
+
+  QryN.ParamByName('S').AsDateTime := d0;
+  QryN.ParamByName('E').AsDateTime := d1;
+  QryN.Open;
+
+  BuildMTblSchemaFrom(QryN, MTblB);
+  MTblB.DisableControls;
+  try
+    MTblB.EmptyTable;
+    AppendQryToMTbl(QryN, MTblB);
+  finally
+    MTblB.EnableControls;
+  end;
+
+  if not MTblB.IsEmpty then
+  begin
+    MTblB.First;
+    LastRec60 := MTblB.FieldByName('Rec').AsDateTime;
+//    LbLastTime.Caption := FormatDateTime('hh:nn:ss', LastRec60);
+  end
+  else
+    LastRec60 := 0;
+
+  MTblB.SortOrder := 'Rec DESC';
+  MTblB.First;
+//  Dbg1.DataSource := MDsB;
+
+  d1 := Now;
+  d0 := StartOfTheMonth(IncMonth(d1, -3));
+
+  // 0) MTblL 채우기
+  QryN.Close;
+  QryN.SQL.Text :=
+    'SELECT Rec, DTIME, DTEMP, DFLOW, DENG, SCAL, COP FROM t0188001 ' +
+    'WHERE Rec BETWEEN :S AND :E ' +
+    ' AND DTIME IS NOT NULL AND DTEMP IS NOT NULL ' +
+    'ORDER BY Rec';
+
+  QryN.ParamByName('S').AsDateTime := d0;
+  QryN.ParamByName('E').AsDateTime := d1;
+  QryN.Open;
+
+  BuildMTblSchemaFrom(QryN, MTblL);
+  MTblL.DisableControls;
+  try
+    MTblL.EmptyTable;
+    AppendQryToMTbl(QryN, MTblL);
+  finally
+    MTblL.EnableControls;
+  end;
+
+  if not MTblL.IsEmpty then
+  begin
+    MTblL.Last;
+    LastRec30 := MTblL.FieldByName('Rec').AsDateTime;
+    LbLastTime.Caption := FormatDateTime('hh:nn:ss', LastRec30);
+  end
+  else
+    LastRec30 := 0;
+
+  MTblL.SortOrder := 'Rec DESC';
+//  Dbg1.DataSource := MDsL;
+  DispData30;
+
+  SL30.CheckDataSource;
+
+// 축 자동/리셋(보이는 위치 문제 방지)
+//  DBChart1.BottomAxis.Automatic := True;
+//  DBChart1.LeftAxis.Automatic   := True;
+//  DBChart1.Repaint;
+
+  //    SL30.MandatoryValueList.ValueSource := YField;   // = S.YValues.ValueSource
+
+
+
+{
+  // 1) 시드 로드(모든 시리즈 1회 채움) + 비바인딩 전환
+  totalPts := 0;
+  DBChart1.AutoRepaint := False;
+  try
+    for key in S22.Keys do
+    begin
+      si := S22.Items[key];
+
+      // 완전 수동 시드
+      cnt := SeedSeriesFromMem_AddXY(si.Series, 'Rec', key, MTblN);
+      totalPts := totalPts + cnt;
+
+      // 우선 모두 숨김 (Active는 건드리지 않기)
+      si.Series.Visible := False;
+      si.Visible := False;
+      S22.Items[key] := si;
+    end;
+  finally
+    DBChart1.AutoRepaint := True;
+    DBChart1.Repaint;
+  end;
+
+  // 2) 시드 결과 확인(디버그)
+  //   totalPts=0이면 쿼리/필드명/기간이 문제일 가능성 큼
+  //   ShowMessage(Format('Seeded points (all series) = %d', [totalPts]));
+
+  // 4) 리페인트/축 자동 계산
+  DBChart1.BottomAxis.Automatic := True;
+  DBChart1.LeftAxis.Automatic := True;
+  DBChart1.Repaint;
+
+  // 5) LastRec 등 유지
+  if not MTblN.IsEmpty then
+  begin
+    MTblN.Last;
+    LastRec := MTblN.FieldByName('Rec').AsDateTime;
+    LbLastTime.Caption := FormatDateTime('hh:nn:ss', LastRec);
+  end
+  else
+    LastRec := 0;
+
+  MTblN.SortOrder := 'Rec DESC';
+  MTblN.First;
+  SetDbgColumn(MTblN); }
+end;
+
+procedure TCopF.BtnClsClick(Sender: TObject);
+begin
+  PnDate.Enabled := False;
+  PnCsv.Visible := False;
+end;
+
+procedure TCopF.BtnCSVClick(Sender: TObject);
+begin
+  if PnCsvTop.Caption = '' then
+    PnCsvTop.Caption := '  ' + MainF.SelMenu.MenuPn.LabelCaption +
+      ' (Save to CSV)';
+
+  PnCsv.Visible := True;
+end;
+
+procedure TCopF.BtnOutputClick(Sender: TObject);
+var
+  RecStart, RecEnd: TDatetime;
+  FileName, DateS, DateE: string;
+begin
+  RecStart := Trunc(DtpS.Date); // 자정
+  RecEnd := Trunc(DtpE.Date) + EncodeTime(23, 59, 59, 0);
+  DateS := FormatDateTime('yymmdd', Trunc(DtpS.Date));
+  DateE := FormatDateTime('yymmdd', Trunc(DtpE.Date));
+
+  if Dbg1.DataSource = MDsL then
+  begin
+    with Dm.QryH do
+    begin
+      Close;
+      SQL.Text :=
+        'SELECT Rec, DTIME, DTEMP, DFLOW, DENG, SCAL, COP ' +
+        ' FROM t0188001 ' +
+        'WHERE Rec >= :RecS AND Rec <= :RecE ' +
+        'ORDER BY Rec ';
+      ParamByName('RecS').AsDateTime := RecStart;
+      ParamByName('RecE').AsDateTime := RecEnd;
+      Open;
+    end;
+    FileName := 'COP1H_' + FormatDateTime('yymmddHHnnss', Now) + '_(' + DateS + '_'
+      + DateE + ')';
+  end
+  else if Dbg1.DataSource = MDsL then
+  begin
+    with Dm.QryH do
+    begin
+      Close;
+      SQL.Text :=
+        'SELECT Rec, Rec_Prev, DTIME, DTEMP, DFLOW, DENG, SCAL, COP ' +
+        'FROM thourcop ' +
+        'WHERE Rec >= :RecS AND Rec <= :RecE ' +
+        'ORDER BY Rec ';
+      ParamByName('RecS').AsDateTime := RecStart;
+      ParamByName('RecE').AsDateTime := RecEnd;
+      Open;
+    end;
+
+    FileName := 'COP1M_' + FormatDateTime('yymmddHHnnss', Now) + '_(' + DateS + '_'
+      + DateE + ')';
+
+  end;
+
+  SaveQueryToCSV(Dm.QryH, FileName);
+
+end;
+
+procedure TCopF.SaveQueryToCSV(Query: TUniQuery; const FileNameOnly: string);
+var
+  CSVPath, FullPath, FileNameWithExt: string;
+  CSVFile: TextFile;
+  RowStr: string;
+  i: Integer;
+begin
+  // 1. 실행 폴더 하위에 "CSV" 폴더 생성
+  CSVPath := TPath.Combine(ExtractFilePath(ParamStr(0)), 'CSV');
+  if not DirectoryExists(CSVPath) then
+    ForceDirectories(CSVPath);
+
+  // 2. 전체 파일 경로 구성, 확장자 자동 추가
+  FileNameWithExt := FileNameOnly;
+  if not FileNameOnly.ToLower.EndsWith('.csv') then
+    FileNameWithExt := FileNameOnly + '.csv';
+
+  FullPath := TPath.Combine(CSVPath, FileNameWithExt);
+
+  // 3. 파일 저장
+  AssignFile(CSVFile, FullPath);
+  Rewrite(CSVFile);
+
+  try
+    // 헤더 출력
+    RowStr := '';
+    for i := 0 to Query.Fields.Count - 1 do
+    begin
+      RowStr := RowStr + Query.Fields[i].FieldName;
+      if i < Query.Fields.Count - 1 then
+        RowStr := RowStr + ',';
+    end;
+    Writeln(CSVFile, RowStr);
+
+    // 데이터 출력
+    Query.First;
+    while not Query.Eof do
+    begin
+      RowStr := '';
+      for i := 0 to Query.Fields.Count - 1 do
+      begin
+        if Query.Fields[i].IsNull then
+          RowStr := RowStr + ''
+        else if Query.Fields[i].DataType = ftDateTime then
+          RowStr := RowStr + FormatDateTime('yyyy-mm-dd hh:nn:ss',
+            Query.Fields[i].AsDateTime)
+        else
+          RowStr := RowStr + StringReplace(Query.Fields[i].AsString, ',', '',
+            [rfReplaceAll]);
+
+        if i < Query.Fields.Count - 1 then
+          RowStr := RowStr + ',';
+      end;
+
+      Writeln(CSVFile, RowStr);
+      Query.Next;
+    end;
+  finally
+    CloseFile(CSVFile);
+  end;
+
+  EdCsv.Text := 'CSV 저장 완료: ' + FullPath;
+end;
+
+procedure TCopF.BuildMTblSchemaFrom(Q: TDataSet; M:TMemTableEh);
+var
+  i: Integer;
+begin
+  M.Close;
+  M.FieldDefs.Clear;
+  for i := 0 to Q.FieldDefs.Count - 1 do
+    M.FieldDefs.Add(Q.FieldDefs[i].Name, Q.FieldDefs[i].DataType,
+      Q.FieldDefs[i].Size);
+  M.CreateDataSet;
+  M.Open;
+end;
+
+procedure TCopF.AppendQryToMTbl(Q: TDataSet; M:TMemTableEh);
+var
+  i: Integer;
+  F: TField;
+begin
+  Q.First;
+  while not Q.Eof do
+  begin
+    M.Append;
+    for i := 0 to Q.Fields.Count - 1 do
+    begin
+      F := Q.Fields[i];
+      M.FieldByName(F.FieldName).Assign(F);
+    end;
+    M.Post;
+    Q.Next;
+  end;
+
+  Q.Close;  // 리소스 반환
+end;
+
+procedure TCopF.SetupChart30(SL: TFastLineSeries);
+var
+  StartX, EndX: TDateTime;
+  YMin, YMax, YRange: Double;
+begin
+  if (SL = nil) or (not MTblL.Active) or MTblL.IsEmpty then Exit;
+
+//  SL.CheckDataSource; // 바인딩 즉시 동기
+
+  // X축 범위: 최근 5일
+//  EndX   := GetLastRecFromDataSet(MTblL, 'Rec');  // 마지막 Rec 안전 추출
+  EndX   := GetLatestRecAnyOrder(MTblL, 'Rec');
+  StartX := EndX - DAYS_WINDOW;
+
+  DBChart1.AutoRepaint := False;
+  try
+    with DBChart1.BottomAxis do
+    begin
+      Automatic      := False;
+      SetMinMax(StartX, EndX + (EndX - StartX) * X_PAD_RATIO);
+      LabelStyle     := talValue;
+      DateTimeFormat := 'mm-dd hh:nn';
+      Increment      := 1/(24*2);   // 30분
+      ExactDateTime  := True;
+      LabelsSeparation := 10;
+    end;
+
+    // Y축 범위: COP 기준
+    DBChart1.LeftAxis.Automatic := False;
+
+    if SL.Count = 0 then
+      DBChart1.LeftAxis.SetMinMax(0, 1)
+    else
+    begin
+      YMin   := SL.YValues.MinValue;
+      YMax   := SL.YValues.MaxValue;
+      YRange := YMax - YMin;
+
+      if SameValue(YRange, 0.0, EPS) then
+        DBChart1.LeftAxis.SetMinMax(YMin - 1, YMax + 1)
+      else
+        DBChart1.LeftAxis.SetMinMax(
+          YMin - YRange * Y_PAD_RATIO,
+          YMax + YRange * Y_PAD_RATIO
+        );
+    end;
+  finally
+    DBChart1.AutoRepaint := True;
+    DBChart1.Repaint;
+  end;
+end;
+
+procedure TCopF.SetupChart60(SB: TBarSeries);
+var
+  StartX, EndX: TDateTime;
+  YMin, YMax, YRange: Double;
+begin
+  if (SB60 = nil) or (not MTblB.Active) or MTblB.IsEmpty then Exit;
+
+//  SB60.CheckDataSource; // 바인딩 즉시 동기
+
+//  EndX   := GetLastRecFromDataSet(MTblB, 'Rec');
+  EndX   := GetLatestRecAnyOrder(MTblB, 'Rec');
+  StartX := EndX - DAYS_WINDOW;
+
+  DBChart1.AutoRepaint := False;
+  try
+    // X축: 1시간 눈금
+    with DBChart1.BottomAxis do
+    begin
+      Automatic      := False;
+      SetMinMax(StartX, EndX + (EndX - StartX) * X_PAD_RATIO);
+      LabelStyle     := talValue;
+      DateTimeFormat := 'mm-dd hh';
+      Increment      := 1/24;       // 1시간
+      ExactDateTime  := True;
+      LabelsSeparation := 10;
+    end;
+
+    // Y축: 시리즈 값 기반 패딩
+    DBChart1.LeftAxis.Automatic := False;
+
+    if SB60.Count = 0 then
+      DBChart1.LeftAxis.SetMinMax(0, 1)
+    else
+    begin
+      YMin   := SB60.MandatoryValueList.MinValue;
+      YMax   := SB60.MandatoryValueList.MaxValue;
+      YRange := YMax - YMin;
+
+      if SameValue(YRange, 0.0, EPS) then
+        DBChart1.LeftAxis.SetMinMax(YMin - 1, YMax + 1)
+      else
+        DBChart1.LeftAxis.SetMinMax(
+          YMin - YRange * Y_PAD_RATIO,
+          YMax + YRange * Y_PAD_RATIO
+        );
+    end;
+  finally
+    DBChart1.AutoRepaint := True;
+    DBChart1.Repaint;
+  end;
+end;
+
+procedure TCopF.SetupChart30_1D(SL: TFastLineSeries);
+var
+  DayStart, DayEnd: TDateTime;
+  XRange, XPad, X1, X2: TDateTime;
+  YMin, YMax, YRange: Double;
+begin
+  // MTblL1D = 하루치 데이터셋 (SL은 SL1D 등 MTblL1D에 바인딩되어 있다고 가정)
+  if (SL = nil) or (not MTblL1D.Active) or MTblL1D.IsEmpty then Exit;
+
+  // 하루 경계
+  DayStart := StartOfTheDay(Cdar1.Date);
+  DayEnd   := EndOfTheDay(Cdar1.Date);
+
+  DBChart1.AutoRepaint := False;
+  try
+    // === X축: 하루 구간 기준 좌/우 동일 패딩 + 하루 경계로 클램프 ===
+    XRange := DayEnd - DayStart;
+    XPad   := XRange * X_PAD_RATIO;
+
+    X1 := DayStart - XPad;
+    X2 := DayEnd   + XPad;
+
+    if X1 < DayStart then X1 := DayStart;
+    if X2 > DayEnd   then X2 := DayEnd;
+
+    with DBChart1.BottomAxis do
+    begin
+      Automatic      := False;
+      SetMinMax(X1, X2);
+      LabelStyle     := talValue;
+      DateTimeFormat := 'mm-dd hh:nn';
+      Increment      := 1/(24*2);      // 30분 눈금
+      ExactDateTime  := True;
+      LabelsSeparation := 10;
+    end;
+
+    // === Y축: 시리즈 값 기준 상/하 동일 패딩 ===
+    DBChart1.LeftAxis.Automatic := False;
+    if SL.Count = 0 then
+      DBChart1.LeftAxis.SetMinMax(0, 1)
+    else
+    begin
+      YMin   := SL.YValues.MinValue;
+      YMax   := SL.YValues.MaxValue;
+      YRange := YMax - YMin;
+
+      if SameValue(YRange, 0.0, EPS) then
+        DBChart1.LeftAxis.SetMinMax(YMin - 1, YMax + 1)
+      else
+        DBChart1.LeftAxis.SetMinMax(
+          YMin - YRange * Y_PAD_RATIO,
+          YMax + YRange * Y_PAD_RATIO
+        );
+    end;
+
+  finally
+    DBChart1.AutoRepaint := True;
+    DBChart1.Repaint;
+  end;
+end;
+
+procedure TCopF.SetupChart60_1D(SB: TBarSeries);
+var
+  DayStart, DayEnd: TDateTime;
+  XRange, XPad, X1, X2: TDateTime;
+  YMin, YMax, YRange: Double;
+begin
+  // SB는 SB1D (BarSeries), 데이터셋은 '하루치'만 담긴 테이블(예: MTblB 또는 별도 DS)이라고 가정
+  if (SB = nil) or (not MTblB1D.Active) or MTblB.IsEmpty then Exit;
+
+  // 바 간격/폭 계산을 위해 X 오름차순 정렬 권장 (데이터셋 정렬과 무관)
+  SB.XValues.Order := loAscending;
+
+  // 선택한 날짜의 하루 경계
+  DayStart := StartOfTheDay(Cdar1.Date);
+  DayEnd   := EndOfTheDay(Cdar1.Date);
+
+  DBChart1.AutoRepaint := False;
+  try
+    // === X축: 하루 구간 기준 좌/우 동일 패딩 + 하루 경계로 클램프 ===
+    XRange := DayEnd - DayStart;
+    XPad   := XRange * X_PAD_RATIO;
+
+    X1 := DayStart - XPad;
+    X2 := DayEnd   + XPad;
+
+    if X1 < DayStart then X1 := DayStart;
+    if X2 > DayEnd   then X2 := DayEnd;
+
+    with DBChart1.BottomAxis do
+    begin
+      Automatic      := False;
+      SetMinMax(X1, X2);
+      LabelStyle     := talValue;
+      DateTimeFormat := 'mm-dd hh';
+      Increment      := 1/24;        // ★ 1시간 눈금
+      ExactDateTime  := True;
+      LabelsSeparation := 10;
+    end;
+
+    // === Y축: 시리즈 값 기준 상/하 동일 패딩 ===
+    DBChart1.LeftAxis.Automatic := False;
+    if SB.Count = 0 then
+      DBChart1.LeftAxis.SetMinMax(0, 1)
+    else
+    begin
+      YMin   := SB.MandatoryValueList.MinValue;
+      YMax   := SB.MandatoryValueList.MaxValue;
+      YRange := YMax - YMin;
+
+      if SameValue(YRange, 0.0, EPS) then
+        DBChart1.LeftAxis.SetMinMax(YMin - 1, YMax + 1)
+      else
+        DBChart1.LeftAxis.SetMinMax(
+          YMin - YRange * Y_PAD_RATIO,
+          YMax + YRange * Y_PAD_RATIO
+        );
+    end;
+
+  finally
+    DBChart1.AutoRepaint := True;
+    DBChart1.Repaint;
+  end;
+end;
+
+
+procedure TCopF.Timer1HTimer(Sender: TObject);
+begin
+  if F1DayMode then
+  begin
+    LoadHourCop(CDar1.Date);
+
+    if Rb60.Checked then begin
+      SB1D.CheckDataSource;
+      SetupChart60_1D(SB1D);
+    end
+  end;
+end;
+
+procedure TCopF.Timer1Timer(Sender: TObject);
+var
+  NewTime: string;
+begin
+  NewTime := FormatDateTime('hh:nn:ss', Now);
+  if LbTimeT.Caption <> NewTime then
+    LbTimeT.Caption := NewTime;
+end;
+
+procedure TCopF.TimerDispTimer(Sender: TObject);
+begin
+  AppendIncrements30;
+  DispData30;
+end;
+
+procedure TCopF.DispData30;
+begin
+  if not MTblL.Active then Exit;
+
+//  MTblL.First;
+  MTblL.First;
+  MTblL.Next;
+
+  LbCop.Caption  := FormatFloat('#,##0.0',MTblL.FieldByName('COP').AsFloat);
+  LbSCal.Caption := FormatFloat('#,##0.0',MTblL.FieldByName('SCAL').AsFloat);
+  LbDEng.Caption := FormatFloat('#,##0.0',MTblL.FieldByName('DENG').AsFloat);
+  LbDFlow.Caption:= FormatFloat('#,##0.0',MTblL.FieldByName('DFLOW').AsFloat);
+  LbDTemp.Caption:= FormatFloat('#,##0.0',MTblL.FieldByName('DTEMP').AsFloat);
+  LbDTime.Caption:= FormatFloat('#,##0.0',MTblL.FieldByName('DTIME').AsFloat);
+  LbRec.Caption  := FormatDateTime('hh:nn:ss', MTblL.FieldByName('Rec').AsDatetime);
+
+  MTblL.First;
+  Application.ProcessMessages;
+end;
+
+procedure TCopF.DispData60;
+begin
+  if not MTblB.Active then Exit;
+
+  MTblB.First;
+
+  LbCop.Caption  := FormatFloat('#,##0.0',MTblB.FieldByName('COP').AsFloat);
+  LbSCal.Caption := FormatFloat('#,##0.0',MTblB.FieldByName('SCAL').AsFloat);
+  LbDEng.Caption := FormatFloat('#,##0.0',MTblB.FieldByName('DENG').AsFloat);
+  LbDFlow.Caption:= FormatFloat('#,##0.0',MTblB.FieldByName('DFLOW').AsFloat);
+  LbDTemp.Caption:= FormatFloat('#,##0.0',MTblB.FieldByName('DTEMP').AsFloat);
+  LbDTime.Caption:= FormatFloat('#,##0.0',MTblB.FieldByName('DTIME').AsFloat);
+  LbRec.Caption  := FormatDateTime('hh:nn:ss', MTblB.FieldByName('Rec').AsDatetime);
+
+  Application.ProcessMessages;
+end;
+
+
+
+procedure TCopF.AppendIncrements30;
+var
+  r: TDateTime;
+  fld: TField;
+  i: Integer;
+begin
+  if LastRec30 = 0 then
+    Exit;
+
+  QryN.Close;
+  QryN.SQL.Text :=
+    'SELECT Rec, DTIME, DTEMP, DFLOW, DENG, SCAL, COP FROM t0188001 ' +
+    'WHERE Rec > :LR AND DTIME IS NOT NULL AND DTEMP IS NOT NULL ' +
+    'ORDER BY Rec';
+  Qryn.ParamByName('LR').AsDateTime := LastRec30;
+  Qryn.Open;
+
+  if Qryn.IsEmpty then
+    Exit;
+
+  DBChart1.AutoRepaint := False;
+
+  MTblL.DisableControls;
+  if F1DayMode and (DateOf(Cdar1.Date) = DateOf(Now)) then
+    MTblL1D.DisableControls;
+
+//  Dbg1.DataSource := nil;
+
+  try
+
+    SL30.BeginUpdate;
+    SL30.XValues.DateTime := True; // 시간축이면
+
+    QryN.First;
+
+    while not QryN.Eof do
+    begin
+      r := QryN.FieldByName('Rec').AsDateTime;
+      if not MTblL.Locate('Rec', r, []) then
+      begin
+        MTblL.Append;
+        for i := 0 to QryN.Fields.Count - 1 do
+          MTblL.FieldByName(QryN.Fields[i].FieldName).Assign(QryN.Fields[i]);
+        MTblL.Post;
+
+     {   // 달력 모드가 현재 선택 날짜가 오늘이면 MTblL1D도 새 데이터 반영
+        if F1DayMode and (DateOf(Cdar1.Date) = DateOf(Now)) then
+        begin
+          MTblL1D.Append;
+          for i := 0 to QryN.Fields.Count - 1 do
+            MTblL1D.FieldByName(QryN.Fields[i].FieldName).Assign(QryN.Fields[i]);
+          MTblL1D.Post;
+        end; }
+      end;
+
+      LastRec30 := r;
+      QryN.Next;
+    end;
+
+    SL30.EndUpdate;
+
+  finally
+    MTblL.EnableControls;
+
+    DBChart1.AutoRepaint := True;
+    DBChart1.Repaint;
+  end;
+
+  MTblL.SortOrder := 'Rec DESC';
+  MTblL.First;
+  LbLastTime.Caption := FormatDateTime('hh:nn:ss', LastRec30);
+
+end;
+
+procedure TCopF.SetDbgColumn30(DSet: TDataSet);
+begin
+  Dbg1.Columns[0].DisplayFormat := 'yy-mm-dd HH:nn:ss';
+  Dbg1.Columns[0].Alignment := taCenter;
+  DSet.FieldByName('Rec').DisplayLabel := '측정시각';
+
+  DSet.Fields[1].DisplayLabel := '경과시간';
+  DSet.Fields[2].DisplayLabel := 'Δ 온도';
+  DSet.Fields[3].DisplayLabel := 'Δ 유량';
+  DSet.Fields[4].DisplayLabel := 'Δ 에너지';
+  DSet.Fields[5].DisplayLabel := '공급열량';
+  DSet.Fields[6].DisplayLabel := 'COP';
+
+  Dbg1.Columns[1].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[2].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[3].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[4].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[5].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[6].DisplayFormat := '#,##0.0';
+end;
+
+
+procedure TCopF.SetDbgColumn60(DSet: TDataSet);
+begin
+  DSet.Fields[0].DisplayLabel := '측정시각';
+  DSet.Fields[1].DisplayLabel := '시작시각';
+  DSet.Fields[2].DisplayLabel := '경과시간';
+  DSet.Fields[3].DisplayLabel := 'Δ 온도';
+  DSet.Fields[4].DisplayLabel := 'Δ 유량';
+  DSet.Fields[5].DisplayLabel := 'Δ 에너지';
+  DSet.Fields[6].DisplayLabel := '공급열량';
+  DSet.Fields[7].DisplayLabel := 'COP';
+  DSet.Fields[8].Visible := False;
+
+  Dbg1.Columns[0].DisplayFormat := 'yy-mm-dd HH:nn:ss';
+  Dbg1.Columns[1].DisplayFormat := 'yy-mm-dd HH:nn:ss';
+  Dbg1.Columns[2].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[3].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[4].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[5].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[6].DisplayFormat := '#,##0.0';
+  Dbg1.Columns[7].DisplayFormat := '#,##0.0';
+
+  Dbg1.Columns[0].Alignment := taCenter;
+  Dbg1.Columns[1].Alignment := taCenter;
+end;
+
+
+procedure TCopF.LoadCalendarDay(ADate: TDatetime);
+var
+  d0, d1: TDatetime;
+begin
+  d0 := StartOfTheDay(ADate);
+  d1 := EndOfTheDay(ADate);
+
+  QryC.Close;
+  QryC.SQL.Text :=
+    'SELECT Rec, DTIME, DTEMP, DFLOW, DENG, SCAL, COP FROM t0188001 ' +
+    'WHERE Rec BETWEEN :D0 AND :D1 ' +
+    ' AND DTIME IS NOT NULL AND DTEMP IS NOT NULL ' +
+    'ORDER BY Rec';
+  QryC.ParamByName('D0').AsDateTime := d0;
+  QryC.ParamByName('D1').AsDateTime := d1;
+  QryC.Open;
+
+  // 달력 테이블 준비 + 다른 날짜면 리셋
+  BuildMTblSchemaFrom(QryC, MTblL1D);
+
+  MTblL1D.DisableControls;
+  try
+    MTblL1D.EmptyTable;
+    AppendQryToMTbl(QryC, MTblL1D);
+  finally
+    MTblL1D.EnableControls;
+  end;
+
+  MTblL1D.SortOrder := 'Rec DESC';
+  MTblL1D.First;
+
+//  Dbg1.DataSource := MDsL1D;
+
+  LoadHourCop(ADate);
+
+end;
+
+procedure TCopF.LoadHourCop(ADate: TDatetime);
+var
+  d0, d1: TDatetime;
+begin
+  d0 := StartOfTheDay(ADate);
+  d1 := EndOfTheDay(ADate);
+
+  QryC.Close;
+  QryC.SQL.Text :=
+    'SELECT * FROM thourcop ' +
+    ' WHERE Rec BETWEEN :D0 AND :D1 ' +
+    ' ORDER BY Rec';
+  QryC.ParamByName('D0').AsDateTime := d0;
+  QryC.ParamByName('D1').AsDateTime := d1;
+  QryC.Open;
+
+  BuildMTblSchemaFrom(QryC, MTblB1D);
+
+  MTblB1D.DisableControls;
+  try
+    MTblB1D.EmptyTable;
+    AppendQryToMTbl(QryC, MTblB1D);
+  finally
+    MTblB1D.EnableControls;
+  end;
+
+  MTblB1D.SortOrder := 'Rec DESC';
+  MTblB1D.First;
+
+end;
+
+
+
+
+end.

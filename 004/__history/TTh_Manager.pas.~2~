@@ -1,0 +1,102 @@
+﻿// Th_Manager.pas
+unit Th_Manager;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, CommonTypes;
+
+type
+  TTh_ElecWorker = class; // forward
+  TTh_TempWorker = class; // forward
+
+  TTh_Manager = class(TThread)
+  private
+    FMainForm: TForm;
+    FLogProc: TLogProc;
+    FInterval: Integer;
+    FElecWorker: TTh_ElecWorker;
+    FTempWorker: TTh_TempWorker;
+    FSensorResults: array of Boolean;
+    procedure Log(const Msg: string);
+    procedure ResetSensorResults;
+  public
+    constructor Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer); reintroduce;
+    destructor Destroy; override;
+    procedure Execute; override;
+    procedure ReportSensorStatus(SensorIndex: Integer; Success: Boolean);
+  end;
+
+implementation
+
+uses
+  Th_ElecWorker, Th_TempWorker, DtMdl;
+
+constructor TTh_Manager.Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer);
+begin
+  inherited Create(True);
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FInterval := AInterval;
+  FreeOnTerminate := False;
+
+  SetLength(FSensorResults, Length(Dm.Sensors));
+
+  FElecWorker := TTh_ElecWorker.Create(FMainForm, FLogProc, Self);
+  FTempWorker := TTh_TempWorker.Create(FMainForm, FLogProc, Self);
+end;
+
+destructor TTh_Manager.Destroy;
+begin
+  FElecWorker.Free;
+  FTempWorker.Free;
+  inherited;
+end;
+
+procedure TTh_Manager.Execute;
+var
+  CycleTime: TDateTime;
+begin
+  while not Terminated do
+  begin
+    CycleTime := Now;
+    Log('📡 데이터 수집 시작 - ' + FormatDateTime('hh:nn:ss', CycleTime));
+
+    ResetSensorResults;
+    FElecWorker.StartWork(CycleTime);
+    FTempWorker.StartWork(CycleTime);
+
+    // 대기
+    Sleep(FInterval);
+
+    // 전체 센서 실패 여부 확인
+    if not Terminated then
+    begin
+      if not (True in FSensorResults) then
+        Log('⚠ 모든 센서 네트워크 오류 또는 실패 상태입니다.');
+    end;
+  end;
+end;
+
+procedure TTh_Manager.Log(const Msg: string);
+begin
+  if Assigned(FLogProc) then
+    FLogProc(TLogEvent.Create(etInfo, Msg, '', Now));
+end;
+
+procedure TTh_Manager.ResetSensorResults;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FSensorResults) do
+    FSensorResults[i] := False;
+end;
+
+procedure TTh_Manager.ReportSensorStatus(SensorIndex: Integer; Success: Boolean);
+begin
+  if (SensorIndex >= 0) and (SensorIndex < Length(FSensorResults)) then
+    FSensorResults[SensorIndex] := Success;
+end;
+
+end.
+

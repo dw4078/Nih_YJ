@@ -1,0 +1,1504 @@
+[2025-09-09]
+   * V1.05 : NYJv05_2509091.zip
+     - 일/주/월간 평균전력/에너지 챠트 클릭시 표시내용 오류 보완
+
+[2025-09-08]
+   * V1.05 : NYJv05_2509081.zip
+     - 일/주/월간 평균전력/에너지 사용량 비교 copdata : 에너지에 통합
+     - engRep.pas 제거 
+
+[2025-09-03]
+   * V1.05 : NYJv05_2509031.zip
+     - Copdata 에서 시간 (1H) 데이터 반영 
+     - 시간 요약 테이블 작성 및 관련 저장 프로시저 작성
+       > 시간 요약 테이블 작성.txt 참조 
+
+
+[2025-09-02]
+   * V1.05 : NYJv05_2509021.zip
+     - Copdata 에서 시간 (1H) 데이터 반영 
+     - 시간 요약 테이블 작성 및 관련 저장 프로시저 작성
+       > 시간 요약 테이블 작성.txt 참조 
+
+DROP EVENT IF EXISTS yj2503.ev_summarize_hour_energy_hourly;
+DELIMITER $$
+CREATE EVENT yj2503.`ev_summarize_hour_energy_hourly`
+    ON SCHEDULE EVERY 1 HOUR
+        STARTS '2025-08-30 00:10:00'
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+BEGIN
+  /* 직전 시각(정각) 계산 */
+  SET @prev_hour := DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 HOUR), '%Y-%m-%d %H:00:00');
+
+  /* 필요한 테이블들을 호출 */
+  CALL yj2503.SummarizeHourEnergy('t0102001', @prev_hour);
+  CALL yj2503.SummarizeHourEnergy('t0102002', @prev_hour);
+  CALL yj2503.SummarizeHourEnergy('t0102003', @prev_hour);
+END$$
+DELIMITER ;
+
+[2025-09-01]
+   * V1.05 : NYJv05_2509011.zip
+     - Cop 화면 일부 완성(전력/에너지 포함)
+     > 예정 : CSV 저장, Grid 세팅 등 예정 
+
+   * V1.05 : NYJv05_2509012.zip
+     - Cop 화면 완성
+     - tempdata3(Tdats3F) > Tempdata(TDataF) 로 수정
+
+   * V1.05 : NYJv05_2509013.zip
+     - chartscrollbar 채택 : 정식 버전으로는 사용 안함
+
+[2025-08-28]
+   * V1.05 : NYJv05_2508291.zip
+
+   - 일/주/월 전력 에너지 집계용 테이블 작성 : t0102001_day, t0102002_day, t0102003_day
+   - 매일  전력 에너지 집계용 프로시져 작성 
+     > SummarizeDayEnergy(p_src, d);  - CALL SummarizeDayEnergy('t0102001', '2025-08-28'); 
+     > 기간형 :  SummarizeDayEnergyRange; - CALL SummarizeDayEnergyRange('t0102001', '2025-01-01', '2025-02-01'); -- 1월 전체
+   - 매일 전력 에너지 집계용 이벤트 작성 (0시 5분)
+
+ CREATE TABLE IF NOT EXISTS t0102001_day (
+  day           DATE PRIMARY KEY,
+  e_kwh         DOUBLE NOT NULL COMMENT 'Σ(양수 ΔTotActEng)',  
+  p_avg_24h_kw   DOUBLE NULL COMMENT '24시간 평균 = e_kwh / 24',   -- 
+  p_avg_obs_kw  DOUBLE NULL COMMENT '관측시간 평균 kW = e_kwh / (valid_span_s/3600)',         -- 
+  p_min_kw      DOUBLE NULL,
+  p_max_kw      DOUBLE NULL,
+  coverage_ratio DOUBLE NULL COMMENT 'valid_span_s / 86400',   -- 
+  valid_samples INT    NOT NULL COMMENT '유효 샘플 수',     -- 
+  valid_span_s  INT    NOT NULL COMMENT '관측 커버 시간(초) = 마지막Rec - 첫Rec',     -- 
+  max_gap_s     INT    NULL COMMENT '최대 공백(초)',         -- 
+  reset_events  INT    NOT NULL COMMENT '음수 Δ(리셋/롤오버) 건수',     -- 
+  note          VARCHAR(200) NULL,
+  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                 ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+DROP EVENT IF EXISTS ev_summarize_day_energy_daily;
+DELIMITER $$
+CREATE EVENT ev_summarize_day_energy_daily
+    ON SCHEDULE EVERY 1 DAY
+        STARTS '2025-08-30 00:05:00'     -- 시작일/시각 지정
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+BEGIN
+  CALL SummarizeDayEnergy('t0102001', CURDATE() - INTERVAL 1 DAY);
+  CALL SummarizeDayEnergy('t0102002', CURDATE() - INTERVAL 1 DAY);
+  CALL SummarizeDayEnergy('t0102003', CURDATE() - INTERVAL 1 DAY);
+END$$
+DELIMITER ;
+  
+CALL SummarizeDayEnergyRange('t0102001', '2025-07-01', '2025-08-01');
+CALL SummarizeDayEnergyRange('t0102002', '2025-07-01', '2025-08-01');
+CALL SummarizeDayEnergyRange('t0102003', '2025-07-01', '2025-08-01');
+
+CALL SummarizeDayEnergyRange('t0102001', '2025-08-01', '2025-08-29');
+CALL SummarizeDayEnergyRange('t0102002', '2025-08-01', '2025-08-29');
+CALL SummarizeDayEnergyRange('t0102003', '2025-08-01', '2025-08-29');
+
+[2025-08-28]
+   * V1.05 : NYJv05_2508281.zip
+     - 전력 데이터의 항목별 그래프 Min/Max값을 수동 설정 (SetupChart)
+
+[2025-08-27]
+   * V1.05 : NYJv05_2508271.zip
+     - 그래프 단위 표시 (전력/COP/Temp 함께) 완료
+
+   * V1.05 : NYJv05_2508272.zip
+     - TeeChart Pro 설치 및 적용
+
+[2025-08-26]
+
+<시설원예 연구소 회의록>
+
+1. 에너지모니터링 시스템 검토
+  - 전력량 : 일, 주, 월 단위 데이터 작성 (download 위주 , grid)
+  - COP 데이터 윈도우 = 10분- 설정화면 : 장치명 변경 기능 구현
+  - COP 값의 범위는 +/- 모두 필요하므로, 전력이 10Wh 이하일 경우에만 0으로 하고, (D에너지, D온도) 
+    < 10분간 0.01kWh > (Settings 조정 ?)
+    입/출구 수온에 따라 +/-로 표시함.(min –10 ~ max +10)
+
+  - 합산 전력 그래프 추가 >> (TotalActive Power/Energy): 막대그래프 (일/주/월)
+  - 단위 표시(그래프별)
+  - 장치 추가 : CO2, 일사량, 온습도
+  > 장치명 변경기능 추가 요구 (장치명 변경 기능 구현)
+
+2. 아라온실 시스템 연동 검토
+  - 아라온실 시스템 평가
+  - 연동방안 검토
+
+3. 히트펌프 모니터링 시스템 구축
+  - 대상 : 시설원예연구소내 히트펌프(2개소 실사)
+
+4. 신규 에너지모니터링 시스템 설치
+  - 설치 : 고성 방울토마토 1개소
+  - 협의 : 평창 1개소(예정)
+
+5. 기타 향후 과제 발굴 관련
+  - 드론 개발 예정(충남대학교 협동)
+
+  * V1.05 : NYJv05_2508261.zip
+     - tempdata : Data display 버그 패치
+     - 그래프 단위 표시 (전력/COP/Temp 함께) 예정
+
+
+[2025-08-25]
+   * V1.05 : NYJv05_2508251.zip
+     - 전력 데이터 표시기능 보완 (MemTable에 증분만 추가하는 방식)
+
+   * V1.05 : NYJv05_2508253.zip
+     - COPData, TempData : SavequerytoCSV 기능 보완
+
+   * V1.05 : NYJv05_2508254.zip
+     - TempData 에서도 그래프 클릭시 동작(수치 표시) 기능 추가
+
+[2025-08-23]
+   * V1.05 : NYJv05_2508231.zip
+     - COPData 표시기능 완성
+
+[2025-08-22]
+   * V1.05 : NYJv05_2508220.zip
+     - COPData 생성 및 바탕그림 작성
+
+[2025-08-21]
+   * V1.05 : NYJv05_2508213.zip
+     - TempData : 바탕그림 수정 (원위치)
+     - 챠트생성 방식 전환 : 모두 AddXy 로 처리
+     - 달력모드(F1DayMode) 에서는 MTblC 로 챠트운용 (데이터 소량)   
+
+[2025-08-18]
+   * V1.05 : NYJv05_2508181.zip
+     - V1.05 NYJv05 신규작성
+     - COP 메뉴 독립  
+
+   * V1.05 : NYJv05_2508182.zip
+     - mem 테이블 구성 방식 변경
+     - 시리즈 22개로 확장 
+     - 시리즈 갱신 방식 변경 : AddXy
+
+[2025-08-16]
+   * V1.04 : NYJv04_2508160.zip
+     - 메뉴정리 >>  COP 메뉴 독립
+
+[2025-08-15]
+     - DB작업 : COP 1시간 연산 저장 프로시저 작성
+
+SELECT ROUTINE_NAME, CREATED, LAST_ALTERED
+FROM information_schema.ROUTINES
+WHERE ROUTINE_TYPE = 'PROCEDURE' AND ROUTINE_SCHEMA = DATABASE();
+
+Calc_COP_Hourly			2025-08-15 오후 8:40:00	2025-08-15 오후 8:40:00
+Calc_COP_Hourly_Auto		2025-08-15 오후 12:59:02	2025-08-15 오후 12:59:02
+Calc_COP_Hourly_For_Date		2025-08-15 오후 8:38:56	2025-08-15 오후 8:38:56
+Calc_Heat_COP_ByDate30		2025-08-14 오후 1:12:43	2025-08-14 오후 1:12:43
+Calc_Heat_COP_ByRange30		2025-08-14 오후 1:13:32	2025-08-14 오후 1:13:32
+Calc_Heat_COP_ByRec		2025-08-09 오전 7:37:01	2025-08-09 오전 7:37:01
+Calc_Heat_COP_ByRec30		2025-08-14 오후 1:12:30	2025-08-14 오후 1:12:30
+Calc_SCal_COP			2025-08-07 오후 4:36:58	2025-08-07 오후 4:36:58
+Fix_Elecs_With_Rules_OnDate		2025-08-14 오전 11:24:43	2025-08-14 오전 11:24:43
+Fix_Flows_With_Rules_OnDate	2025-08-13 오후 8:27:20	2025-08-13 오후 8:27:20
+Fix_Temps_With_Rules_OnDate	2025-08-13 오후 9:37:20	2025-08-13 오후 9:37:20
+InitElecSnapshot			2025-08-12 오전 11:22:12	2025-08-12 오전 11:22:12
+SaveElecData			2025-08-14 오전 10:38:05	2025-08-14 오전 10:38:05
+SaveFlowData			2025-08-13 오후 1:58:54	2025-08-13 오후 1:58:54
+SaveTempAndCalcCOP		2025-08-15 오후 7:14:10	2025-08-15 오후 7:14:10
+UpdateRecordToNull		2025-08-06 오전 8:37:00	2025-08-06 오전 8:37:00
+
+테이블 thourcop 작성 : 1시간 COP 기록
+
+CREATE TABLE `thourcop` (
+  `Rec` datetime NOT NULL COMMENT 'Ref Time',
+  `Rec_Prev` datetime DEFAULT NULL COMMENT 'Base Time',
+  `DTIME` float DEFAULT NULL,
+  `DTEMP` float DEFAULT NULL,
+  `DFLOW` float DEFAULT NULL,
+  `DENG` float DEFAULT NULL,
+  `SCAL` float DEFAULT NULL,
+  `COP` float DEFAULT NULL,
+  `COP_ROW` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+[2025-08-09]
+
+[YJ_Notebook] 
+mysqldump -uroot -p --events --routines yj2503 > D:\NIH\Data\nihyj_250809.sql
+
+[DEV_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250808.sql
+
+
+
+
+[2025-08-08]
+   * V1.04 : NYJv04_2508081.zip
+     - 아이콘 교체, COP 신규메뉴 신설준비
+
+[YJ_Notebook] 
+mysqldump -uroot -p --events yj2503 > D:\NIH\Data\nihyj_250808.sql
+
+select * from t0188001 where cop is null;
+update t0188001 set cop = 0 where cop is null;
+yj2503.Calc_SCal_COP; 교체 ( SET v_COP := 0;)
+
+[DEV_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250808.sql
+
+select * from t0188001 where cop is null;
+update t0188001 set cop = 0 where cop is null;
+yj2503.Calc_SCal_COP; 교체 ( SET v_COP := 0;)
+
+[2025-08-06]
+   * V1.03 : NYJv 003_2508061.zip
+     - DtMdl, YjMain : 전역변수 정리. setupchart 중복 적용 정리  
+
+
+[2025-08-04]
+   * V1.03 : NYJv 003_2508041.zip
+     - 로고  처리 
+
+
+[2025-07-31]
+   * V1.03 : NYJv 003_2508011.zip 
+
+[YJ_Notebook] 
+mysqldump -uroot -p --events yj2503 > D:\NIH\Data\nihyj_250801.sql
+
+[DEV_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250801.sql
+
+ALTER TABLE t0188001
+ ADD DTIME FLOAT AFTER TEMP10,
+ ADD DTEMP FLOAT AFTER DTIME,
+ ADD DFLOW FLOAT AFTER DTEMP,
+ ADD DENG FLOAT AFTER DFLOW;
+
+    * Stored procedure 작성 및 수정
+    > Calc_SCal_COP  : 기존 레코드 계산, Update
+    > Calc_Heat_COP_ByRec : 현재 레코드 계산, Update 
+
+ 
+/===========================================
+DROP PROCEDURE IF EXISTS yj2503.Calc_SCal_COP;
+CREATE PROCEDURE yj2503.`Calc_SCal_COP`()
+proc_block: BEGIN
+  -- 변수 선언
+  DECLARE done INT DEFAULT FALSE;
+  DECLARE v_Rec_now, v_Rec_prev DATETIME;
+  DECLARE v_TEMP1_now, v_TEMP1_prev, v_TEMP2_now DOUBLE;
+  DECLARE v_AFLOW_now, v_AFLOW_prev DOUBLE;
+  DECLARE v_ENG_now, v_ENG_prev DOUBLE;
+  DECLARE v_DTime, v_DTemp, v_DFlow, v_DEng, v_SCal, v_COP DOUBLE;
+  DECLARE v_AlreadyProcessed INT;
+
+  -- 커서 선언
+  DECLARE cur CURSOR FOR
+    SELECT A.Rec, A.Temp1, A.Temp2, B.AFlow1, C.TotActEng
+    FROM t0188001 A
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    WHERE A.DTime IS NULL AND A.DTemp IS NULL AND A.DFlow IS NULL AND A.DEng IS NULL
+    ORDER BY A.Rec;
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+  -- 커서 열기
+  OPEN cur;
+
+  SET v_Rec_prev := NULL;
+
+  FETCH_LOOP: LOOP
+    FETCH cur INTO v_Rec_now, v_TEMP1_now, v_TEMP2_now, v_AFLOW_now, v_ENG_now;
+    IF done THEN
+      LEAVE FETCH_LOOP;
+    END IF;
+
+    -- 첫 회차는 초기값 세팅만 (이전값 없음)
+    IF v_Rec_prev IS NULL THEN
+      SET v_Rec_prev := v_Rec_now;
+      SET v_TEMP1_prev := v_TEMP1_now;
+      SET v_AFLOW_prev := v_AFLOW_now;
+      SET v_ENG_prev := v_ENG_now;
+      ITERATE FETCH_LOOP;
+    END IF;
+
+    -- 시간차 (분)
+    SET v_DTime := TIMESTAMPDIFF(SECOND, v_Rec_prev, v_Rec_now) / 60.0;
+    SET v_DTemp := v_TEMP2_now - v_TEMP1_prev;
+    SET v_DFlow := v_AFLOW_now - v_AFLOW_prev;
+    SET v_DEng  := v_ENG_now - v_ENG_prev;
+
+    IF v_DFlow > 0 AND v_DEng > 0 THEN
+      SET v_SCal := v_DTemp * v_DFlow;
+      SET v_COP := (v_SCal / 860.0) / v_DEng;
+    ELSE
+      SET v_SCal := NULL;
+      SET v_COP := NULL;
+    END IF;
+
+    -- 결과 업데이트
+    UPDATE t0188001
+    SET
+      DTime = v_DTime,
+      DTemp = v_DTemp,
+      DFlow = v_DFlow,
+      DEng  = v_DEng,
+      SCal  = v_SCal,
+      Cop   = v_COP
+    WHERE Rec = v_Rec_now;
+
+    -- 다음 루프 준비: 현재값 → 이전값으로
+    SET v_Rec_prev := v_Rec_now;
+    SET v_TEMP1_prev := v_TEMP1_now;
+    SET v_AFLOW_prev := v_AFLOW_now;
+    SET v_ENG_prev := v_ENG_now;
+  END LOOP;
+
+  CLOSE cur;
+
+END;
+/===========================================
+
+/===========================================
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByRec;
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByRec`(IN Rec1 DATETIME)
+proc_block: BEGIN
+  DECLARE v_Rec_now DATETIME;
+  DECLARE v_Rec_prev DATETIME;
+
+  DECLARE v_TEMP2_now DOUBLE;
+  DECLARE v_TEMP1_prev DOUBLE;
+  DECLARE v_AFLOW_now DOUBLE;
+  DECLARE v_AFLOW_prev DOUBLE;
+  DECLARE v_ENG_now DOUBLE;
+  DECLARE v_ENG_prev DOUBLE;
+
+  DECLARE v_DeltaFlow DOUBLE;
+  DECLARE v_DeltaEng DOUBLE;
+  DECLARE v_HeatKcal DOUBLE;
+  DECLARE v_COP DOUBLE;
+
+  DECLARE v_DTime DOUBLE;
+  DECLARE v_DTemp DOUBLE;
+  DECLARE v_DFlow DOUBLE;
+  DECLARE v_DEng DOUBLE;
+
+  -- 1. Rec1 이하에서 최근 2개의 Rec를 조회
+  SELECT Rec INTO v_Rec_now
+  FROM (
+    SELECT A.Rec
+    FROM t0188001 A
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    WHERE A.Rec <= Rec1
+    ORDER BY A.Rec DESC
+    LIMIT 1 OFFSET 0
+  ) AS t1;
+
+  SELECT Rec INTO v_Rec_prev
+  FROM (
+    SELECT A.Rec
+    FROM t0188001 A
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    WHERE A.Rec <= Rec1
+    ORDER BY A.Rec DESC
+    LIMIT 1 OFFSET 1
+  ) AS t2;
+
+  IF v_Rec_now IS NULL OR v_Rec_prev IS NULL THEN
+    LEAVE proc_block;
+  END IF;
+
+  -- 2. 데이터 조회
+  SELECT TEMP2 INTO v_TEMP2_now FROM t0188001 WHERE Rec = v_Rec_now;
+  SELECT TEMP1 INTO v_TEMP1_prev FROM t0188001 WHERE Rec = v_Rec_prev;
+
+  SELECT AFLOW1 INTO v_AFLOW_now FROM t0188002 WHERE Rec = v_Rec_now;
+  SELECT AFLOW1 INTO v_AFLOW_prev FROM t0188002 WHERE Rec = v_Rec_prev;
+
+  SELECT TotActEng INTO v_ENG_now FROM t0102003 WHERE Rec = v_Rec_now;
+  SELECT TotActEng INTO v_ENG_prev FROM t0102003 WHERE Rec = v_Rec_prev;
+
+  -- 3. 증분 계산
+  SET v_DTime := TIMESTAMPDIFF(SECOND, v_Rec_prev, v_Rec_now) / 60.0;
+  SET v_DTemp := v_TEMP2_now - v_TEMP1_prev;
+  SET v_DFlow := v_AFLOW_now - v_AFLOW_prev;
+  SET v_DEng  := v_ENG_now - v_ENG_prev;
+
+  -- 4. 조건부 열량 계산
+  IF v_DFlow > 0 AND v_DEng > 0 THEN
+    SET v_HeatKcal := v_DTemp * v_DFlow;
+    SET v_COP := (v_HeatKcal / 860.0) / v_DEng;
+  ELSE
+    SET v_HeatKcal := NULL;
+    SET v_COP := NULL;
+  END IF;
+
+  -- 5. 결과 저장
+  UPDATE t0188001
+  SET
+    DTime = v_DTime,
+    DTemp = v_DTemp,
+    DFlow = v_DFlow,
+    DEng  = v_DEng,
+    Scal  = v_HeatKcal,
+    Cop   = v_COP
+  WHERE Rec = v_Rec_now;
+
+END proc_block;
+//==========================================
+
+[2025-07-31]
+   * V1.03 : NYJv 003_2507311.zip 
+     - TempData  : calendar 표시 및 graph Return 코드 조정 (tspeedbutton -> timage)
+
+   * V1.03 : NYJv 003_2507312.zip 
+     - TempData  : RbC, RbA 등 위 바꾸고 RbC.Visible 을 RbC.Enabled로 변경
+
+   * V1.03 : NYJv 003_2507313.zip 
+     - ElecData  : 전력데이터 일부 변경, 현재유량 /10 처리
+                     그래프 클릭시 Cop 값 표시 추가
+
+[2025-07-30]
+   * V1.03 : NYJv 003_2507296.zip 
+     - TempData  : 공급열량/Cop 표시 디자인  및 코드 조정
+
+   * V1.03 : NYJv 003_2507297.zip 
+     - TempData  : 공급열량/Cop 표시 그래프 표시작업
+
+
+
+[2025-07-29]
+   * V1.03 : NYJv 003_2507291.zip 
+     - TempData  : 누적 유량 그래프 추가에 따른 보완
+
+[2025-07-28]
+   * V1.02 : 001_2507281.zip 
+     - DtMdl : cycleinterval 을 CYCLE_INTERVAL_MS 로 CONST 처리함
+        * division by zero 오류 런타임중 발생  (구글 원격 데스크톱 연결로 인한 것으로 추정)
+     - DtMdl, Yjmain  : connt 등의 연결에 의한 localhost 연결 오류 처리
+
+
+   * V1.02 : NYJr 001_2507282.zip 
+     - Th_Writeelec : 전력 수집 데이터 로그 파일 처리
+
+   * V1.03 : NYJv 003_2507281.zip 
+     - DtMdl, Yjmain  : connt 등의 연결에 의한 localhost 연결 오류 처리
+
+본사/여주 Db작업
+   *  매일 0:10분에 FLOW1, FLOW2, FLOW3, FLOW4, FLOW5 컬럼 중  값이 
+      1000,000을 초과하는 값을 모두 찾아서 null로 대치하는 이벤트를 작성
+   - 이벤트 작성 
+CREATE EVENT IF NOT EXISTS evt_reset_high_flow
+ON SCHEDULE EVERY 1 DAY
+STARTS TIMESTAMP(CURRENT_DATE + INTERVAL 10 MINUTE)  -- 매일 00:10부터 시작
+DO
+BEGIN
+  UPDATE t0188002
+  SET
+    FLOW1 = IF(FLOW1 > 1000000, NULL, FLOW1),
+    FLOW2 = IF(FLOW2 > 1000000, NULL, FLOW2),
+    FLOW3 = IF(FLOW3 > 1000000, NULL, FLOW3),
+    FLOW4 = IF(FLOW4 > 1000000, NULL, FLOW4),
+    FLOW5 = IF(FLOW5 > 1000000, NULL, FLOW5)
+  WHERE
+    FLOW1 > 1000000 OR
+    FLOW2 > 1000000 OR
+    FLOW3 > 1000000 OR
+    FLOW4 > 1000000 OR
+    FLOW5 > 1000000;
+END;
+
+우선 실행
+  UPDATE t0188002
+  SET
+    FLOW1 = IF(FLOW1 > 1000000, NULL, FLOW1),
+    FLOW2 = IF(FLOW2 > 1000000, NULL, FLOW2),
+    FLOW3 = IF(FLOW3 > 1000000, NULL, FLOW3),
+    FLOW4 = IF(FLOW4 > 1000000, NULL, FLOW4),
+    FLOW5 = IF(FLOW5 > 1000000, NULL, FLOW5)
+  WHERE
+    FLOW1 > 1000000 OR
+    FLOW2 > 1000000 OR
+    FLOW3 > 1000000 OR
+    FLOW4 > 1000000 OR
+    FLOW5 > 1000000;
+
+   * V1.03 : NYJv 003_2507282.zip 
+     - TempData  : 누적유량 그래프 추가
+
+[YJ_Notebook] 
+mysqldump -uroot -p --events yj2503 > D:\NIH\Data\nihyj_250730.sql
+
+[HQ_PC]
+mysql -uroot -p yj2503 < D:\NIH_YJ\Data\nihyj_250730.sql
+
+[Dev_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250730.sql
+
+
+
+[2025-07-27]
+   * 프로그램을 BackEnd와 FrontEnd로 분리
+     - V1.03 : 003_2507261.zip 새로 만듬 (NIH_YJv 모니터 전용)  NYJv.exe
+     - V1.01 : 001_2507261.zip 새로 만듬 (NIH_YJr 기록 전용)  NYJr.exe
+
+   * Datas Sync
+[YJ_Notebook] 
+mysqldump -uroot -p --events yj2503 > D:\NIH\Data\nihyj_250727.sql
+
+[HQ_PC]
+mysql -uroot -p yj2503 < D:\NIH_YJ\Data\nihyj_250727.sql
+
+[Dev_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250727.sql
+
+     - NYJr V1.01 : 001_2507272.zip : 2분 단위 기록 최종 버전
+     - NYJv V1.03 : 003_2507272.zip : View 최종 버전
+
+
+[2025-07-25]
+   * V1.08 : 008_2507281.zip
+
+[2025-07-25]
+   * V1.08 : 008_2507251.zip
+     - 데이터 수집 주기를 2분으로 설정
+
+   * V1.08 : 008_2507252.zip
+     - Write, RWrite 유닛 모두 재정비, 일부 log 루틴 제거
+
+   * V1.08 : 008_2507252.zip
+     - Screen Log Display (ListView) 관련 유닛 제거하고 
+       Event 화면을 참조 하게 함.
+
+   * V1.08 : 008_2507253.zip
+     - Th_WriteEvent.pas 를 작성 Event2DB;를 
+        FDbLogQueue.PushItem(LogEvent);로 변경함 
+     - 즉 queue 사용 및 Db insert 스레드를 별도로 만듬.
+     - 종료시 잘못된 핸들 처리 (FreeonTer... = false > Waitfor) 
+
+
+
+[2025-07-24]
+   * V1.07 : 007_2507233.zip
+     - ElecData : DispData 중복 실행건 확인 및 처리
+
+   * V1.07 : 007_2507241.zip
+     - MainF: Event2Db - DB Insert 스레드 처리
+     - LogEvent 분류 및 정리
+
+
+
+[2025-07-23]
+   * V1.07 : 007_2507231.zip
+     - ElecData : grid및 chart 데이터를  memTable 로 대체  (데이터 import 기능 강화)
+       > 최초에 데이터 가져온 후 주기적으로 일정 시각 이후의 데이터를 append함 (loaddata)
+       > RefreshData : 삭제 
+
+   * V1.07 : 007_2507232.zip
+     - TempData에 MemTable 적용 
+
+   * V1.07 : 007_2507233.zip
+     - TempData에 일자별 그래프 보기기능 추가
+
+
+[2025-07-22]
+   * V1.07 : 007_2507221.zip
+     - 로그관련 기능삭제 후 관찰
+     - 로그기능을 thread + Queue 로 전환 검토
+     - 로그 file 기능도 thread로 전환 검토
+     - 데이터 수집 주기를 1분으로 고정 검토
+     - 데이터 수집/ 데이터 표시(모니터) 프로그램 분리 검토
+
+     > 데이터 수집 및 네트웍 연결 retry 2회 확인 (원래 2회 였음) 
+     > th_WorkElec ProcessOneSensor 수정  (3회중 한번이라도 실패하면 바로 loop 이탈)
+
+     > 이벤트 점검
+
+	MySQL에서 EVENT 정보를 포함하여 mysqldump로 백업하는 것이 가능합니다. 
+
+	✅ 방법 1: --events 옵션 사용
+	mysqldump -u 사용자명 -p --events --routines --triggers --databases DB명 > backup.sql
+
+ 	mysqldump -uroot -p --events yj2503 > D:\NIH\Data\nihyj_250723.sql
+
+
+	SET GLOBAL event_scheduler = ON ;  // root 또는 SUPER 권한이 있는 계정으로 로그인하여 실행
+	
+	my.ini 파일에 아래와 같이 추가:
+	[mysqld]
+	event_scheduler=ON
+
+            //===============
+
+	SHOW VARIABLES LIKE 'event%';
+
+	SELECT * FROM information_schema.events;
+
+	CREATE EVENT IF NOT EXISTS ev_purge_hevent
+	ON SCHEDULE 
+	  EVERY 1 DAY 
+	-- STARTS '2025-07-23 00:07:00'
+	  STARTS TIMESTAMP(CURRENT_DATE + INTERVAL 7 MINUTE)
+	DO
+	  DELETE FROM hevent
+	  WHERE evtime < (CURRENT_DATE - INTERVAL 7 DAY);
+  
+	DELETE FROM hevent
+	  WHERE evtime < (CURRENT_DATE - INTERVAL 7 DAY);  
+
+
+     > 이벤트 표기 개념 정리 : implement는 못함
+	Screen : Error, Warn, Info
+	Db : Error, Warn,  Data, (info)
+	File : All
+
+	etError, etWarning, etInfo, etData, etReport
+
+	EtInfo : 프로그램 동작
+	EtData : 결과 데이터
+	EtReport : 파일에만 저장
+
+
+[2025-07-21]
+   >> 여주 현장 점검 
+   * V1.06 : 006_2507211.zip :
+     - ElecData, TempData : BtnCSV 기능 부활,  TotActEng 외 표시형식 변경
+     - 히트펌프, 열풍기 센서명 교체     
+
+
+[2025-07-20]
+   * V1.06 : 006_2507193.zip :
+     - 보완 작업
+   2025-07-20 19:17:42 [DATA] EDataF: Electric Query Data Updated!!
+>>   2025-07-20 19:17:43 [DATA] EDataF: Electric Query Data Updated!!
+>>   2025-07-20 19:17:43 [DATA] TDataF: Temp/Flow Query Data Updated!!
+   2025-07-20 19:17:49 [DATA] MainF: 스레드 매니저 시작됨
+
+[YJ_Notebook] 
+mysqldump -uroot -p yj2503 > D:\NIH\Data\nihyj_250720.sql
+
+[Dev_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250720.sql
+
+[2025-07-19]
+   * V1.06 : 006_2507191.zip :
+   - th_manager :
+     >  function  GetTempSensorErrorIPs: TList<string>;
+         procedure TriggerErroredTempThreadsWithWait(CycleTime: TDateTime);
+         작성하여 데이터 수집 실패 재시도 처리 (temp, flow)
+
+   * V1.06 : 006_2507192.zip :
+   - th_manager :
+     > function TTh_Manager.GetTempSensorErrorIPs: TList<string>; 를
+           function  GetErrorIPList: TList<TIpWithType>;  로 수정
+        procedure TriggerErroredTempThreadsWithWait(CycleTime: TDateTime); 를 
+           TriggerErroredWorkersWithWait(CycleTime: TDateTime); 로 수정
+       데이터 수집 실패 재시도 처리 (모든 센서로 확장)   
+ 
+   * V1.06 : 006_2507192.zip :
+   - th_WorkElec
+     >    procedure PushToQueue(Data: TTPElec); 를
+     >   TElecSensorState = record
+	    Sensor: PSensorInfo;
+	    Data: TTPElec;
+	    NeedCollect: Boolean;
+          end;
+
+          TElecSensorStateArray = array of TElecSensorState;  를 추가 (데이터 및 상태를 배열로 처리)
+
+     >    function  ProcessOneSensor(Sensor: PSensorInfo;Client: TIdTCPClient): Boolean; 를
+           function  ProcessOneSensor(Sensor: PSensorInfo; Client: TIdTCPClient;
+               out OutData: TTPElec): Boolean; 로 변경
+     >
+
+     >   DoCycle 일부 수정
+
+   - th_manager :
+     >     procedure PushToQueueElec(Data: TTPElec);  추가
+      
+     >     RunNormalCycle 일부 수정
+     >  function TempSensorsErrCnt: 를 function SensorsErrCnt: 로 변경 및 수정
+
+[2025-07-18]
+    *  데이터 수정 작업
+       : 유량데이터 초기 오류 데이터 null 처리
+       : 온도, ph 데이터 0 -> null 처리
+       : 온도 비정상 최대값 null 처리
+
+[YJ_Notebook] 
+mysqldump -uroot -p yj2503 > D:\NIH\Data\nihyj_250718.sql
+
+[HQ_PC]
+mysql -uroot -p yj2503 < D:\NIH_YJ\Data\nihyj_250718.sql
+
+[Dev_Notebook]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250718.sql
+
+
+   * V1.06 : 006_2507181.zip :
+    - ElecData, TempData : 화면 표시 형식 일부 조정 
+    - 탄소 배출량, Toe, PF, 평균온도 값 display
+    - 메뉴 아이콘 리소스 처리 
+      <Nihyj_img.rc> 
+	SENSOR24_PNG RCDATA ".\\Image\\Sensor24.png"
+	ARROWU_PNG RCDATA ".\\Image\\ArrowU.png"
+	ARROWD_PNG RCDATA ".\\Image\\ArrowD.png"
+	ENERGY32_PNG RCDATA ".\\Image\\energy32.png"
+	ELECTRIC2_PNG RCDATA ".\\Image\\electric2.png"
+	THERMOMETER_PNG RCDATA ".\\Image\\thermometer.png"
+	PIPE32_PNG RCDATA ".\\Image\\pipe32.png"
+	MACHINE32_PNG RCDATA ".\\Image\\machine32.png"
+	EVENT32_PNG RCDATA ".\\Image\\event32.png"
+	SETTING32_PNG RCDATA ".\\Image\\setting32.png"
+	ADMIN32_PNG RCDATA ".\\Image\\admin32.png"
+
+	unit DtMdl;
+	..........
+	uses
+	.............
+	{$R Nihyj_img.res}
+	    procedure LoadPngFromResource(Picture: TPicture; const ResName: string);
+
+    - NYJv_002.exe (모니터용) 프로그램 작성 
+
+
+[2025-07-17] 
+
+[YJ_Notebook]
+mysqldump -uroot -p yj2503 > D:\NIH\Data\nihyj_250717.sql
+
+[HQ_PC]
+mysql -uroot -p yj2503 < D:\NIH_YJ\Data\nihyj_250717.sql
+
+   * V1.06 : 006_2507171.zip :
+    - NYJ_006.dpr 에서 SetF 주석 처리
+   //  Application.CreateForm(TSetF, SetF);  
+
+    - Settings 수정
+      * Conn 을 Dm.ConnL 로 교체
+
+   * V1.06 : 006_2507172.zip :
+    - ElecData, TempData : 화면 표시 timer를 TimerDisp 로 통일  (모니터 프로그램과 통합)
+    - WorkElec, WorkTemp, WorkEcPh : Read Success 로그 처리 생략 (Error 만 로그)
+    - BtnStop 클릭없이 종료 (Formclose) 하면 BtnStop Click 처리함
+    
+   
+
+
+[2025-07-16] 
+
+   * V1.06 : 006_2507162.zip :
+     - Th_manager : 데이터 수집주기 완료 후 데이터 확인 (NaN이 있을 경우 재시도 위함)
+    function TTh_Manager.TTPTempToString(const AData: TTPTemp): string;
+    function TTh_Manager.TTPFlowToString(const AData: TTPFlow): string;
+     >> TTh_Manager.RunNormalCycle 에서 처리가 유력함
+
+mysqldump -uroot -p yj2503 > D:\NIH\Data\nihyj_250716.sql
+
+   * V1.06 : 006_2507161.zip :
+     - 부분적인 문제점 보완
+
+[여주 현장 노트북]
+   * 매일 0시 05분에 MySQL 백업 실행용 : D:\NIH\Data\NIH_YJ_BackUp.bat 작성
+   * 7Zip 설치
+   * 작업스케쥴러 작성 : MySQL 백업 
+
+//==========================================================================
+     <NIH_YJ_BackUp.bat>
+     @echo off
+     setlocal
+
+     :: 설정 ========================
+     set MYSQL_USER=root
+     set MYSQL_PASS=sjyh2035
+     set MYSQL_DB=yj2503
+     set MYSQL_BIN="C:\Program Files\MySQL\MySQL Server 5.7\bin\mysqldump.exe"
+     set BACKUP_DIR=D:\NIH\BackUp
+     set ZIP_EXE="C:\Program Files\7-Zip\7z.exe"
+     set KEEP_DAYS=180
+     :: =============================
+
+     :: 날짜 포맷 YYYYMMDD
+     for /f "tokens=2 delims==" %%I in ('"wmic os get LocalDateTime /value | findstr ="') do set "DATETIME=%%I"
+     set DATE=%DATETIME:~0,4%%DATETIME:~4,2%%DATETIME:~6,2%
+
+     :: 디렉토리 생성
+     if not exist "%BACKUP_DIR%" mkdir "%BACKUP_DIR%"
+
+     :: 파일 경로 지정
+     set SQL_FILE=%BACKUP_DIR%\%MYSQL_DB%_%DATE%.sql
+     set ZIP_FILE=%BACKUP_DIR%\%MYSQL_DB%_%DATE%.zip
+
+     :: 백업 수행
+     echo 백업 시작: %DATE%
+     %MYSQL_BIN% -u%MYSQL_USER% -p%MYSQL_PASS% --routines --single-transaction --databases %MYSQL_DB% > "%SQL_FILE%"
+     if %ERRORLEVEL% NEQ 0 (
+         echo 백업 실패
+         goto END
+     )
+
+     :: 압축 (7-Zip 필요)
+     echo 압축 중...
+     %ZIP_EXE% a -tzip "%ZIP_FILE%" "%SQL_FILE%" >nul
+     if exist "%ZIP_FILE%" (
+         del "%SQL_FILE%"
+         echo 압축 완료: %ZIP_FILE%
+     ) else (
+         echo 압축 실패
+     )
+
+     :: 오래된 파일 삭제
+     echo %KEEP_DAYS%일 이상된 백업 파일 삭제 중...
+     forfiles /p "%BACKUP_DIR%" /s /m *.zip /d -%KEEP_DAYS% /c "cmd /c del /q @path"
+
+     :: 로그 출력
+     echo [%DATE%] Backup complete: %ZIP_FILE% >> "%BACKUP_DIR%\backup_log.txt"
+
+     :END
+     endlocal
+//==========================================================================
+
+   * mysql  이벤트를 작성 : hevent의 기록을 7일 정도만 유지 함  ( long 백업은 7일 단위로 처리)
+
+     > 이벤트 스케쥴러 활성화 
+       * SET GLOBAL event_scheduler = ON;  
+       * my.ini 에 추가 : event_scheduler=ON  (다음 실행시에 대비)
+
+     > 이벤트 작성 및 실행 
+
+CREATE EVENT IF NOT EXISTS ev_purge_hevent
+ON SCHEDULE 
+  EVERY 1 DAY 
+  STARTS TIMESTAMP(CURRENT_DATE + INTERVAL 7 MINUTE)
+DO
+  DELETE FROM hevent
+  WHERE evtime < (CURRENT_DATE - INTERVAL 7 DAY);
+
+
+
+
+[2025-07-15] 
+[여주 현장 노트북]
+   * 나눔 font 설치
+
+   * V1.06 : 006_2507151.zip :
+     - ElectricData, tempData : Dbg1 cell 내용 Vertical center 배치 (Dbg1DrawColumnCell 작성)
+       > Series 범례를 다른곳에 표기 
+       * Series Visible 토글 성공
+ 
+   * V1.06 : 006_2507152.zip :
+     - ElectricData > ElecData 로 이름 변경
+     - TempData 챠트 작업	
+       > Series 범례를 다른곳에 표기 
+       * Series Visible 토글 성공 / SeriesIndex : Array[0..2] of SmallInt; 신설  (범례 Cbox 클릭 관련) 
+       * Ec/PH 챠트 불안전 보완
+
+   * V1.06 : 006_2507153.zip :
+     - 006_2507152 의 일부 오류 부분 보완 
+     - TempData : Page1, Page2 image drawing
+
+
+[여주 현장 노트북]
+mysqldump -uroot -p yj2503 > D:\NIH\Data\nihyj_250715.sql
+[개발용 노트북]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250715.sql
+
+[2025-07-14] 
+   * V1.06 : 006_2507141.zip :
+     - 온도센서 일부 데이터 조정 
+ select * from t0188001 where TEMP4 > 1000;
+ update t0188001 set temp6 = null where TEMP6 > 1000;
+ select * from t0188001  where TEMP9 = 0;
+ update t0188001 set temp9 = null where TEMP9 =0;
+ update t0188001 set temp10 = null where TEMP10 =0;
+
+     - yj_006u BtnLstClick : 기능 동작 조정
+     - Th_WorkTemp : 온도가 MAX 값(200 C) 넘으면 Nan 처리함 
+
+[여주 현장 노트북]
+mysqldump -uroot -p yj2503 > D:\NIH\Data\nihyj_250714.sql
+[개발용 노트북]
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250714.sql
+
+   * V1.06 : 006_2507142.zip :
+     - electricData  단위 및 표시 일부 조정(measure0.png)
+
+[2025-07-13] 
+   * V1.06 : 006_2507131.zip :
+     - 12시간 Aging 성공  >> 일부 오류 발생
+	2025-07-13 06:43:52 [ERROR] MainF: Application Exception:  - Floating point overflow
+	2025-07-13 06:44:04 [ERROR] MainF: Application Exception:  - Invalid floating point operation
+	2025-07-13 06:44:04 [ERROR] MainF: Application Exception:  - Invalid floating point operation
+	2025-07-13 06:44:04 [ERROR] MainF: Application Exception:  - Invalid floating point operation
+	2025-07-13 06:44:04 [ERROR] MainF: Application Exception:  - Invalid floating point operation
+	2025-07-13 06:44:04 [ERROR] MainF: Application Exception:  - Invalid floating point operation
+	2025-07-13 06:44:04 [ERROR] MainF: Application Exception:  - Invalid floating point operation
+ 
+     - MainF 의 Refreshdata 일부 수정
+       > function SafeDivide, function IsValidFloat 작성 
+       > Refreshdata 에서 해당변수의 Infinity, NaN  여부를 검사하여 동작
+       > 현장으로 부터 데이터 import 
+     
+mysqldump -uroot -p yj2503 > D:\NIH\nihyj_250713.sql
+mysql -uroot -p yj2503 < D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250713.sql
+
+    ***** 논리적으로 RefreshData는 상관 없음, RefreshData 삭제
+
+       > MemoLog 관련 코드 주석 처리
+
+     - ElectricData, TempData 의 SetUpChart Min/Max 값을  IsValidFloat 로 점검
+
+   * V1.06 : 006_2507132.zip :
+     - ElectricData, tempData : Setupchart 적용 시기 조정 (public 처리)
+     - MainF PanelClick 시 SetupChart 실행
+
+
+
+[2025-07-12] 
+   * V1.06 : 006_2507121.zip : 
+     - MainF 의 logevent 내의 event2db 내의 uniquery가 여러 스레드에서 경합사용에 대한 해소를 완성
+       * 수정이 안된 Write, Rwrite 부분까지 완성
+
+   * V1.06 : 006_2507122.zip : 
+     - MainF 에서 마우스 키보드 입력 유지 와 스크린세이버 비활성화 처리
+       * Timer1M (1분),  PreventIdleByMouseMovement 작성
+
+     ***** --- hevent 테이블 evrem varchar(200) > varchar(512)으로 변경
+
+   * V1.06 : 006_2507123.zip : 
+     - TMemo 병목현상 때문에 ListView 사용 (문제가 발생)
+     - TMemo를  TListview로 전환, 비동기 처리(TThread.Queue)를 조합사용  : yj_006u.pas
+  ListViewLog.ViewStyle := vsReport;
+  ListViewLog.OwnerData := True; // 가상 데이터 모드 활성화
+  ListViewLog.OnData := ListViewLogData; // 데이터 제공 이벤트 연결
+  ListViewLog.OnCustomDrawItem := ListViewLogCustomDrawItem;
+  ListViewLog.MultiSelect := True; // 다중 선택 활성화
+  ListViewLog.RowSelect := True;   // 전체 행 선택 활성화  
+       * Ctrl+C 기능은 처리하지 않음
+
+
+
+[2025-07-11] 
+   * V1.06 : 006_2507111.zip : 
+     - ReceiveHeader. Net packets out of order: Received[19], Expected[1] 등의 메시지가 4회 발생후 "응답없음"
+    >> 각 ReadRegisters 함수의 보완  
+   *** 결과적으로 안좋음
+
+   * V1.06 : 006_2507112.zip : 
+     - th_WorkElec, Th_WorkTemp,  Th_WorkEcPh  의 ReadRegisters 함수 보완 (    on E: EIdException do 등)
+     - yj_006u 에 MySilentException 프로시져를  작성하여 ReceiveHeader.... 메시지에 대응
+       >  EIdException 발생시 로그로 처리함. 
+  
+  
+   * V1.06 : 006_2507113.zip : 
+     - Read timed out 오류 6회 발생한 후 
+       Socket Error # 10054 Connection reset by peer. 오류 메시지가 초당 20회 정도연속으로 발생하며 멈추지 않음
+     - th_WorkElec, Th_WorkTemp,  Th_WorkEcPh  의 ReadRegisters 함수 보완
+
+    on E: EIdSocketError do
+    begin
+      SendLog(etError, 'ElecWorker',
+        Format('%s: SocketError - %s ', [WkTtl, E.Message]), '');
+
+      try
+        if Client.Connected then
+          Client.Disconnect;
+      except
+        on E2: Exception do
+          SendLog(etWarning, 'TempWorker', WkTtl + ' Disconnect Error', E2.Message);
+      end;
+    end;
+
+    코드 추가하여 Socket Error가 발생한 경우 강제로 Disconnect 함
+
+   * V1.06 : 006_2507114.zip : 
+     - NaN 개념을 Temp/EcPh 에 도입함
+     - Th_manager에 초기화 프로시져 작성, 기존 default 함수 대체 
+//    GTempData := Default(TTPTemp);
+//    GFlowData := Default(TTPFlow);
+      procedure InitNaNTempData(var AData: TTPTemp);
+      procedure InitNaNFlowData(var AData: TTPFlow);
+
+   * V1.06 : 006_2507115.zip : 
+     - NaN 개념을 Elec에 적용함
+      * procedure InitNaNElecData(var AData: TTPElec); 를 Th_WorkElec에 작성
+        : Elec 센서 특성에 의함
+      * 초기화 처리를 자체적으로 하기 때문에 3개 데이터 조각중 1개만 수신해도 데이터를 저장함
+     - Th_WriteElec, Th_RWriteElec 의 WriteToDatabase 수정
+
+   * V1.06 : 006_2507116.zip : 
+     - MainF 의 logevent 내의 event2db 내의 uniquery가 여러 스레드에서 경합적으로 사용이 되어
+       문제가 발생함
+     - LogEvent 내에 Event2Db를  제거하고 EEvent2Db의 기능을 각 스레드에 만듬
+     - CommonLog.pas 변경 (각 스레드에서의  로그 함수 추가) 
+     --- hevent 테이블 evsrc varchar(10) > varchar(20)으로 변경
+     
+
+
+[2025-07-10] 
+   * V1.06 : 006_2507101.zip : 
+     - 안정성을 위한 작업
+
+   * V1.06 : 006_2507102.zip : 
+     - th_WorkElec, Th_WorkTemp,  Th_WorkEcPh doCycle 프로시져 수정 
+       ** "Socket Error # 10054  Connection reset by peer.| " 오류 발생창 관련
+       -  2025-07-10 19:49:33 [ERROR] ElecWorker: 히트펌프 (172.30.1.86) ReadRegisters(Sensor) Exception - Socket Error # 10054
+Connection reset by peer. 
+
+     - th_WorkElec, Th_WorkTemp,  Th_WorkEcPh ConnectSensor  프로시져
+       ** const 사용 & 구조 통일 
+       - CONNECT_TIMEOUT 을 2000 -> 3000 으로 조정 
+
+
+[2025-07-09] 
+  mysqldump -uroot -p yj2503 > D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250709.sql
+
+  - server
+  mysql -uroot -p yj2503 < D:\NIH_Yj\Data\nihyj_250709.sql
+
+[2025-07-05] 
+   * V1.06 : 006_2507051.zip : 
+   * Settings, Filelogger, dtmdl, yj_006 등 log와 관련사항 정리
+
+
+[2025-07-04] 
+   * 데이터가 없는 최초의 상황에 대한 대비
+   * 현재시각, 최종 데이터 수집시각 표시 조정
+
+   * V1.06 : 006_2507041.zip : 
+   * Db 데이터 저장
+  mysqldump -uroot -p yj2503 > D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250704.sql
+
+   * settings.pas : 데이터 저장 작업 보완 (Local & Remotte DB)
+
+[2025-06-10] 
+   * 누적 유량데이터 수집처리
+     - 테이블 수정, commontypes, dtmdl, th_worktemp, th_writeFlow, th_RwriteFlow 수정  
+   * V1.06 : 006_2506101.zip : 
+   * Db 데이터 저장
+mysqldump -uroot -p yj2503 > D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250610.sql
+
+** mysql -uroot -p yj2503 < D:\NIH_Yj\Data\nihyj_250610.sql
+
+
+[2025-06-09] 
+   * 센서별 측정범위 설정 (최소/최대값, 이탈시 처리 -> 최소값)
+   * V1.06 : 006_2506091.zip : 
+
+
+[2025-06-05] 
+   *  elec, temp 화면 내부 panel 위치 조정, cycle Interval ini 설정 제거
+    function  ReadCycleIntervalFromIni: integer; 삭제
+
+
+[2025-06-04] 
+   *  14.42.209.171 에 데이터 upload  (jumpdesktop 장비명 : desktop-2n3nnt9)
+mysqldump -uroot -p yj2503 > D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250604.sql
+mysql -uroot -p yj2503 < D:\NIH_Yj\Data\nihyj_250604.sql
+
+   * V1.06 : 006_2506042.zip : 
+      - 프로그램 작성을 위한 디버그 관련 코드/label/panel등을 삭제함
+
+   * V1.06 : 006_2506043.zip : 
+      - 006_2506042.zip 에 이는 보완작업
+
+[2025-05-30]
+   * V1.06 : 006_2505301.zip 은 화면비율 적용 관련 사항으로 폐기 대상임
+   * V1.06 : 006_2505302.zip
+   * 프로그램 현장 설치후 문제점 보완 
+     - DB 테이블 구조 변경 (atag) 및 신규 작성 (iptable), cds 내용 추가 (주로 IP addr과 관련된 사항) 
+     - 테이블 구조 변경 에 따른 프로그램 변경 (  TSensorInfo = record, TIpStatusInfo = record 등 변경)
+       (ElectricData, TempData, DtMdl, CommonTypes, Settings,
+        Th_WorkTemp, Th_WorkElec, Th_WorkEcPh, Events) 
+
+    cmd
+   "C:\Program Files\MySQL\MySQL Server 5.7\bin\mysqldump" -uroot -p yj2503 > D:\Lyh_Swins\Work\D10.2\NIH_YJ\Data\nihyj_250530.sql
+Enter password: ********
+   	
+
+   * 데이터 백업 전략 강구
+   * 모니터링 전용 프로그램 검토 
+
+[2025-05-29]
+   * 여주군 점동면 온실에 프로그램 설치 
+     - Mysql 5.7.44, jumpdesktop, toad 등
+
+     * Mysql 중복 설치에 따른 문제점 발생 (mysql 서비스가 배타적으로 동작함) 
+
+[2025-05-27]
+   * V1.06 : 006_2505281.zip
+   * 전력 UI 일부 작업 / 온도 UI, 그래프 작업 필요
+   * Event DB작업 실시 >> UI 처리 필요
+   * EVent 체계 정리 (evReport 추가)
+
+   * 데이터 백업 전략 강구
+   * 모니터링 전용 프로그램 검토 
+
+[2025-05-27]
+   * V1.06 : 006_2505271.zip
+
+
+[2025-05-26]
+   - 006 Proj 시작
+   * V1.06 : 006_2505251.zip
+   * 원격서버 데이터 전달 방법  
+      - Th_RWriteElec, Th_RWriteFlow, Th_RWriteTemp 작성
+
+   * 원격서버 DB생성 작업
+      - 14.42.209.17 에 user yj2503, Db yj2503 작성 권한 부여
+
+   * 로그인 ID 저장, 기타 Setting 관련 환경 변수 작업 시작
+
+   * V1.06 : 006_2505252.zip
+     - logEvent Filtering (Filter 조건 저장)
+
+
+[2025-05-25]
+   * V1.05 : 005_2505251.zip
+     - 네트웍 오류 복구 루틴 다시 작성 
+       * 네트웍 오류 판단을 연속 2회로  줄임
+       *unit Th_Manager; 
+	  CYCLE_INTERVAL = 19 * 12 * 1000;  : 센서당 12초로 정함 (228초 => 4분이 필요함)
+                 
+   * V1.05 : 005_2505252.zip
+     - 네트웍 오류 복구 루틴 다시 작성 
+       * 센서별 Retry 를 연속 2회로 줄임
+       *  Client.ConnectTimeout := 2000;     Client.ReadTimeout := 2000;  // 3000 에서 2000으로
+          CYCLE_INTERVAL = 19 * 6 * 1000;  센서당 6초로 정함 (114초 => 2분이 필요함)
+
+[2025-05-24]
+   * V1.05 : 005_2505241.zip
+     - 네트웍 오류 복구 루틴 다시 작성  (미완성)
+
+
+[2025-05-23]
+   * V1.05 : 005_2505231.zip
+     - Th_TempWorker 작업 완료
+     - Th_EcPhWorker 작업 완료
+     * 사용가능한 센서 5개 데이터 수집 완료
+
+   * V1.05 : 005_2505232.zip
+     - Queue 작성 및 Db 저장 작업 시작
+     - Queue 작성 및 Db 저장 작업 완료
+       * Th_TempWorker,  Th_EcPhWorker,  Th_WriteElec,  Th_WriteTemp,  Th_WriteFlow
+
+[2025-05-22]
+   * V1.05 : 005_2505221.zip
+     - Th_TempWorker 추가 작업
+     - 한개의 IP에 대한 세개의 센서(온도 2, 유량 1) 로 부터 데이터 수신 성공
+
+
+[2025-05-21]
+   * V1.05 : 005_2505211.zip
+     - Th_ElecWorker 신설 (전력센서 수집 모듈)
+
+   * V1.05 : 005_2505212.zip
+     - Th_TempWorker 신규 작업
+     - 한개의 IP에 대한 세개의 센서(온도 2, 유량 1) 로 부터 데이터 수신 성공
+
+[2025-05-18]
+   * V1.05 : 005_2505181.zip
+     - 005 시작 (데이터 수집을 IP별로 처리하는 개념을 도입)
+     - Commontypes, DtMdl, Yj_005u 일부 수정
+     - Th_manager 신설
+  ** https://chatgpt.com/share/6829d584-5f0c-8006-bc93-2e1e0436d7c3  [델파이 센서 데이터 수집]
+
+
+[2025-05-15]
+   * V1.04 : 004_2505152.zip
+     - Th_Readtemp004.pas 개조작업
+
+
+[2025-05-14]
+
+   * V1.04 : 004_2505151.zip
+     - Th_ReadElec004.pas 개조작업
+     - DtMdl 정리
+     - Yj_004u : intro1.png 적용
+
+[2025-05-13]
+   * V1.04 : /004 작업 개시 (Tcp 소켓통신을 이용한 modbus rtu 작업) : <<  Test/socket_u2.pas
+
+
+
+
+[2025-05-12]
+  * 히트펌프 cop 값 저장 (연산) 기능 강구 
+
+  ** 003_2505121 : 
+    - Th_ReadElec003.pas 수정 :  
+        0 스레드 생성 및 종료 과정
+        0 modbusclient를 매주기마다 생성/해제를 반복 (센서 특성 때문)
+        0 TThReadElec.ReadInputRegistersWithRetry 조정 (즉시 종료 조건)
+		
+2025-05-12 15:21:29 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:21:45 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:22:00 [ERROR] ReadInputRegisters Failed
+2025-05-12 15:22:00 [ERROR] ReadInputRegisters Failed After Retries - StartReg=0
+2025-05-12 15:22:00 [ERROR] 전체전력 (192.168.0.157) : Data Read Failed!!
+
+    - Test/socket_u1, socket_u2 작성  : 소켓 통신용 작업
+    
+Connection closed
+Connecting to 192.168.0.157 ...
+Connected to 192.168.0.157
+CRC SEND/RECEIVE
+{1F}{04}{00}{00}{00}{46}{72}{46} {1F}{04}{8C}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{00}{29}{D7}
+
+
+[2025-05-09]
+  ** 003_2505090 : 
+     - Db : 사용자 정보 추가
+     - 사용자 정보 관리 IF 작성
+
+  ** 003_2505083 : 
+     - 작업내용 Up Scroll
+
+[2025-05-08]
+  ** 003_2505082 : 
+     - intro 화면 채택 (작업내용 Down Scroll)
+
+  ** 003_2505083 : 
+     - 작업내용 Up Scroll
+
+
+[2025-04-23]
+
+ * 테이블 작성 
+
+CREATE TABLE `aprt` (
+  `TBL_NAME` char(8) NOT NULL COMMENT 'TableName t0101001~',
+  `FUNC` char(2) NOT NULL COMMENT 'Func. of Read Register   03, 04',
+  `FUNC_SEQ` int(3) NOT NULL,
+  `PRT_SEQ` int(3) NOT NULL,
+  `COL_NO` int(3) NOT NULL,
+  `COL_NAME` varchar(30) NOT NULL,
+  `ST_ADDR` int(3) NOT NULL DEFAULT '0' COMMENT 'Tag Address Integer Value',
+  `BYTE_LEN` int(3) DEFAULT '0',
+  `NU_LEN` int(3) DEFAULT '0',
+  `DEC_PNT` int(2) DEFAULT '0',
+  `IUNIT` varchar(10) DEFAULT NULL,
+  `IREM` varchar(20) DEFAULT NULL,
+  `PRT_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  PRIMARY KEY (`TBL_NAME`,`COL_NO`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `atag` (
+  `TAG_NAME` varchar(30) NOT NULL DEFAULT 't',
+  `TBL_NAME` varchar(30) DEFAULT NULL,
+  `TAG_TYPE` smallint(2) NOT NULL COMMENT 'Tag Type  01 ~ 99 : 1p2w, 3p3w, 3p4w',
+  `TAG_SEQ` smallint(3) NOT NULL DEFAULT '1',
+  `TAG_LOC` smallint(3) DEFAULT '1',
+  `TAG_GROUP` smallint(3) DEFAULT '1',
+  `IP_ADDR` varchar(15) DEFAULT NULL,
+  `TAG_PORT` int(11) DEFAULT NULL,
+  `TAG_ID` smallint(3) DEFAULT '1',
+  `TI_DATE` datetime NOT NULL DEFAULT '2024-06-01 00:00:00' COMMENT 'SmartTag install date',
+  `RCV_LENGTH` int(11) DEFAULT '1' COMMENT 'Receive Length (Byte)',
+  `TAG_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  `CLS_ENG` smallint(2) DEFAULT '0',
+  `CLS_ENV` smallint(2) DEFAULT '0',
+  `CLS_CTL` smallint(2) DEFAULT '0',
+  PRIMARY KEY (`TAG_SEQ`),
+  KEY `TagName` (`TAG_NAME`),
+  KEY `TableName` (`TBL_NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `cds` (
+  `cdno` char(4) NOT NULL,
+  `cdnm` varchar(30) DEFAULT NULL,
+  `cduse` char(1) DEFAULT '0',
+  `sysuse` int(11) DEFAULT '0',
+  PRIMARY KEY (`cdno`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0102001` (
+  `RecTime` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `Act1`  float DEFAULT NULL,
+  `Act2`  float DEFAULT NULL,
+  `Act3`  float DEFAULT NULL,
+  `Rec1`  float DEFAULT NULL,
+  `Rec2`  float DEFAULT NULL,
+  `Rec3`  float DEFAULT NULL,
+  `App1`  float DEFAULT NULL,
+  `App2`  float DEFAULT NULL,
+  `App3`  float DEFAULT NULL,
+  `pf1`  float DEFAULT NULL,
+  `pf2`  float DEFAULT NULL,
+  `pf3`  float DEFAULT NULL,
+  `Ang1`  float DEFAULT NULL,
+  `Ang2`  float DEFAULT NULL,
+  `Ang3`  float DEFAULT NULL,
+  `V12`  float DEFAULT NULL,
+  `V23`  float DEFAULT NULL,
+  `V31`  float DEFAULT NULL,
+  `Freq`  float DEFAULT NULL,
+  `TotAct`  float DEFAULT NULL,
+  `TotRec`  float DEFAULT NULL,
+  `TotApp`  float DEFAULT NULL,
+  `TotPF`  float DEFAULT NULL,
+  `TotAng`  float DEFAULT NULL,
+  `SumI`  float DEFAULT NULL,
+  `AvgVN`  float DEFAULT NULL,
+  `AvgVLL`  float DEFAULT NULL,
+  `AvgI`  float DEFAULT NULL,
+  `INeut`  float DEFAULT NULL,
+  `ThdV1`  float DEFAULT NULL,
+  `ThdV2`  float DEFAULT NULL,
+  `ThdV3`  float DEFAULT NULL,
+  `ThdI1`  float DEFAULT NULL,
+  `ThdI2`  float DEFAULT NULL,
+  `ThdI3`  float DEFAULT NULL,
+  `ThdVAvg`  float DEFAULT NULL,
+  `ThdIAvg`  float DEFAULT NULL,
+  `TotActEng`  float DEFAULT NULL,
+  `TotRecEng`  float DEFAULT NULL,
+  `TotAppEng`  float DEFAULT NULL,
+    PRIMARY KEY (`RecTime`)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0188001` (
+  `RecTime` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `TEMP11`  float DEFAULT NULL,
+  `TEMP12`  float DEFAULT NULL,
+  `FLOW1`  float DEFAULT NULL,
+  `TEMP21`  float DEFAULT NULL,
+  `TEMP22`  float DEFAULT NULL,
+  `FLOW2`  float DEFAULT NULL,
+  `TEM31`  float DEFAULT NULL,
+  `TEMP32`  float DEFAULT NULL,
+  `FLOW3`  float DEFAULT NULL,
+  `TEMP41`  float DEFAULT NULL,
+  `TEMP42`  float DEFAULT NULL,
+  `FLOW4`  float DEFAULT NULL,
+  `EC`  float DEFAULT NULL,
+  `PH`  float DEFAULT NULL,
+  PRIMARY KEY (`RecTime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+[2025-04-22]
+-- toad  'root'
+
+-- DB 생성
+
+CREATE DATABASE yj2503;
+
+-- User 생성
+
+CREATE USER 'yj2503'@'localhost' IDENTIFIED BY '*yj2503';
+CREATE USER 'yj2503'@'%' IDENTIFIED BY '*yj2503';
+
+GRANT ALL PRIVILEGES ON yj2503.* to 'yj2503'@'localhost';
+GRANT ALL PRIVILEGES ON yj2503.* to 'yj2503'@'%';
+FLUSH PRIVILEGES;
+
+-- Table 생성
+
+CREATE TABLE yj2503.aprt SELECT * FROM swins.aprt;
+CREATE TABLE yj2503.atag SELECT * FROM swins.atag;
+CREATE TABLE yj2503.cds SELECT * FROM swins.cds;
+
+CREATE TABLE yj2503.t0102001 LIKE swins.t0102001;
+
+-- 동진볼트 데이터 가져오기
+
+CREATE TABLE yj2503.djb_data SELECT * FROM swins_dj.djb_data
+
+
+CREATE USER 'nihyj'@'localhost' IDENTIFIED BY '*nihyj';
+CREATE USER 'nihyj'@'%' IDENTIFIED BY '*nihyj';
+
+GRANT ALL PRIVILEGES ON nihyj.* to 'nihyj'@'localhost';
+GRANT ALL PRIVILEGES ON nihyj.* to 'nihyj'@'%';
+FLUSH PRIVILEGES;
+
+create table nihyj.cds select * from swins_dj.cds;
+create table nihyj.aprt select * from swins_dj.aprt;
+create table nihyj.atag select * from swins_dj.atag;
+
+-- 일부수정
+CREATE TABLE `aprt` (
+  `TBL_NAME` char(8) NOT NULL COMMENT 'TableName t0101001~',
+  `FUNC` char(2) NOT NULL COMMENT 'Func. of Read Register   03, 04',
+  `FUNC_SEQ` int(3) NOT NULL,
+  `PRT_SEQ` int(3) NOT NULL,
+  `COL_NO` int(3) NOT NULL,
+  `COL_NAME` varchar(30) NOT NULL,
+  `ST_ADDR` int(3) NOT NULL DEFAULT '0' COMMENT 'Tag Address Integer Value',
+  `BYTE_LEN` int(3) DEFAULT '0',
+  `NU_LEN` int(3) DEFAULT '0',
+  `DEC_PNT` int(2) DEFAULT '0',
+  `IUNIT` varchar(10) DEFAULT NULL,
+  `IREM` varchar(20) DEFAULT NULL,
+  `PRT_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  PRIMARY KEY (`TBL_NAME`,`COL_NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- 일부수정
+CREATE TABLE `atag` (
+  `TAG_NAME` varchar(30) NOT NULL DEFAULT 't',
+  `TBL_NAME` varchar(30) DEFAULT NULL,
+  `TAG_TYPE` smallint(2) NOT NULL COMMENT 'Tag Type  01 ~ 99 : 1p2w, 3p3w, 3p4w',
+  `TAG_SEQ` smallint(3) DEFAULT '1',
+  `TAG_LOC` smallint(3) DEFAULT '1',
+  `TAG_GROUP` smallint(3) DEFAULT '1',
+  `IP_ADDR` varchar(15) DEFAULT NULL,
+  `TAG_ID` smallint(3) DEFAULT '1',
+  `TI_DATE` datetime NOT NULL DEFAULT '2024-06-01 00:00:00' COMMENT 'SmartTag install date',
+  `RCV_LENGTH` int(11) DEFAULT '1' COMMENT 'Receive Length (Byte)',
+  `TAG_USE` tinyint(1) DEFAULT '1' COMMENT 'USE사용중 =1 ,  Not use 사용안함 = 0',
+  `CLS_ENG` smallint(2) DEFAULT '0',
+  `CLS_ENV` smallint(2) DEFAULT '0',
+  `CLS_CTL` smallint(2) DEFAULT '0',
+  PRIMARY KEY (`TAG_NAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `cds` (
+  `cdno` char(4) NOT NULL,
+  `cdnm` varchar(30) DEFAULT NULL,
+  `cduse` char(1) DEFAULT '0',
+  `sysuse` int(11) DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+=====================================
+
+설치 예상 센서 
+
+  O 전력 센서 :  (3개)
+     전체전력 (3상3선)
+     전체전력/히트펌프 (3상3선)
+     전체전력/열풍기 (3상3선)
+   * COP
+
+  O 온도센서 :  10개
+     히트펌프1 : 2개
+     지중배관1 : 2개
+     지중배관2 : 2개
+     지중배관3 : 2개
+     지중배관4 : 2개
+
+  O 유량계 :  5개
+     히트펌프1 : 1개
+     지중배관1 : 1개
+     지중배관2 : 1개
+     지중배관3 : 1개
+     지중배관4 : 1개
+
+
+modbus Tcp
+
+전력 3개  : 3상 4선
+온도 10개
+유량 5개
+Ec/Ph 1개
+
+

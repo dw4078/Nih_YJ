@@ -1,0 +1,216 @@
+unit socket_u11;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, IdBaseComponent,
+  IdComponent, IdTCPConnection, IdTCPClient, IdGlobal;
+
+type
+  TForm1 = class(TForm)
+    EdS: TEdit;
+    Memo1: TMemo;
+    Button1: TButton;
+    Button2: TButton;
+    Button3: TButton;
+    IdTCPClient1: TIdTCPClient;
+    procedure Button3Click(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure Button1Click(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
+  private
+    { Private declarations }
+    procedure SendAndReceive(const Request: TIdBytes; Client: TIdTCPClient; Memo: TMemo);
+  public
+    { Public declarations }
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+// socket_u1과 달리 데이터를 3번 읽음
+
+{$R *.dfm}
+function HexStringToBytes(const HexStr: string): TBytes;
+var
+  StrippedStr, ByteStr: string;
+  i, Len: Integer;
+begin
+  // 공백 제거
+  StrippedStr := StringReplace(HexStr, ' ', '', [rfReplaceAll]);
+  Len := Length(StrippedStr) div 2;
+  SetLength(Result, Len);
+
+  for i := 0 to Len - 1 do
+  begin
+    ByteStr := Copy(StrippedStr, i * 2 + 1, 2);
+    Result[i] := StrToInt('$' + ByteStr);
+  end;
+end;
+
+function ModbusCRC16(const Data: TIdBytes): Word;
+var
+  CRC: Word;
+  i, j: Integer;
+begin
+  CRC := $FFFF;
+  for i := 0 to Length(Data) - 1 do
+  begin
+    CRC := CRC xor Data[i];
+    for j := 0 to 7 do
+    begin
+      if (CRC and $0001) <> 0 then
+        CRC := (CRC shr 1) xor $A001
+      else
+        CRC := CRC shr 1;
+    end;
+  end;
+  Result := CRC;
+end;
+
+function BuildModbusRequestN(SlaveID: Byte; StartAddr, Quantity: Word): TIdBytes;
+var
+  Payload: TIdBytes;
+  CRC: Word;
+begin
+  // 요청 프레임 구성
+  SetLength(Payload, 6);
+  Payload[0] := SlaveID;
+  Payload[1] := $04; // Function code: Read Input Registers
+  Payload[2] := Hi(StartAddr);
+  Payload[3] := Lo(StartAddr);
+  Payload[4] := Hi(Quantity);
+  Payload[5] := Lo(Quantity);
+
+  // CRC 계산 및 추가
+  CRC := ModbusCRC16(Payload);
+  SetLength(Result, 8);
+  Move(Payload[0], Result[0], 6);
+  Result[6] := CRC and $FF;           // CRC Low byte
+  Result[7] := (CRC shr 8) and $FF;   // CRC High byte
+end;
+
+function BuildModbusRequest: TIdBytes;
+var
+  Payload: TIdBytes;
+  CRC: Word;
+  CRCBytes: TBytes;
+begin
+  // 요청 데이터 구성: [01 04 00 00 00 02]
+  SetLength(Payload, 6);
+  Payload[0] := $1F; // Slave ID
+  Payload[1] := $04; // Function code
+  Payload[2] := $00; // Address high
+  Payload[3] := $00; // Address low
+  Payload[4] := $00; // Quantity high
+  Payload[5] := $46; // Quantity low
+
+  // CRC 계산 및 추가
+  CRC := ModbusCRC16(Payload);
+  SetLength(Result, 8);
+  Move(Payload[0], Result[0], 6);
+  Result[6] := CRC and $FF;       // CRC Low byte
+  Result[7] := (CRC shr 8) and $FF; // CRC High byte
+end;
+
+procedure TForm1.Button1Click(Sender: TObject);
+begin
+  SendAndReceive(BuildModbusRequest($1F, $0000, $0046), IdTCPClient1, Memo1);
+  SendAndReceive(BuildModbusRequest($1F, $007C, $0010), IdTCPClient1, Memo1);
+  SendAndReceive(BuildModbusRequest($1F, $0504, $000A), IdTCPClient1, Memo1);
+
+
+  try
+    IdTCPClient1.Connect;
+    Memo1.Lines.Add('Connected to server');
+  except
+    Memo1.Lines.Add('Connection Failed');
+  end;
+
+end;
+
+procedure TForm1.Button2Click(Sender: TObject);
+var
+  Req1, Req2, Req3: TIdBytes;
+  ModbusFrame: TIdBytes;
+  Response: TIdBytes;
+  ByteCount: Integer;
+  CRCReceived, CRCCalculated: Word;
+  i: Integer;
+
+  Byte1, Byte2, Byte3, Byte4: Byte;
+  FloatBytes: TBytes;
+  FloatValue: Single;
+begin
+//  IdTCPClient1.Host := '192.168.0.157'; // 장비 IP 주소
+//  IdTCPClient1.Port := 8899;             // Modbus TCP 기본 포트
+//  IdTCPClient1.ConnectTimeout := 2000;
+
+  try
+
+    SendAndReceive(BuildModbusRequestN($1F, $0000, $0046), IdTCPClient1, Memo1);
+    SendAndReceive(BuildModbusRequestN($1F, $007C, $0010), IdTCPClient1, Memo1);
+    SendAndReceive(BuildModbusRequestN($1F, $0504, $000A), IdTCPClient1, Memo1);
+
+  finally
+    IdTCPClient1.Disconnect;
+  end;
+end;
+
+procedure TForm1.SendAndReceive(const Request: TIdBytes; Client: TIdTCPClient; Memo: TMemo);
+var
+  Response: TIdBytes;
+  ByteCount: Integer;
+  CRCReceived, CRCCalculated: Word;
+  FloatBytes: TBytes;
+  FloatValue: Single;
+  i: Integer;
+begin
+  Client.IOHandler.Write(Request);
+
+  // 응답 처리
+  Client.IOHandler.ReadBytes(Response, 3, False); // Header
+  ByteCount := Response[2];
+  Client.IOHandler.ReadBytes(Response, ByteCount + 2, True); // Data + CRC
+
+  CRCCalculated := ModbusCRC16(Copy(Response, 0, Length(Response) - 2));
+  CRCReceived := Response[Length(Response) - 2] + (Response[Length(Response) - 1] shl 8);
+
+  if CRCCalculated <> CRCReceived then
+  begin
+    Memo.Lines.Add('CRC 불일치');
+    Exit;
+  end;
+
+  Memo.Lines.Add('응답 수신 성공');
+
+  for i := 0 to (ByteCount div 4) - 1 do
+  begin
+    SetLength(FloatBytes, 4);
+    FloatBytes[0] := Response[6 + i * 4]; // Little Endian 변환
+    FloatBytes[1] := Response[5 + i * 4];
+    FloatBytes[2] := Response[4 + i * 4];
+    FloatBytes[3] := Response[3 + i * 4];
+
+    Move(FloatBytes[0], FloatValue, 4);
+    Memo.Lines.Add(Format('RegPair[%d] = %.6f', [i, FloatValue]));
+  end;
+end;
+
+
+procedure TForm1.Button3Click(Sender: TObject);
+begin
+  Close;
+end;
+
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+  IdTCPClient1.Host := '192.168.0.157';
+  IdTCPClient1.Port := 8899;
+  IdTCPClient1.ConnectTimeout := 2000;
+end;
+
+end.

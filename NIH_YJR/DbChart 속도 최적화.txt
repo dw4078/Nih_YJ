@@ -1,0 +1,949 @@
+델파이에서 unidac query 로 두개의 테이블을 join하여 15개의 컬럼을 가진 query 결과를 가지고 왓습니다.
+레코드수는 60 * 24 * 90 개 정도 입니다.
+이 때 Dbchart를 만들고 series를 3개 추가 하여 데이터를 표시합니다.
+그런데 seriesdml datasource를 변경할 때 마다 많은 시간이 소요 됩니다.
+
+이러한 경우 시리즈를 15개 모두 만들어 사용하는 것이 좋을지, query를 5개로 만들고 dbchart도 5개를 만들어 항목별로 배정하는 것이 좋을지, 속도면에서 유리한 방향을 조언해 주시면 좋겠습니다 
+ChatGPT의 말:
+24s 동안 생각함
+
+좋은 질문입니다. 대략 129,600행(= 60×24×90)을 15개 컬럼으로 차트에 붙이는 작업이면, Series/DBDataSource를 바꿔가며 재바인딩할 때가 가장 큰 병목이 됩니다.
+결론부터:
+
+권장 방향(요약)
+
+DBChart(바인딩) 방식은 피하고, 일반 TChart + TFastLineSeries를 고정 생성한 뒤 메모리에 한 번 로드한 데이터를 가시성(Visible)만 토글하세요.
+
+필요한 기간만 질의(WHERE 절) → 한 번 조회 → 메모리 표로 복사 → 시리즈에 일괄 주입(AddArray) → 이후에는 Query/SeriesDataSource 교체 금지.
+
+화면 픽셀보다 점(데이터)가 훨씬 많으면 다운샘플(Decimation) 을 켜거나 SQL에서 버킷팅(예: 1~5분 평균)으로 점 수를 줄이세요.
+
+아래에 속도 최적화 체크리스트와 선택지 비교를 정리했습니다.
+
+왜 이렇게 하나요?
+
+DBChart는 DataSource를 바뀔 때마다 내부 인덱싱/계산/리드바인딩이 반복되어 큰 지연이 생깁니다.
+
+반면 한 번 조회 → 메모리로 복사 → Series에 한 번에 주입하면, 이후에는 렌더링만 하므로 가시성 토글이 즉시 반응합니다.
+
+3개만 보이더라도 15개 시리즈를 미리 만들어 두고(고정) Visible만 켜고 끄는 편이 바인딩 교체보다 훨씬 빠릅니다.
+
+선택지 비교
+A) “시리즈를 15개 모두 만들어 두기” (추천)
+
+구성: TChart 1개 + TFastLineSeries 15개(고정). Query는 한 번만 실행해서 메모리 표에 넣고, 각 시리즈에 한 번만 데이터를 채움. 이후에는 Series[i].Visible := True/False로 전환.
+
+장점: 데이터 재바인딩/재조회 없이 즉시 전환, 화면 반응 빠름.
+
+단점: 최초 로딩(15개 채우기) 시간이 다소 걸릴 수 있으나, 한 번만 발생.
+
+B) “쿼리를 5개로 나눠 DBChart 5개에 배정”
+
+단점: 차트가 여러 개면 그릴 표면이 5배, 레이아웃/축 계산이 늘어나 총 렌더링 코스트 증가.
+
+또한 DBChart 바인딩은 시리즈 변경 시 내부 재계산 발생 → 추천하지 않음.
+
+C) “3개 시리즈만 두고 DataSource 변경” (현재 방식)
+
+단점: 매 전환 시 재바인딩 비용 큼 → 지연 체감 큼. 비추천.
+
+결론: A안이 속도 면에서 가장 유리합니다.
+
+실전 튜닝 체크리스트 (TeeChart + UniDAC)
+TeeChart 쪽
+
+TFastLineSeries 사용 (LineSeries보다 빠름).
+
+초기 채움 시:
+
+Chart1.AutoRepaint := False;
+try
+  for S in AllSeries do S.BeginUpdate;
+  // … AddArray/Fill …
+finally
+  for S in AllSeries do S.EndUpdate;
+  Chart1.AutoRepaint := True;
+  Chart1.Repaint;
+end;
+
+
+Series.Pointer.Visible := False;
+
+Series.Marks.Visible := False;
+
+Chart1.View3D := False;
+
+Chart1.Legend.Visible := False; (필요 시만 표시)
+
+점이 많으면
+
+Chart1.DrawAllPoints := False;
+
+Chart1.DrawAllPointsStyle := daMinMax; (축 구간별 최소/최대로만 그림)
+
+또는 TeeChart의 DownSamplingFunction/CompressFunction(해상도 대비 샘플링)
+
+X축이 시간일 때 BottomAxis.LabelsAngle, Increment 조정(라벨 렌더링 비용↓).
+
+데이터 적재 방식
+
+DBChart 대신 수동 적재:
+
+한 번의 TUniQuery 실행 → 전용 메모리 테이블(예: TFDMemTable, TClientDataSet)로 복사.
+
+시리즈별로 동적 배열에 X(시간), Y(값) 채운 후 AddArray로 일괄 주입(반복 AddXY보다 빠름).
+
+가시성 전환:
+
+Series_TEMP1.Visible := chkTEMP1.Checked; // 즉시 반응
+
+UniDAC 쪽
+
+조회는 가시 범위만: WHERE Rec BETWEEN :Start AND :End (예: 7~30일만).
+
+조인 키/시간 컬럼에 인덱스(두 테이블 모두).
+
+한 번 순차 읽기만 한다면:
+
+UniQuery.UniDirectional := True; (빠른 전방 스캔)
+
+UniQuery.Options.FetchAll := False;
+
+UniQuery.Options.PacketRecords := 2000 (또는 더 큼)로 벌크 페치 최적화
+
+메모리표로 옮겨 연결 해제 후 차트 작업 (UI와 DB 접속 분리).
+
+화면 해상도 기반 다운샘플(강력 추천)
+
+차트 너비가 1400px인데 129,600점을 그릴 필요는 없습니다.
+
+SQL에서 버킷팅: 예) GROUP BY FLOOR(TIMESTAMPDIFF(MINUTE, :Start, Rec)/5) 로 5분 평균/최대/최소를 미리 계산.
+
+또는 TeeChart의 압축/다운샘플 함수 사용.
+이 한 가지만 해도 체감 속도가 극적으로 좋아집니다.
+
+간단 예시(개략)
+procedure TForm1.LoadAndBind;
+var
+  xs: TArray<Double>;
+  ys1, ys2, ys3, ... : TArray<Double>;
+  i, N: Integer;
+begin
+  // 1) 기간 제한 쿼리 실행
+  Q.SQL.Text := 'SELECT Rec, Col1, Col2, ... FROM JoinView ' +
+                'WHERE Rec BETWEEN :S AND :E ORDER BY Rec';
+  Q.ParamByName('S').AsDateTime := StartDT;
+  Q.ParamByName('E').AsDateTime := EndDT;
+  Q.UniDirectional := True;
+  Q.Options.PacketRecords := 2000;
+  Q.Open;
+
+  // 2) 메모리에 한 번에 수집 (전방 스캔)
+  SetLength(xs, Q.RecordCount);  // 또는 리스트로 push 후 마지막에 SetLength
+  SetLength(ys1, Length(xs));
+  // ... ys2..ys15
+
+  i := 0;
+  while not Q.Eof do
+  begin
+    xs[i]  := Q.FieldByName('Rec').AsDateTime; // XValue=DateTime
+    ys1[i] := Q.FieldByName('Col1').AsFloat;
+    // ... 채우기
+    Inc(i);
+    Q.Next;
+  end;
+  N := i;
+
+  // 3) 시리즈 일괄 주입
+  Chart1.AutoRepaint := False;
+  try
+    Series1.Clear;
+    Series1.AddArray(@xs[0], @ys1[0], N);
+    // ... Series2..Series15
+  finally
+    Chart1.AutoRepaint := True;
+    Chart1.Repaint;
+  end;
+
+  // 이후에는 Visible만 토글
+end;
+
+FAQ 식 정리
+
+시리즈 15개를 미리 만들어 두면 메모리 부담?
+네, 약간 늘지만 129,600점 × 15라도 TFastLineSeries + 다운샘플/DrawAllPoints=False를 쓰면 실사용에 충분합니다. 무엇보다 “전환 속도”가 매우 빨라집니다.
+
+차트를 5개로 쪼개면 더 빠를까?
+보통 느립니다. 차트 5개는 축 계산/리렌더가 5배로 늘고, 배치가 복잡해집니다.
+
+DBChart를 꼭 써야 하나요?
+“표시” 성능이 중요하면 비추천. 수동 적재가 훨씬 빠릅니다.
+
+한 줄 결론
+
+단일 쿼리 + 단일 차트 + 15개 시리즈를 고정 생성 후, 한 번에 데이터를 넣고(가능하면 다운샘플) 가시성만 토글하는 구조가 가장 빠르고 부드럽습니다.
+
+나의 말:
+맨 처음 시리즈 3개만 만들어 화면에 표시하고 나머지는 백그라운드 또는 대기시간에 작성하는 방법이 있나요? 
+ChatGPT의 말:
+8s 동안 생각함
+
+네—가능합니다. 핵심은 UI 쓰레드는 건드리지 않고 백그라운드에서 데이터 배열만 만든 뒤, TThread.Queue 로 시리즈에 한 번에 주입(AddArray) 하는 겁니다. 아래는 바로 써먹을 수 있는 패턴입니다.
+
+구조(요약)
+
+시작 시엔 시리즈 3개만 즉시 채워서 표시.
+
+같은 데이터셋(또는 메모리테이블)을 기반으로 백그라운드 작업(TTask.Run) 에서 나머지 12개 시리즈용 (X[], Y[]) 배열을 준비.
+
+준비가 끝나면 UI로 돌아와 Series.AddArray 를 일괄 주입(BeginUpdate/EndUpdate, AutoRepaint False/True).
+
+필요 시 Visible만 켜기.
+
+주의: DB 접속/쿼리를 백그라운드에서 “다시” 실행하려면 쓰레드 전용 TUniConnection/TUniQuery 를 새로 만들어야 합니다.
+가장 간단/빠른 방법은 한 번 조회 → 메모리에 복사 후, 백그라운드에선 메모리만 가공하는 것입니다.
+
+예시 코드
+uses
+  System.Threading, System.Generics.Collections, Math, DateUtils, // TTask
+  VclTee.TeeGDIPlus, // (옵션) GDI+ 가속
+  VclTee.TeEngine, VclTee.Series, VclTee.Chart;
+
+type
+  TColSpec = record
+    FieldName: string;
+    Series   : TFastLineSeries;
+  end;
+
+procedure TForm1.LoadTop3AndDeferOthers;
+var
+  ColsAll: TArray<TColSpec>;
+  Top3, Rest: TArray<TColSpec>;
+  N, i: Integer;
+  X: TArray<Double>;
+  Y: TArray<Double>;
+begin
+  // 0) 시리즈 15개는 "미리" 만들어 둡니다 (Visible 토글로만 제어)
+  //    여기선 예시로 Series_TEMP1..Series_TEMP15 가 이미 있다고 가정
+
+  ColsAll := [
+    (FieldName: 'TEMP1'; Series: Series_TEMP1),
+    (FieldName: 'TEMP2'; Series: Series_TEMP2),
+    (FieldName: 'TEMP3'; Series: Series_TEMP3),
+    (FieldName: 'TEMP4'; Series: Series_TEMP4),
+    (FieldName: 'TEMP5'; Series: Series_TEMP5),
+    (FieldName: 'TEMP6'; Series: Series_TEMP6),
+    (FieldName: 'TEMP7'; Series: Series_TEMP7),
+    (FieldName: 'TEMP8'; Series: Series_TEMP8),
+    (FieldName: 'TEMP9'; Series: Series_TEMP9),
+    (FieldName: 'TEMP10'; Series: Series_TEMP10),
+    (FieldName: 'FLOW1'; Series: Series_FLOW1),
+    (FieldName: 'FLOW2'; Series: Series_FLOW2),
+    (FieldName: 'AFLOW1'; Series: Series_AFLOW1),
+    (FieldName: 'AFLOW2'; Series: Series_AFLOW2),
+    (FieldName: 'COP'; Series: Series_COP)
+  ];
+
+  // 1) 쿼리 1회 실행 → 메모리 테이블로 복사 (혹은 UniQuery를 다 읽어 리스트/배열에 저장)
+  //    예: FMem 를 TFDMemTable/ClientDataSet 같은 것으로 가정
+  //    FMem.IndexFieldNames := 'Rec'; // 정렬 보장
+
+  FMem.DisableControls;
+  try
+    // 2) Top3만 즉시 채우기
+    Top3 := Copy(ColsAll, 0, 3);
+    SetLength(X, FMem.RecordCount);
+    for var T in Top3 do
+    begin
+      SetLength(Y, Length(X));
+
+      i := 0;
+      FMem.First;
+      while not FMem.Eof do
+      begin
+        // X=시간 (TeeChart는 DateTime을 Double로 받음)
+        X[i] := FMem.FieldByName('Rec').AsDateTime;
+        Y[i] := FMem.FieldByName(T.FieldName).AsFloat;
+        Inc(i);
+        FMem.Next;
+      end;
+
+      // 실제 개수만큼 N
+      N := i;
+
+      Chart1.AutoRepaint := False;
+      T.Series.BeginUpdate;
+      try
+        T.Series.Clear;
+        T.Series.AddArray(@X[0], @Y[0], N);
+      finally
+        T.Series.EndUpdate;
+        Chart1.AutoRepaint := True;
+      end;
+    end;
+
+    // 3) 나머지 12개는 백그라운드에서 배열만 준비
+    Rest := Copy(ColsAll, 3, Length(ColsAll) - 3);
+
+    // 복사해 갈 원시 데이터(Rec, 각 필드값)를 메모리로 스냅샷
+    // (백그라운드에서 DataSet을 직접 접근하지 않기 위함)
+    var Recs   := TList<Double>.Create;
+    var ColMap := TObjectDictionary<string, TList<Double>>.Create([doOwnsValues]);
+    try
+      for var C in ColsAll do
+        ColMap.Add(C.FieldName, TList<Double>.Create);
+
+      FMem.First;
+      while not FMem.Eof do
+      begin
+        Recs.Add(FMem.FieldByName('Rec').AsDateTime);
+        for var C in ColsAll do
+          ColMap[C.FieldName].Add(FMem.FieldByName(C.FieldName).AsFloat);
+        FMem.Next;
+      end;
+
+      // 4) TTask로 백그라운드 빌드 시작
+      TTask.Run(
+        procedure
+        var
+          Xbg, Ybg: TArray<Double>;
+          Nbg: Integer;
+        begin
+          try
+            // 공통 X (시간) 복사
+            SetLength(Xbg, Recs.Count);
+            for i := 0 to Recs.Count - 1 do
+              Xbg[i] := Recs[i];
+
+            // 나머지 컬럼 각각 처리
+            for var C in Rest do
+            begin
+              // Y 준비
+              SetLength(Ybg, ColMap[C.FieldName].Count);
+              for i := 0 to High(Ybg) do
+                Ybg[i] := ColMap[C.FieldName][i];
+              Nbg := Length(Ybg);
+
+              // UI 업데이트는 Queue로
+              TThread.Queue(nil,
+                procedure
+                begin
+                  Chart1.AutoRepaint := False;
+                  C.Series.BeginUpdate;
+                  try
+                    C.Series.Clear;
+                    C.Series.AddArray(@Xbg[0], @Ybg[0], Nbg);
+                    // 처음엔 감춰두고, 체크박스나 메뉴로 Visible 토글
+                    C.Series.Visible := False; 
+                  finally
+                    C.Series.EndUpdate;
+                    Chart1.AutoRepaint := True;
+                    Chart1.Repaint;
+                  end;
+                end);
+            end;
+
+          finally
+            // 로컬 배열/리스트는 자동 해제(참조 범위 종료)
+          end;
+        end);
+
+    finally
+      Recs.Free;
+      ColMap.Free;
+    end;
+
+  finally
+    FMem.EnableControls;
+  end;
+
+  // 5) 초기 화면: 상위 3개만 보이게
+  Series_TEMP1.Visible := True;
+  Series_TEMP2.Visible := True;
+  Series_TEMP3.Visible := True;
+  // 나머지는 Queue에서 AddArray 한 뒤 Visible=False로 들어옴
+end;
+
+성능 팁(필수)
+
+시각화 전용: TChart.View3D := False;, Legend.Visible := False, DrawAllPoints := False, DrawAllPointsStyle := daMinMax, TFastLineSeries 사용, Pointer.Visible := False, Marks.Visible := False.
+
+UI는 절대 백그라운드에서 접근 금지 → TThread.Queue / Synchronize.
+
+데이터는 한 번 조회 후 메모리로 스냅샷해서 재사용. (DB 재조회 X)
+
+점 수가 너무 많다면 SQL에서 버킷팅(예: 5분 평균) 하거나 TeeChart Compress/DownSampling 함수 사용.
+
+다른 변형
+
+“최초 3개 + 나머지 12개” 대신 사용자 인터랙션 시 로딩: 체크박스를 켰을 때만 해당 시리즈를 백그라운드로 준비해 AddArray.
+
+“로딩 중” 스피너/상태표시: 백그라운드 시작 전에 상태 라벨을 켜고, 마지막 시리즈 주입 후 끄기(Queue에서 제어).
+
+이 방식이면 초기 표시가 빠르고, 나머지는 사용자가 눈치채지 않는 동안 안전하게 채워집니다. 필요하시면, 위 코드에서 TFDMemTable 대신 TClientDataSet 또는 동적 배열만으로도 바꿔 드릴게요.
+
+나의 말:
+Teechart는 번들로 제공되는 기본형 입니다
+ChatGPT의 말:
+
+네, Delphi에 기본 번들로 포함된 TeeChart Standard 기준이라면 말씀드린 고급 기능(DownSamplingFunction, CompressFunction 등)은 없지만, 기본형에서도 배치 로딩 + 가시성 토글 전략은 동일하게 적용 가능합니다.
+
+기본형 TeeChart에서 적용할 수 있는 방법
+1. 시리즈 미리 생성
+
+TChart 하나에 TLineSeries(혹은 TFastLineSeries가 제공되면 그것) 15개를 미리 추가해 둡니다.
+
+초기에 3개만 Visible := True 로 두고, 나머지는 Visible := False.
+
+Series1.Visible := True;
+Series2.Visible := True;
+Series3.Visible := True;
+for i := 4 to 15 do
+  Chart1.Series[i-1].Visible := False;
+
+2. 데이터 채우기 (AddXY 반복 → 속도 최적화)
+
+Standard TeeChart는 AddArray 가 없을 수 있으므로, AddXY를 반복해야 합니다.
+이때는 AutoRepaint 와 BeginUpdate/EndUpdate 로 그리는 비용을 최소화하세요.
+
+Chart1.AutoRepaint := False;
+Series1.BeginUpdate;
+try
+  Series1.Clear;
+  while not Query.Eof do
+  begin
+    Series1.AddXY(Query.FieldByName('Rec').AsDateTime,
+                  Query.FieldByName('Col1').AsFloat);
+    Query.Next;
+  end;
+finally
+  Series1.EndUpdate;
+  Chart1.AutoRepaint := True;
+  Chart1.Repaint;
+end;
+
+3. 초기 3개만 즉시 로딩
+
+사용자 화면에 보여줄 3개 컬럼만 위처럼 즉시 채웁니다.
+
+4. 나머지는 백그라운드에서 준비
+
+백그라운드 TThread/TTask 를 만들어 데이터만 메모리 배열에 저장.
+
+UI 스레드로 돌아와서 SeriesX.AddXY 루프를 실행하도록 TThread.Queue 사용.
+
+TTask.Run(
+  procedure
+  var
+    Xs, Ys: TArray<Double>;
+  begin
+    // 메모리에서 값 준비
+    // ...
+    TThread.Queue(nil,
+      procedure
+      begin
+        Chart1.AutoRepaint := False;
+        Series4.BeginUpdate;
+        try
+          for i := 0 to High(Xs) do
+            Series4.AddXY(Xs[i], Ys[i]);
+        finally
+          Series4.EndUpdate;
+          Chart1.AutoRepaint := True;
+          Chart1.Repaint;
+        end;
+        Series4.Visible := False; // 미리 채우되 표시만 안 함
+      end);
+  end);
+
+5. 성능 옵션 (Standard에서도 가능)
+
+Chart1.View3D := False;
+
+SeriesX.Pointer.Visible := False;
+
+SeriesX.Marks.Visible := False;
+
+Chart1.Legend.Visible := False;
+
+Chart1.AutoRepaint := False / BeginUpdate 로 불필요한 리프레시 차단
+
+데이터 범위를 줄이는 WHERE 절로 먼저 필터링 (예: 하루치만, 1분→5분 평균)
+
+✅ 이렇게 하면
+
+처음엔 빠르게 3개만 보여주고,
+
+나머지 시리즈는 사용자가 모르게 백그라운드에서 준비해 두었다가, 필요 시 Visible := True 만 토글해서 즉시 표시할 수 있습니다.
+
+혹시 원하시면 제가 TChart(Standard) + TUniQuery + Series 15개 초기화 → 3개 즉시 + 나머지 백그라운드 전체 유닛 예시를 만들어 드릴까요?
+
+나의 말:
+TChart(Standard) + TUniQuery + Series 15개 초기화 → 3개 즉시 + 나머지 백그라운드 전체 유닛 예시를 만들어 주세요
+ChatGPT의 말:
+5s 동안 생각함
+
+아래는 TChart(Standard) + UniDAC(TUniQuery) + 시리즈 15개를 초기화하고,
+처음 3개만 즉시 화면에 표시, 나머지 12개는 백그라운드에서 준비 후 UI에 주입하는 전체 유닛 예시입니다.
+
+핵심 포인트
+
+DB는 1회 조회만 합니다. (Rec + 15개 컬럼)
+
+조회 결과를 메모리 배열로 스냅샷 → 이후 DB 접속 없이 차트 채움
+
+UI 갱신은 TThread.Queue 로만 수행 (UI 스레드 안전)
+
+TeeChart Standard 환경(= AddArray 미지원 가정) → AddXY 루프 + BeginUpdate/EndUpdate + AutoRepaint 최적화
+
+컬럼/테이블/SQL은 예시입니다. 필드명/SQL만 실제에 맞게 바꿔주세요.
+
+Unit 예시 (VCL Form)
+unit UChart15_Background;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.Types,
+  System.Generics.Collections, System.Threading, System.DateUtils, System.Math,
+  Vcl.Forms, Vcl.Controls, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls,
+  VclTee.TeeProcs, VclTee.Chart, VclTee.TeEngine, VclTee.Series,
+  DBAccess, Uni, MemDS;
+
+type
+  TFormChart = class(TForm)
+    PanelTop: TPanel;
+    BtnLoad: TButton;
+    Chart1: TChart;
+    UniConnection1: TUniConnection;
+    UniQuery1: TUniQuery;
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure BtnLoadClick(Sender: TObject);
+  private
+    { 차트 시리즈 15개를 보관 }
+    FSeries: array[0..14] of TLineSeries;
+
+    { 메모리 스냅샷: X값(시간) + 15개 Y배열 }
+    FX: TArray<Double>;
+    FY: array[0..14] of TArray<Double>;
+
+    { 필드명 매핑(Rec + 15개 값 컬럼) - 실제 환경에 맞춰 수정하세요 }
+    FTableName: string;
+    FFieldRec: string;
+    FFieldNames: array[0..14] of string;
+
+    procedure InitSeries;
+    procedure ConfigureChart;
+
+    procedure QueryAndSnapshot;            // 1) 쿼리 1회 실행 → 메모리로 복사
+    procedure FillTop3Immediately;         // 2) 상위 3개만 즉시 화면에 채움
+    procedure FillRestInBackground;        // 3) 나머지 12개를 백그라운드에서 준비 후 UI 주입
+
+    procedure ClearAllSeries;
+    procedure FillOneSeriesFromSnapshot(const SeriesIdx: Integer; const VisibleWhenDone: Boolean);
+
+  public
+  end;
+
+var
+  FormChart: TFormChart;
+
+implementation
+
+{$R *.dfm}
+
+{======================== 기본 설정 ========================}
+
+procedure TFormChart.FormCreate(Sender: TObject);
+begin
+  FTableName := 'your_joined_view_or_query'; // 필요 시 실제 테이블/뷰명으로 교체
+  // 시간 컬럼
+  FFieldRec := 'Rec';
+
+  // 값 컬럼 15개 (실제 필드명으로 교체하세요)
+  FFieldNames[0]  := 'TEMP1';
+  FFieldNames[1]  := 'TEMP2';
+  FFieldNames[2]  := 'TEMP3';
+  FFieldNames[3]  := 'TEMP4';
+  FFieldNames[4]  := 'TEMP5';
+  FFieldNames[5]  := 'TEMP6';
+  FFieldNames[6]  := 'TEMP7';
+  FFieldNames[7]  := 'TEMP8';
+  FFieldNames[8]  := 'TEMP9';
+  FFieldNames[9]  := 'TEMP10';
+  FFieldNames[10] := 'FLOW1';
+  FFieldNames[11] := 'FLOW2';
+  FFieldNames[12] := 'AFLOW1';
+  FFieldNames[13] := 'AFLOW2';
+  FFieldNames[14] := 'COP';
+
+  ConfigureChart;
+  InitSeries;
+
+  // 연결 정보는 실제 DB에 맞게 설정해야 합니다.
+  // UniConnection1.Server := '...'; etc.
+end;
+
+procedure TFormChart.FormDestroy(Sender: TObject);
+begin
+  // 동적 리소스 해제: 시리즈는 Owner=Chart1 이라 자동 해제됨
+  SetLength(FX, 0);
+  for var i := 0 to High(FY) do
+    SetLength(FY[i], 0);
+end;
+
+procedure TFormChart.ConfigureChart;
+begin
+  Chart1.View3D := False;
+  Chart1.Legend.Visible := False;
+  Chart1.Title.Text.Text := '15 Series (Top-3 immediately, others in background)';
+  Chart1.Axes.Bottom.LabelsAngle := 0;
+  Chart1.Axes.Bottom.Increment := 0;  // 자동
+end;
+
+procedure TFormChart.InitSeries;
+begin
+  for var i := 0 to 14 do
+  begin
+    FSeries[i] := TLineSeries.Create(Chart1);
+    FSeries[i].Title := FFieldNames[i];
+    FSeries[i].ParentChart := Chart1;
+    FSeries[i].Pointer.Visible := False;
+    FSeries[i].Marks.Visible := False;
+    FSeries[i].XValues.DateTime := True; // Rec가 DateTime일 때
+    FSeries[i].Visible := False;         // 초기엔 숨김
+  end;
+
+  // 처음 3개는 보이게 (데이터 채운 후에도 보임)
+  for var i := 0 to 2 do
+    FSeries[i].Visible := True;
+end;
+
+{======================== 버튼 핸들러 ========================}
+
+procedure TFormChart.BtnLoadClick(Sender: TObject);
+begin
+  Screen.Cursor := crHourGlass;
+  try
+    ClearAllSeries;
+    QueryAndSnapshot;       // DB 1회 조회 → 메모리 스냅샷화
+    FillTop3Immediately;    // 첫 3개 즉시 채움
+    FillRestInBackground;   // 나머지 12개는 백그라운드에서 채움
+  finally
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+{======================== 데이터 준비 ========================}
+
+procedure TFormChart.QueryAndSnapshot;
+var
+  sql: TStringBuilder;
+  recCount, idx: Integer;
+begin
+  // 예시 SQL — 실제 조인/필터/기간조건을 붙이세요.
+  // 대량이면 반드시 기간 제한(WHERE Rec BETWEEN :S AND :E)와 인덱스를 사용하세요.
+  sql := TStringBuilder.Create;
+  try
+    sql.Append('SELECT ').Append(FFieldRec);
+    for var i := 0 to High(FFieldNames) do
+      sql.Append(', ').Append(FFieldNames[i]);
+    sql.Append(' FROM ').Append(FTableName);
+    sql.Append(' ORDER BY ').Append(FFieldRec);
+
+    UniQuery1.Close;
+    UniQuery1.SQL.Text := sql.ToString;
+    // UniQuery1.ParamByName('S').AsDateTime := ...;
+    // UniQuery1.ParamByName('E').AsDateTime := ...;
+
+    // UniDAC 성능 옵션(전방 스캔)
+    UniQuery1.UniDirectional := True;
+    UniQuery1.Options.FetchAll := False;
+    UniQuery1.Options.PacketRecords := 2000;
+
+    UniQuery1.Open;
+
+    // 레코드 수 파악: UniQuery1.RecordCount는 UniDirectional에서 -1일 수 있음 → 수동 카운트
+    recCount := 0;
+    UniQuery1.First;
+    while not UniQuery1.Eof do
+    begin
+      Inc(recCount);
+      UniQuery1.Next;
+    end;
+
+    // 배열 크기 할당
+    SetLength(FX, recCount);
+    for var i := 0 to 14 do
+      SetLength(FY[i], recCount);
+
+    // 다시 처음부터 채우기
+    idx := 0;
+    UniQuery1.First;
+    while not UniQuery1.Eof do
+    begin
+      FX[idx] := UniQuery1.FieldByName(FFieldRec).AsDateTime; // TeeChart는 DateTime(Double)로
+
+      for var c := 0 to 14 do
+      begin
+        // NULL 방지: 필요 시 0 또는 NaN 처리
+        if UniQuery1.FieldByName(FFieldNames[c]).IsNull then
+          FY[c][idx] := NaN
+        else
+          FY[c][idx] := UniQuery1.FieldByName(FFieldNames[c]).AsFloat;
+      end;
+
+      Inc(idx);
+      UniQuery1.Next;
+    end;
+
+  finally
+    sql.Free;
+    UniQuery1.Close; // 스냅샷 완료 후 연결은 닫아 UI 부담 줄임
+  end;
+end;
+
+{======================== 채움(그리기) 루틴 ========================}
+
+procedure TFormChart.ClearAllSeries;
+begin
+  Chart1.AutoRepaint := False;
+  try
+    for var i := 0 to 14 do
+      FSeries[i].Clear;
+  finally
+    Chart1.AutoRepaint := True;
+    Chart1.Repaint;
+  end;
+end;
+
+procedure TFormChart.FillOneSeriesFromSnapshot(const SeriesIdx: Integer; const VisibleWhenDone: Boolean);
+var
+  N: Integer;
+begin
+  if (Length(FX) = 0) or (Length(FY[SeriesIdx]) = 0) then
+    Exit;
+
+  N := Length(FX);
+
+  Chart1.AutoRepaint := False;
+  FSeries[SeriesIdx].BeginUpdate;
+  try
+    FSeries[SeriesIdx].Clear;
+
+    // TeeChart Standard는 AddArray 미지원 가정 → AddXY 루프
+    for var i := 0 to N - 1 do
+    begin
+      if not IsNan(FY[SeriesIdx][i]) then
+        FSeries[SeriesIdx].AddXY(FX[i], FY[SeriesIdx][i]);
+      // NaN이면 건너뜀(구멍 처리)
+    end;
+
+    FSeries[SeriesIdx].Visible := VisibleWhenDone;
+  finally
+    FSeries[SeriesIdx].EndUpdate;
+    Chart1.AutoRepaint := True;
+    Chart1.Repaint;
+  end;
+end;
+
+procedure TFormChart.FillTop3Immediately;
+begin
+  // 처음 3개만 즉시 채움(보이게)
+  FillOneSeriesFromSnapshot(0, True);
+  FillOneSeriesFromSnapshot(1, True);
+  FillOneSeriesFromSnapshot(2, True);
+end;
+
+procedure TFormChart.FillRestInBackground;
+begin
+  // 나머지 12개(3..14)를 백그라운드에서 준비 → UI에 Queue로 주입
+  TTask.Run(
+    procedure
+    begin
+      for var idx := 3 to 14 do
+      begin
+        // CPU 준비(여기선 이미 FY에 있음 → 별도 계산이 있으면 여기서 수행)
+        // UI 갱신
+        TThread.Queue(nil,
+          procedure
+          begin
+            // 처음에는 숨긴 채로 확보만 해 두고,
+            // 필요 시 체크박스 등에서 Visible := True 하도록 설계
+            FillOneSeriesFromSnapshot(idx, False);
+          end);
+      end;
+    end);
+end;
+
+end.
+
+사용 팁
+
+기간 제한은 필수: WHERE Rec BETWEEN :S AND :E + 적절한 인덱스(Rec, 조인키)로 조회량을 줄이세요.
+
+NULL 처리: 위 예시는 NaN을 건너뛰어 “구멍” 처리합니다. 0 대체가 필요하면 해당 로직으로 바꾸세요.
+
+다운샘플: 픽셀 수보다 점이 많으면 SQL에서 1~5분 버킷 평균/최소/최대 등을 미리 계산해 주는 것이 체감 성능에 가장 좋습니다.
+
+UI 최적화: View3D=False, Legend=False, Pointer=False, Marks=False, AutoRepaint/BeginUpdate 조합이 표준판에서도 효과 큽니다.
+
+다중 폼/컴포넌트: 실제 프로젝트에 맞게 UniConnection1 속성을 설정보다, 기존 Dm(DataModule)의 커넥션/쿼리를 사용하셔도 됩니다(단, 스냅샷 후 UI 채우기).
+
+필요하시면 체크박스(15개)로 각 시리즈 Visible 토글하는 UI 코드도 덧붙여 드릴게요.
+
+나의 말:
+쿼리는 1분에 레코드 하나씩이 추가 되기 때문에 memtable에 맨처음 데이터를 담고 추가되는 레코드를 쿼리하여 memtable에 추가하여 갱신하는 방식입니다.
+그러면 memtable 과 연결된 시리즈들을 1분에 한번씩 갱신하는 것도 속도에 문제가 될수 있지 않을까요?
+ChatGPT의 말:
+19s 동안 생각함
+
+결론부터 말하면, “1분마다 새로 생긴 1개의 레코드만” 차트에 추가(Append) 하는 형태라면 성능 문제는 거의 없습니다.
+느려지는 원인은 대개 “매 갱신 때마다 전체 데이터셋(예: 12만9천 행)을 다시 스캔/재바인딩”하기 때문이에요.
+따라서 전체 리바인딩을 피하고 ‘증분 추가’만 하도록 구조를 잡으면 됩니다.
+
+아래 두 가지 선택지 중 하나로 가세요. (가능하면 1번을 추천)
+
+1) 권장: DB 바인딩을 끊고, 수동 AddXY로 “증분 추가”
+
+시리즈는 TChart의 TLineSeries(15개)로 고정 생성.
+
+마지막 처리 시각 LastRec를 기억.
+
+1분마다 SELECT ... WHERE Rec > :LastRec ORDER BY Rec 로 새로운 행만 가져옴.
+
+가져온 새 행들만 Series.AddXY(X, Y)로 추가 (기존 데이터는 건드리지 않음).
+
+UI 갱신은 한 번에 묶어서:
+
+Chart1.AutoRepaint := False;
+try
+  for S in VisibleSeries do S.BeginUpdate;
+  // … 각 시리즈에 새 포인트만 AddXY …
+finally
+  for S in VisibleSeries do S.EndUpdate;
+  Chart1.AutoRepaint := True;
+  Chart1.Repaint;
+end;
+
+
+백그라운드 쿼리 → TThread.Queue로 UI에 추가(스레드 안전).
+
+이렇게 하면 분당 15개의 AddXY 호출 정도라서 사실상 부담이 없습니다.
+
+롤링 윈도우(선택)
+
+화면엔 최근 N시간만 보이고 싶다면:
+
+축 범위를 제한: BottomAxis.SetMinMax(Now - Hours/24.0, Now);
+
+또는 포인트 수가 너무 커지면 주기적으로 오래된 포인트 삭제(주의: 맨 앞 삭제는 O(n)).
+→ 삭제 대신 축 범위만 줄이는 편이 더 가볍습니다.
+
+2) 반드시 데이터셋( MemTable )에 바인딩해야 한다면
+
+핵심은 “Append만 하고, 전체 재바인딩/재스캔을 막기” 입니다.
+
+갱신 루틴에서:
+
+MemTable.DisableControls;
+
+새로운 행만 Append/Post로 추가 (반복).
+
+MemTable.EnableControls;
+
+시리즈에 대해 한 번만 Series.CheckDataSource; 또는 DBChart.RefreshData;
+
+절대 레코드 전체를 다시 열거나 DataSource를 바꾸지 마세요.
+(DataSource 교체/재오픈은 내부적으로 전행 재스캔 → 느림)
+
+UI 묶기:
+
+Chart1.AutoRepaint := False;
+try
+  for S in Chart1.SeriesList do S.BeginUpdate;
+  // MemTable Append 끝난 뒤, 바인딩 새로고침은 딱 1번
+  (Chart1 as TDBChart).RefreshData; // 또는 각 Series.CheckDataSource
+finally
+  for S in Chart1.SeriesList do S.EndUpdate;
+  Chart1.AutoRepaint := True;
+  Chart1.Repaint;
+end;
+
+공통 성능 팁 (TeeChart Standard)
+
+Chart1.View3D := False;
+
+Series.Pointer.Visible := False;
+
+Series.Marks.Visible := False;
+
+Chart1.Legend.Visible := False;
+
+Chart1.AutoRepaint := False + BeginUpdate/EndUpdate로 그리기 최소화
+
+점이 너무 많아지면(수십만 포인트)
+
+SQL에서 버킷팅(예: 5분 평균/최대/최소)으로 표시용 데이터량을 줄이기
+
+또는 화면 축 범위로 가려서 오프스크린 포인트는 신경 안 쓰게 하기
+
+미니 코드 스니펫 (권장 방식: 수동 AddXY 증분)
+var
+  LastRec: TDateTime;
+
+procedure TForm1.Init;
+begin
+  // 초기 로딩 시 전체 1회 로드 → 시리즈 채움
+  // ... (생략)
+  LastRec := MaxLoadedRecTime; // 마지막 시각 기록
+end;
+
+procedure TForm1.AppendNewRowsEveryMinute;
+begin
+  TTask.Run(
+    procedure
+    begin
+      // 1) 새 행만 가져오기
+      Q.Close;
+      Q.SQL.Text :=
+        'SELECT Rec, Col1, ..., Col15 ' +
+        'FROM JoinedTable ' +
+        'WHERE Rec > :p ORDER BY Rec';
+      Q.ParamByName('p').AsDateTime := LastRec;
+      Q.Open;
+
+      // 2) UI에 증분 추가
+      TThread.Queue(nil,
+        procedure
+        begin
+          Chart1.AutoRepaint := False;
+          try
+            for S in Chart1.SeriesList do S.BeginUpdate;
+
+            while not Q.Eof do
+            begin
+              // 각 시리즈에 AddXY (보이는 3개만 바로 추가하고,
+              // 나머지는 Visible=False로 미리 채워도 됨)
+              Series1.AddXY(Q.FieldByName('Rec').AsDateTime,
+                            Q.FieldByName('Col1').AsFloat);
+              // ... Series2..Series15
+
+              LastRec := Q.FieldByName('Rec').AsDateTime; // 갱신
+              Q.Next;
+            end;
+
+          finally
+            for S in Chart1.SeriesList do S.EndUpdate;
+            Chart1.AutoRepaint := True;
+            Chart1.Repaint;
+          end;
+        end);
+    end);
+end;
+
+한 줄 요약
+
+“새로 들어온 1분치만” 시리즈에 추가(Append)하고, 전체 재바인딩/재조회는 하지 않기만 지키면 1분마다 갱신해도 속도 문제는 거의 없습니다.**
+가능하면 DB 바인딩 대신 직접 AddXY로 증분 갱신하는 구조를 강력 추천합니다.

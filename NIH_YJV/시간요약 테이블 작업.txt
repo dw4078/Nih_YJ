@@ -1,0 +1,240 @@
+1. 시간 요약 테이블 작성
+
+CREATE TABLE `t0102003_hour` (
+  `hour` DATETIME NOT NULL COMMENT '시각: 해당 시간의 00분 (예: 2025-08-28 13:00:00)',                
+  `e_kwh` DOUBLE NOT NULL COMMENT 'Σ(양수 ΔTotActEng) in that hour',                  
+  `p_avg_kw_60m` DOUBLE DEFAULT NULL COMMENT '= e_kwh / 1h',         
+  `p_avg_kw_obs` DOUBLE DEFAULT NULL COMMENT '관측시간 평균 = e_kwh / (valid_span_s/3600)',     
+  `p_min_kw` DOUBLE DEFAULT NULL,
+  `p_max_kw` DOUBLE DEFAULT NULL,
+  `valid_samples` INT NOT NULL COMMENT '유효 샘플 수',                
+  `valid_span_s` INT NOT NULL COMMENT '관측 커버 시간(초) = last_rec - first_rec (해당 시간 내부)',   
+  `coverage_ratio` DOUBLE DEFAULT NULL COMMENT 'valid_span_s / 3600',        
+  `max_gap_s` INT DEFAULT NULL COMMENT '해당 시간 내부의 최대 공백(초)',   
+  `reset_events` INT NOT NULL COMMENT '시간 내부 음수 Δ 건수',                
+  `note` VARCHAR(200) DEFAULT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`hour`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+CREATE TABLE `t0102001_day` (
+  `day` date NOT NULL,
+  `e_kwh` double NOT NULL COMMENT 'Σ(양수 ΔTotActEng)',
+  `p_avg_kw_24h` double DEFAULT NULL COMMENT '24시간 평균 = e_kwh / 24',
+  `p_avg_kw_obs` double DEFAULT NULL COMMENT '관측시간 평균 kW = e_kwh / (valid_span_s/3600)',
+  `p_min_kw` double DEFAULT NULL,
+  `p_max_kw` double DEFAULT NULL,
+  `coverage_ratio` double DEFAULT NULL COMMENT 'valid_span_s / 86400',
+  `valid_samples` int(11) NOT NULL COMMENT '유효 샘플 수',
+  `valid_span_s` int(11) NOT NULL COMMENT '관측 커버 시간(초) = 마지막Rec - 첫Rec',
+  `max_gap_s` int(11) DEFAULT NULL COMMENT '최대 공백(초)',
+  `reset_events` int(11) NOT NULL COMMENT '음수 Δ(리셋/롤오버) 건수',
+  `note` varchar(200) DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+2. 시간요약 저장 프로시저 작성 (UpSert 방식)
+
+DROP PROCEDURE IF EXISTS yj2503.SummarizeHourEnergy;
+DELIMITER $$
+CREATE PROCEDURE yj2503.`SummarizeHourEnergy`(
+    IN p_src  VARCHAR(64),
+    IN p_hour DATETIME
+)
+BEGIN
+-- 유효 데이터 없으면 시간요약 데이터 작성 안함  
+-- CALL SummarizeHours_OneDate('t0102001', '2025-07-09');
+  SET NAMES utf8 COLLATE utf8_general_ci;
+  SET collation_connection = 'utf8_general_ci';
+
+  SET @p_src := CONVERT(p_src USING utf8) COLLATE utf8_general_ci;
+  SET @dst   := CONCAT(@p_src, '_hour');
+
+  SET @sql := CONCAT(
+  'INSERT INTO ', @dst, '
+     (hour,e_kwh,p_avg_kw_obs,p_avg_kw_60m,p_min_kw,p_max_kw,
+      valid_samples,valid_span_s,coverage_ratio,max_gap_s,reset_events,note)
+   SELECT
+     ', QUOTE(p_hour), ' AS hour,
+     d_agg.e_kwh,
+     CASE WHEN base.valid_span_s>0
+          THEN d_agg.e_kwh/(base.valid_span_s/3600.0) ELSE NULL END AS p_avg_kw_obs,
+     d_agg.e_kwh AS p_avg_kw_60m,
+     base.p_min_kw,
+     base.p_max_kw,
+     base.valid_samples,
+     IFNULL(base.valid_span_s,0) AS valid_span_s,
+     CASE WHEN base.valid_span_s IS NULL THEN NULL ELSE base.valid_span_s/3600.0 END AS coverage_ratio,
+     IFNULL(base.max_gap_s,0) AS max_gap_s,
+     d_agg.reset_events,
+     NULL AS note
+   FROM
+   (
+     SELECT
+       COUNT(*) AS valid_samples,
+       MIN(TotAct) AS p_min_kw,
+       MAX(TotAct) AS p_max_kw,
+       TIMESTAMPDIFF(SECOND, MIN(Rec), MAX(Rec)) AS valid_span_s,
+       IFNULL((
+         SELECT MAX(gap_s) FROM (
+           SELECT
+             TIMESTAMPDIFF(SECOND, @pr, Rec) AS gap_s,
+             @pr := Rec AS _u
+           FROM (
+             SELECT Rec
+             FROM ', @p_src, '
+             WHERE Rec >= ', QUOTE(p_hour), '
+               AND Rec <  DATE_ADD(', QUOTE(p_hour), ', INTERVAL 1 HOUR)
+               AND TotAct IS NOT NULL
+               AND TotActEng IS NOT NULL
+             ORDER BY Rec
+           ) q
+           CROSS JOIN (SELECT @pr := NULL) v2
+         ) gaps
+       ), 0) AS max_gap_s
+     FROM ', @p_src, '
+     WHERE Rec >= ', QUOTE(p_hour), '
+       AND Rec <  DATE_ADD(', QUOTE(p_hour), ', INTERVAL 1 HOUR)
+       AND TotAct IS NOT NULL
+       AND TotActEng IS NOT NULL
+   ) base
+   CROSS JOIN
+   (
+     SELECT
+       IFNULL(SUM(GREATEST(delta_eng,0)),0) AS e_kwh,
+       SUM(CASE WHEN delta_eng < 0 THEN 1 ELSE 0 END) AS reset_events
+     FROM (
+       SELECT
+         t.Rec,
+         t.TotActEng - @prev_eng AS delta_eng,
+         @prev_eng := t.TotActEng AS _u
+       FROM (
+         SELECT Rec, TotActEng
+         FROM ', @p_src, '
+         WHERE Rec >= ', QUOTE(p_hour), '
+           AND Rec <  DATE_ADD(', QUOTE(p_hour), ', INTERVAL 1 HOUR)
+           AND TotActEng IS NOT NULL
+         ORDER BY Rec
+       ) t
+       CROSS JOIN (SELECT @prev_eng := NULL) v
+     ) z
+   ) d_agg
+   WHERE base.valid_samples > 0   -- ★ 데이터가 있을 때만 INSERT
+   ON DUPLICATE KEY UPDATE
+     e_kwh=VALUES(e_kwh),
+     p_avg_kw_obs=VALUES(p_avg_kw_obs),
+     p_avg_kw_60m=VALUES(p_avg_kw_60m),
+     p_min_kw=VALUES(p_min_kw),
+     p_max_kw=VALUES(p_max_kw),
+     valid_samples=VALUES(valid_samples),
+     valid_span_s=VALUES(valid_span_s),
+     coverage_ratio=VALUES(coverage_ratio),
+     max_gap_s=VALUES(max_gap_s),
+     reset_events=VALUES(reset_events),
+     note=VALUES(note),
+     updated_at=CURRENT_TIMESTAMP;'
+  );
+
+  PREPARE stmt FROM @sql;
+  EXECUTE stmt;
+  DEALLOCATE PREPARE stmt;
+END$$
+DELIMITER ;
+
+
+-- 2025-08-28, 오후 1시 데이터를 요약
+CALL yj2503.SummarizeHourEnergy('t0102001', '2025-08-28 13:00:00');
+
+
+3. 한개의 날짜에 대해 SummarizeHourEnergy;를 처리하는 프로시저
+
+DROP PROCEDURE IF EXISTS yj2503.SummarizeHourEnergy_OneDate;
+CREATE PROCEDURE yj2503.`SummarizeHourEnergy_OneDate`(
+    IN p_src VARCHAR(64),   -- 예: 't0102001'
+    IN p_day DATE           -- 예: '2025-08-28'
+)
+BEGIN
+-- 한개의 날짜에 대해 SummarizeHourEnergy;를 처리하는 프로시저
+
+  DECLARE v_h INT DEFAULT 0;
+  DECLARE v_hour DATETIME;
+  DECLARE v_now DATETIME;
+  DECLARE v_today DATE;
+  DECLARE v_now_cut DATETIME;  -- 오늘 날짜의 "현재 정시(내림)" 경계 (예: 10:37 -> 10:00)
+
+  -- 현재 기준 시각과 정시 경계 계산
+  SET v_now = NOW();
+  SET v_today = DATE(v_now);
+  SET v_now_cut = TIMESTAMP(v_today, MAKETIME(HOUR(v_now), 0, 0));
+
+  -- p_day가 미래이면 아무 것도 처리하지 않음
+  IF p_day > v_today THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Future date not allowed';
+  END IF;
+
+  -- 0~23시 반복
+  WHILE v_h < 24 DO
+    SET v_hour = TIMESTAMP(p_day, MAKETIME(v_h, 0, 0));
+
+    /*
+       규칙:
+       - p_day < 오늘: v_hour 전부 처리
+       - p_day = 오늘: v_hour < v_now_cut 인 경우만 처리 (현재 시각의 정시 포함/이상은 스킵)
+    */
+    IF (p_day < v_today) OR (v_hour < v_now_cut) THEN
+      CALL yj2503.SummarizeHourEnergy(p_src, v_hour);
+    END IF;
+
+    SET v_h = v_h + 1;
+  END WHILE;
+END;
+
+
+4. 기간별 SummarizeHourEnergy;를 처리하는 프로시저
+
+DROP PROCEDURE IF EXISTS yj2503.SummarizeHours_ByRange;
+DELIMITER $$
+CREATE PROCEDURE yj2503.`SummarizeHours_ByRange`(
+    IN p_src       VARCHAR(64),  -- 예: 't0102003'
+    IN p_start_day DATE,         -- 예: '2025-07-09'
+    IN p_end_day   DATE          -- 예: CURDATE()
+)
+BEGIN
+  DECLARE v_day DATE;
+
+  -- 유효성 검사: 종료일이 시작일보다 빠른 경우 에러 발생
+  IF p_end_day < p_start_day THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'p_end_day must be >= p_start_day';
+  END IF;
+
+  SET v_day = p_start_day;
+  WHILE v_day <= p_end_day DO
+    CALL yj2503.SummarizeHours_OneDate(p_src, v_day);
+    SET v_day = DATE_ADD(v_day, INTERVAL 1 DAY);
+  END WHILE;
+END$$
+DELIMITER ;
+
+5. Hour Event 작성
+
+DROP EVENT IF EXISTS yj2503.ev_summarize_hour_energy_hourly;
+DELIMITER $$
+CREATE EVENT yj2503.`ev_summarize_hour_energy_hourly`
+    ON SCHEDULE EVERY 1 HOUR
+        STARTS '2025-08-30 00:10:00'
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+BEGIN
+  /* 직전 시각(정각) 계산 */
+  SET @prev_hour := DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 1 HOUR), '%Y-%m-%d %H:00:00');
+
+  /* 필요한 테이블들을 호출 */
+  CALL yj2503.SummarizeHourEnergy('t0102001', @prev_hour);
+  CALL yj2503.SummarizeHourEnergy('t0102002', @prev_hour);
+  CALL yj2503.SummarizeHourEnergy('t0102003', @prev_hour);
+END$$
+DELIMITER ;

@@ -1,0 +1,11 @@
+    FA00.LblToeY.Caption := CurrtoStrF((yElec / 60 * 0.229)
+                                      + (yOil * 0.874)
+                                      + (yGas * 1.019 /1000)
+                                        ,ffnumber, 3);
+
+    FA00.LblCo2Y.Caption := CurrtoStrF((yElec * 0.4747)
+                                      + (yOil * 2.491)
+                                      + (yGas * 2.151 /1000)
+                                        ,ffnumber,3);
+
+9,826kWh * 0.229 * 0.001(단위) = 2.250154 TOE 가 나옵니다.

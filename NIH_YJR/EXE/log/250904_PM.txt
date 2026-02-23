@@ -1,0 +1,7 @@
+﻿2025-09-04 13:07:01 [INFO] MainF: Thread Manager Start
+2025-09-04 13:19:11 [INFO] MainF: Thread Manager Start
+2025-09-04 13:35:24 [INFO] MainF: Thread Manager Start
+2025-09-04 13:36:04 [INFO] MainF: Thread Manager Start
+2025-09-04 14:13:11 [INFO] MainF: Thread Manager Start
+2025-09-04 15:03:42 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-09-04 15:03:43 [INFO] MainF: All DataQueues are empty!

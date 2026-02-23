@@ -384,10 +384,12 @@ begin
           AddLogMessage(WkTtl + ' : Read Failed!! - ' + ErrMsg );
           DbLog(WkTtl, 'Read Failed!! - ' + ErrMsg);
           TagR[i].ERRCNT := TagR[i].ERRCNT + 1;
+
           if TagR[i].ERRCNT >= 3 then begin
             TagR[i].ERRCNT := 0;
             raise Exception.Create(WkTtl + '예외 발생, Thread Restart!!');
           end;
+
         end;
 
         Sleep(DELAY_MS); // 각 요청 후 추가 지연 시간

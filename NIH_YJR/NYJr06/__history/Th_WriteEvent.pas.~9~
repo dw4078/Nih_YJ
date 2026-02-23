@@ -1,0 +1,165 @@
+unit Th_WriteEvent;
+
+interface
+
+uses
+  DtMdl, CommonTypes,
+  System.SysUtils, System.Classes,
+  Uni, Data.DB, MemDS, UniProvider, MySQLUniProvider;
+
+type
+  // 로그 쓰레드: hevent 테이블에 (로컬 -> 항상 시도) (원격 -> 회로차단/짧은 타임아웃으로 시도)
+  TTh_WriteEvent = class(TThread)
+  private
+    FQueue: TLogEventQueue;
+    FConnL, FConnR: TUniConnection;
+    FQryL, FQryR: TUniQuery;
+
+    // 회로차단기(원격 전용)
+    FRemoteFailCount : Integer;
+    FRemoteCoolUntil : TDateTime;
+
+    // 종료 제어
+    FStopRequested: Boolean;
+
+    // 내부 유틸
+    procedure SafeLog(const Tag, Msg: string);
+    procedure BuildLocalConnection;
+    procedure BuildRemoteConnection;
+    procedure PrepareInsertQueries;
+
+    procedure BindParamsAndExec(Q: TUniQuery; const Item: TLogEvent; const ECls: string);
+    function  MapEventClass(const E: TLogEventType): string;
+
+    // 회로차단기 유틸
+    function  RemoteAllowedNow: Boolean;
+    procedure OnRemoteSuccess;
+    procedure OnRemoteFail;
+
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AQueue: TLogEventQueue);
+    destructor Destroy; override;
+
+    procedure TerminateThread; // 외부 종료 요청용
+  end;
+
+implementation
+
+const
+  // 타임아웃/회로차단 파라미
+  LOCAL_CONNECT_TIMEOUT_MS  = 5000;
+  REMOTE_CONNECT_TIMEOUT_MS = 2000;
+
+  LOCAL_CMD_TIMEOUT_MS      = 5000;
+  REMOTE_CMD_TIMEOUT_MS     = 2000;
+
+  REMOTE_FAIL_THRESHOLD     = 3;   // 연속 실패 N회 → 회로 오픈
+  REMOTE_COOLDOWN_SEC       = 30;  // 오픈 후 쿨다운(초)
+
+{ TTh_WriteEvent }
+
+constructor TTh_WriteEvent.Create(AQueue: TLogEventQueue);
+begin
+  inherited Create(True);
+  FreeOnTerminate := False; //True; MainF에서 Waitfor 처리시 False
+  FQueue := AQueue;
+
+  FRemoteFailCount := 0;
+  FRemoteCoolUntil := 0;
+  FStopRequested   := False;
+
+  // 스레드 전용 커넥션/쿼리 구성
+  BuildLocalConnection;
+  BuildRemoteConnection;
+  PrepareInsertQueries;
+end;
+
+destructor TTh_WriteEvent.Destroy;
+begin
+  FreeAndNil(FQryR);
+  FreeAndNil(FQryL);
+  FreeAndNil(FConnR);
+  FreeAndNil(FConnL);
+  inherited;
+end;
+
+procedure TTh_WriteEvent.BuildLocalConnection;
+begin
+  FConnL := TUniConnection.Create(nil);
+  try
+    FConnL.Assign(Dm.Conn1);                  // 설정 복사 (Connected는 복사 안됨)
+    FConnL.Connected := False;
+    FConnL.ConnectTimeout := LOCAL_CONNECT_TIMEOUT_MS div 1000; // UniDAC: 초 단위
+    FConnL.Connect;
+
+    FQryL := TUniQuery.Create(nil);
+    FQryL.Connection := FConnL;
+    FQryL.Options.QueryRecTimeout := LOCAL_CMD_TIMEOUT_MS div 1000;
+  except
+    on E: Exception do
+      SafeLog('WriteEvent', 'Local DB connect fail: ' + E.Message);
+  end;
+end;
+
+
+procedure TTh_WriteEvent.Execute;
+var
+  Item: TLogEvent;
+  eCls: string;
+begin
+  while not Terminated do
+  begin
+    if not FQueue.PopItem(Item) then
+    begin
+      Sleep(50);
+      Continue;
+    end;
+
+    if Item.EventType = etExit then
+      Break;
+
+    if Item.EventType in [etError, etWarning, etInfo] then
+    begin
+      case Item.EventType of
+        etError:   eCls := 'Error';
+        etWarning: eCls := 'Warn';
+        etInfo:    eCls := 'Info';
+        etReport:  eCls := 'Report';
+      end;
+
+      try
+        with FQryL do
+        begin
+          Close;
+          SQL.Text := 'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+                      'VALUES (:evtime, :evcls, :evsrc, :evrem)';
+          ParamByName('evtime').AsDateTime := Item.Timestamp;
+          ParamByName('evcls').AsString := eCls;
+          ParamByName('evsrc').AsString := Item.Source;
+          ParamByName('evrem').AsString := Item.Message;
+          ExecSQL;
+        end;
+
+        with FQryR do
+        begin
+          Close;
+          SQL.Text := 'INSERT INTO hevent (evtime, evcls, evsrc, evrem) ' +
+                      'VALUES (:evtime, :evcls, :evsrc, :evrem)';
+          ParamByName('evtime').AsDateTime := Item.Timestamp;
+          ParamByName('evcls').AsString := eCls;
+          ParamByName('evsrc').AsString := Item.Source;
+          ParamByName('evrem').AsString := Item.Message;
+          ExecSQL;
+        end;
+
+      except
+        on E: Exception do
+          ; // 에러 로깅은 FileLogger로 처리 가능
+      end;
+    end;
+  end;
+end;
+
+end.

@@ -1,0 +1,62 @@
+select * from t0102001 order by rec desc limit 20;
+select * from t0188002 where flow1 < 100  and flow1 <> 0 order by rec;
+
+select * from t0188002 where rec <= '2025-07-10 11:28:01' order by rec;
+update t0188002 set flow1 = null  where rec <= '2025-07-10 11:28:01';
+
+update t0188002 set flow2 = null, flow3 = null, flow4 = null, flow5 = null, 
+aflow1 = null, aflow2 = null, aflow3 = null, aflow4 = null, aflow5 = null 
+where rec <= '2025-07-10 11:28:01';
+
+select max(flow1),max(flow2), max(flow3), max(flow4),max(flow5) from t0188002;
+
+SELECT *
+FROM t0188002
+WHERE flow1 = (SELECT MAX(flow1) FROM t0188002)
+  AND flow2 = (SELECT MAX(flow2) FROM t0188002)
+  AND flow3 = (SELECT MAX(flow3) FROM t0188002)
+  AND flow4 = (SELECT MAX(flow4) FROM t0188002)
+  AND flow5 = (SELECT MAX(flow5) FROM t0188002);
+
+select * from t0188002 where flow2 = 1.03665E+08;
+update t0188002 set flow2 = null where flow2 = 1.03665E+08;
+
+select * from t0188002 where flow3 = 3.18551E+08;
+update t0188002 set flow3 = null where flow3 = 3.18551E+08;
+
+SELECT *
+FROM t0188002
+WHERE flow1 = (SELECT MAX(flow1) FROM t0188002);  
+
+SELECT *
+FROM t0188002
+WHERE flow2 = (SELECT MAX(flow2) FROM t0188002);
+
+SELECT *
+FROM t0188002
+WHERE flow3 = (SELECT MAX(flow3) FROM t0188002);
+
+SELECT *
+FROM t0188002
+WHERE flow4 = (SELECT MAX(flow4) FROM t0188002);
+
+SELECT *
+FROM t0188002
+WHERE flow5 = (SELECT MAX(flow5) FROM t0188002);
+
+
+SELECT * FROM t0188001 WHERE temp1 = 0 order by rec;
+update t0188001 set temp1 = null WHERE temp1 = 0;
+
+SELECT * FROM t0188001 WHERE temp3 = 0 order by rec;
+update t0188001 set temp3 = null WHERE temp3 = 0;
+update t0188001 set temp4 = null WHERE temp4 = 0;
+update t0188001 set temp5 = null WHERE temp5 = 0;
+update t0188001 set temp6 = null WHERE temp6 = 0;
+update t0188001 set temp7 = null WHERE temp7 = 0;
+update t0188001 set temp8 = null WHERE temp8 = 0;
+update t0188001 set temp9 = null WHERE temp9 = 0;
+update t0188001 set temp10 = null WHERE temp10 = 0;
+
+SELECT * FROM t0188002 WHERE ph = 0 order by rec;
+update t0188002 set ph = null WHERE ph = 0;

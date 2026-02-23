@@ -1,0 +1,372 @@
+MySQL 복제로 백업을 맡기고 애플리케이션은 로컬만 쓰기에 대한 자세한 방법을 알고 싶습니다.
+그리고 FLQueTempCapacity := 500; 는 어떤 의미가 있나요? 큐를 500개 까지만 만든다는 의미가 아닌가요?
+
+
+ChatGPT의 말:
+
+13s 동안 생각함
+좋아요—앱은 로컬 DB만 INSERT하고, “백업 서버”는 MySQL 복제로 따라오게 만들면 쓰기 로직을 한 번만 실행해도 되고, 원격 장애가 앱에 거의 영향이 없어서 훨씬 깔끔합니다. 핵심만 단계별로 정리할게요.
+
+1) 복제 방식 선택
+비동기 복제(기본): 가장 간단. Primary(=로컬) → Replica(=백업). 백업이 잠깐 다운돼도 Primary 쓰기는 계속됨.
+
+반동기(세미-동기): 플러그인으로 “최소 1개의 Replica가 받았는지” 확인(커밋 지연 가능). 필요시 옵션.
+
+여기선 비동기 기준으로 설명합니다.
+
+2) 서버 역할
+Primary = 현재 로컬 MySQL (앱이 여기에만 INSERT/UPDATE/DELETE)
+
+Replica = 원격 백업 MySQL (읽기 전용)
+
+3) Primary 설정(my.cnf / my.ini)
+ini
+복사
+편집
+[mysqld]
+server-id = 1                 # 각 서버마다 유니크
+log_bin = mysql-bin           # 바이너리 로그 켜기
+binlog_format = ROW           # 권장(행 기반)
+expire_logs_days = 7          # 로그 보존(운영 정책에 맞게)
+# GTID 사용 시 (5.7/8.0 공통)
+gtid_mode = ON
+enforce_gtid_consistency = ON
+적용 후 재시작.
+
+복제용 계정 생성:
+
+sql
+복사
+편집
+CREATE USER 'repl'@'%' IDENTIFIED BY 'strong_pw';
+GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
+FLUSH PRIVILEGES;
+4) Replica 설정(my.cnf / my.ini)
+ini
+복사
+편집
+[mysqld]
+server-id = 2                 # Primary와 달라야 함
+relay_log = relay-bin
+read_only = ON                # 실수로 쓰기 방지(관리자는 쓸 수 있음)
+super_read_only = ON          # 8.0 권장(5.7은 옵션)
+# GTID 사용 시
+gtid_mode = ON
+enforce_gtid_consistency = ON
+적용 후 재시작.
+
+5) 초기 데이터 동기화(스냅샷)
+방법 A: mysqldump + GTID 자동 위치
+
+Primary에서 일관성 덤프:
+
+bash
+복사
+편집
+mysqldump -u root -p \
+  --single-transaction --routines --events \
+  --triggers --master-data=2 --set-gtid-purged=OFF yj2503 > dump.sql
+--single-transaction : InnoDB 테이블 무정지 일관성 스냅샷
+
+--master-data=2 : 덤프 안에 바이너리 로그 좌표/GTID 힌트 포함
+
+--set-gtid-purged=OFF : 이미 GTID 쓰는 환경에서 안전한 설정
+
+Replica에 복원:
+
+bash
+복사
+편집
+mysql -u root -p yj2503 < dump.sql
+방법 B: 물리 복사(빠름)
+InnoDB 파일을 cold copy 하거나 Percona XtraBackup 같은 핫백업 도구 사용. 운영 경험 없으면 A가 더 간단합니다.
+
+6) 복제 연결(5.7 vs 8.0)
+MySQL 5.7 (문법: CHANGE MASTER TO)
+GTID 기반이면 좌표 대신 자동 위치:
+
+sql
+복사
+편집
+STOP SLAVE;
+CHANGE MASTER TO
+  MASTER_HOST='PRIMARY_IP_OR_HOST',
+  MASTER_USER='repl',
+  MASTER_PASSWORD='strong_pw',
+  MASTER_PORT=3306,
+  MASTER_AUTO_POSITION = 1;
+START SLAVE;
+SHOW SLAVE STATUS\G
+Slave_IO_Running: Yes, Slave_SQL_Running: Yes, Seconds_Behind_Master가 0~작은 값이면 정상.
+
+MySQL 8.0 (신규 문법: CHANGE REPLICATION SOURCE TO)
+sql
+복사
+편집
+STOP REPLICA;
+CHANGE REPLICATION SOURCE TO
+  SOURCE_HOST='PRIMARY_IP_OR_HOST',
+  SOURCE_USER='repl',
+  SOURCE_PASSWORD='strong_pw',
+  SOURCE_PORT=3306,
+  SOURCE_AUTO_POSITION = 1;
+START REPLICA;
+SHOW REPLICA STATUS\G
+7) 앱 측 변경
+쓰기: 무조건 로컬 Primary에만.
+
+읽기: 백업 서버가 단순한 미러라면 읽기도 Primary로 두고, 필요 시 Replica에 읽기 분산(보고서/집계 등) 가능.
+
+Replica에는 read_only 유지(운영 중 수동 변경 금지).
+
+8) 장애/운영 팁
+Replica 장애 시에도 Primary는 영향 없음(비동기).
+
+복구 후 Replica가 자동 catch-up.
+
+모니터링: SHOW [SLAVE|REPLICA] STATUS\G의 지표(특히 Seconds_Behind_Master).
+
+필요 시 반동기(semisync) 플러그인으로 데이터 유실 가능성 더 줄일 수 있음(대신 커밋 지연 가능).
+
+FLQueTempCapacity := 500 의 의미
+이 값은 **큐 “개수”**가 아니라, **큐에 동시에 담을 수 있는 “항목 수(버퍼 용량)”**입니다.
+즉, TThreadedQueue<TTPTemp>.Create(FLQueTempCapacity, 1000, 1000)에서
+
+FLQueTempCapacity = 500 → 최대 500건까지 대기열에 쌓을 수 있음
+
+뒤의 1000, 1000 → PushItem/PopItem 대기 타임아웃(ms)
+
+그래서 “큐를 500개 만든다”는 뜻이 전혀 아니고, 큐 1개의 최대 버퍼 크기가 500이라는 뜻입니다.
+
+용량 설정 가이드
+쓰기 속도 < 수집 속도인 순간이 생기면 큐가 쌓입니다.
+
+최악의 지연 시간 × 초당(분당) 생성량 이상으로 설정하면 안전합니다.
+
+예: 1분에 TTPTemp 1건 생성, DB가 10분 멈출 수 있다면 최소 10 이상.
+
+지금 구조상 5분 주기당 TTPTemp 1건 수준이면 500은 아주 넉넉합니다.
+
+너무 크게 잡아도 문제는 없지만, 가끔 “오류로 계속 밀린다”를 숨겨버릴 수 있으니 큐 길이 모니터링(경고 로그/그래프)은 꼭 유지하세요.
+
+큐 가득 찼을 때 정책을 정하세요: 드롭, 디스크 스필오버(파일로 임시 저장), 블로킹 중 택1. 보통 앱이 멈추지 않게 드롭 또는 스필오버가 실무적입니다.
+
+요약
+복제를 쓰면 앱은 로컬만 쓰기 → 구조 단순·안정. 위 단계대로 Primary/Replica 설정, 덤프 복원, CHANGE MASTER/SOURCE만 하면 끝.
+
+FLQueTempCapacity := 500은 큐 항목 수(버퍼 크기) 의미입니다(큐 개수 아님). 현재 워크로드엔 충분히 넉넉합니다.
+
+운영 중엔 큐 길이·복제 지표만 꾸준히 모니터링하면 됩니다.
+
+
+
+
+
+
+
+
+나의 말:
+Primary / replica 설정에서 한개의 replica에 여러개의 primary 설정이 가능한가요?
+즉 replica에는 10개의 Db가 있고 10개의primary에서 각각의 Db데이터를 replica에 복제하는 개념입니다
+
+
+ChatGPT의 말:
+
+24s 동안 생각함
+네—가능합니다. MySQL은 멀티-소스 복제(Multi-Source Replication) 를 지원해서, 하나의 replica가 여러 Primary(=Source) 로부터 각각의 변경을 채널(channel) 단위로 받아올 수 있어요. 질문처럼 “replica에 10개의 DB가 있고, 10개의 primary가 각자 대응 DB만 복제”도 일반적인 사용 패턴입니다. 
+dev.mysql.com
++1
+
+아래만 지키면 됩니다.
+
+꼭 지켜야 할 핵심 규칙
+채널별 1개의 소스: replica에서 채널을 10개 만들고 각 채널을 서로 다른 primary에 연결합니다. 
+dev.mysql.com
+
+서버 ID 고유: 모든 인스턴스(server-id) 값이 서로 달라야 해요. 
+dev.mysql.com
+
+데이터 집합 충돌 금지: 서로 다른 primary가 같은 스키마/테이블을 동시에 갱신하지 않게 설계하세요(충돌 조정 기능 없음). 보통은 DB 또는 스키마를 완전히 분리합니다. 
+Severalnines
+
+설정 방법(요약)
+1) replica에서 채널 생성(5.7 vs 8.0)
+MySQL 5.7:
+
+sql
+복사
+편집
+STOP SLAVE;
+CHANGE MASTER TO
+  MASTER_HOST='p1.host', MASTER_USER='repl', MASTER_PASSWORD='pw',
+  MASTER_PORT=3306, MASTER_AUTO_POSITION=1
+FOR CHANNEL 'p1';
+START SLAVE FOR CHANNEL 'p1';
+-- p2, p3 ... 반복
+채널마다 FOR CHANNEL '이름'을 붙여 구성합니다. 
+dev.mysql.com
+
+MySQL 8.0(용어가 바뀜):
+
+sql
+복사
+편집
+STOP REPLICA;
+CHANGE REPLICATION SOURCE TO
+  SOURCE_HOST='p1.host', SOURCE_USER='repl', SOURCE_PASSWORD='pw',
+  SOURCE_PORT=3306, SOURCE_AUTO_POSITION=1
+FOR CHANNEL 'p1';
+START REPLICA FOR CHANNEL 'p1';
+red-gate.com
+
+GTID를 쓰면 *_AUTO_POSITION=1로 소스 포지션 관리가 쉬워집니다.
+
+2) 어떤 DB만 복제할지(필터링)
+MySQL 8.0은 채널별 필터 지원 → 각 채널에 해당 DB만 적용 가능:
+
+sql
+복사
+편집
+CHANGE REPLICATION FILTER
+  REPLICATE_DO_DB = (yj2503_a) FOR CHANNEL 'p1';
+CHANGE REPLICATION FILTER
+  REPLICATE_DO_DB = (yj2503_b) FOR CHANNEL 'p2';
+dev.mysql.com
++2
+dev.mysql.com
++2
+
+MySQL 5.7은 필터가 글로벌이라(모든 채널에 공통 적용) 채널별로 다른 규칙을 줄 수 없습니다. 보통
+
+각 primary가 자신 DB만 변경(소스 쪽에서 운영 규칙 또는 binlog-do-db/--replicate-do-db를 “전체 허용 목록”으로 통일),
+
+replica 전역 필터에 10개 DB를 모두 포함
+로 구성합니다. (채널별 정교한 필터링이 필요하면 8.0 사용 권장) 
+dev.mysql.com
++1
+
+3) 리소스/모니터링
+채널마다 I/O 쓰레드/SQL 쓰레드/릴레이 로그가 따로 생깁니다(리소스는 10개 채널만큼 증가). SHOW [SLAVE|REPLICA] STATUS 또는 Performance Schema 뷰로 채널 별 상태를 모니터링하세요. 
+dev.mysql.com
+
+실무 팁
+스키마 격리: 각 primary ↔ replica의 대상 DB 이름을 명확히 분리(충돌 위험 0). 필요 시 8.0의 채널별 필터로 안전장치 추가. 
+dev.mysql.com
+
+ROW binlog 사용 권장: 행 기반이 다중 소스에서 안전합니다. 
+Percona
+
+초기 적재: 각 primary에서 동일 시점 스냅샷을 떠서 replica에 로드 후 채널 시작(각 소스마다 수행).
+
+쓰기 금지: replica는 read_only/super_read_only 유지.
+
+요약
+가능: 하나의 replica가 10개의 primary로부터 각기 다른 DB를 각 채널로 받아오는 멀티-소스 복제를 공식 지원합니다. (5.7/8.0) 
+dev.mysql.com
++1
+
+8.0이면 채널별 필터까지 제공되어 제어가 훨씬 깔끔합니다. 
+dev.mysql.com
+
+단, 동일 테이블을 여러 primary가 갱신하는 구조는 피하세요(충돌 해결 기능 없음). 
+Severalnines
+
+원하시면, 현재 버전(5.7/8.0)에 맞춰 정확한 채널 생성 스크립트(10개 템플릿) + 초기 덤프/복원 절차를 프로젝트 스키마 이름에 맞게 만들어 드릴게요.
+
+
+
+
+
+
+
+
+
+
+
+
+출처
+나의 말:
+STOP SLAVE;
+CHANGE MASTER TO
+  MASTER_HOST='p1.host', MASTER_USER='repl', MASTER_PASSWORD='pw',
+  MASTER_PORT=3306, MASTER_AUTO_POSITION=1
+FOR CHANNEL 'p1';
+START SLAVE FOR CHANNEL 'p1';
+-- 
+에서 host, user, passwrod는 현재 master의 ip, user 명, password를 넣어여 하나요?
+IP가 필요하다면 만일 master 가 공유기를 사용하단면 port forwarding을 해주어야 하나요?
+
+
+ChatGPT의 말:
+네, 맞습니다.
+MASTER_HOST, MASTER_USER, MASTER_PASSWORD, MASTER_PORT 에는 지금 연결하려는 Master(Primary) 서버의 실제 접속 정보가 들어가야 합니다.
+
+1. 각 파라미터 의미
+sql
+복사
+편집
+CHANGE MASTER TO
+  MASTER_HOST='p1.host',        -- Master의 IP나 도메인
+  MASTER_USER='repl',           -- Master에서 생성한 복제 계정
+  MASTER_PASSWORD='pw',         -- 복제 계정 비밀번호
+  MASTER_PORT=3306,             -- Master의 MySQL 포트
+  MASTER_AUTO_POSITION=1        -- GTID 사용 시 필수
+FOR CHANNEL 'p1';
+MASTER_HOST
+
+Master 서버의 공인 IP 또는 DNS 호스트명을 입력합니다.
+
+로컬 네트워크(LAN)라면 사설 IP도 가능.
+
+MASTER_USER / MASTER_PASSWORD
+
+Master 서버에서 GRANT REPLICATION SLAVE 권한을 부여한 계정.
+
+예:
+
+sql
+복사
+편집
+CREATE USER 'repl'@'%' IDENTIFIED BY 'pw';
+GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
+MASTER_PORT
+
+Master 서버의 MySQL 포트 (기본 3306).
+
+2. Master가 공유기를 사용하는 경우
+공유기 외부에서 Replica가 접속해야 한다면:
+
+공유기에서 포트 포워딩을 설정해
+외부의 3306 → 내부 Master 서버의 3306 으로 전달.
+
+MASTER_HOST에는 공유기의 공인 IP 또는 DDNS 주소를 입력.
+
+Master의 my.cnf에서 bind-address를 0.0.0.0 또는 외부에서 접근 가능한 IP로 설정.
+
+방화벽에서 MySQL 포트(3306) 허용.
+
+**같은 내부망(LAN)**이라면:
+
+공유기 설정 없이 Master의 사설 IP(예: 192.168.x.x) 사용 가능.
+
+다만 이 경우 Replica도 같은 네트워크에 있어야 함.
+
+3. 연결 테스트
+변경 후, Replica에서 Master로 접속이 되는지 먼저 확인하세요:
+
+bash
+복사
+편집
+mysql -h MASTER_HOST -u repl -p -P 3306
+연결이 잘 되면 START SLAVE FOR CHANNEL 'p1';로 복제를 시작하면 됩니다.
+
+원하시면 제가 공유기 환경에서 MySQL Master를 외부 Replica에 연결하는 전체 절차를 네트워크 구성도 포함해서 정리해 드릴까요?
+그렇게 하면 포트포워딩, 방화벽, my.cnf 수정까지 한 번에 끝낼 수 있습니다.
+
+
+
+
+
+
+
+

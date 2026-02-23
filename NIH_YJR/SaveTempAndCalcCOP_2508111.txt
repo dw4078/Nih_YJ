@@ -1,0 +1,343 @@
+-- 2 차
+CREATE TABLE IF NOT EXISTS LastTempSnapshot (
+  TblName VARCHAR(255) NOT NULL,
+  LastRec DATETIME NULL,
+
+  -- 직전(보정 후) 값
+  T1  DOUBLE NULL, T2  DOUBLE NULL, T3  DOUBLE NULL, T4  DOUBLE NULL, T5  DOUBLE NULL,
+  T6  DOUBLE NULL, T7  DOUBLE NULL, T8  DOUBLE NULL, T9  DOUBLE NULL, T10 DOUBLE NULL,
+
+  -- 누적 평균/개수 (러닝 평균)
+  Avg1  DOUBLE NULL, Cnt1  BIGINT NULL,
+  Avg2  DOUBLE NULL, Cnt2  BIGINT NULL,
+  Avg3  DOUBLE NULL, Cnt3  BIGINT NULL,
+  Avg4  DOUBLE NULL, Cnt4  BIGINT NULL,
+  Avg5  DOUBLE NULL, Cnt5  BIGINT NULL,
+  Avg6  DOUBLE NULL, Cnt6  BIGINT NULL,
+  Avg7  DOUBLE NULL, Cnt7  BIGINT NULL,
+  Avg8  DOUBLE NULL, Cnt8  BIGINT NULL,
+  Avg9  DOUBLE NULL, Cnt9  BIGINT NULL,
+  Avg10 DOUBLE NULL, Cnt10 BIGINT NULL,
+
+  PRIMARY KEY (TblName)
+);
+
+
+DROP PROCEDURE IF EXISTS yj2503.SaveTempAndCalcCOP;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`SaveTempAndCalcCOP`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+    IN p_TEMP1 FLOAT, IN p_TEMP2 FLOAT, IN p_TEMP3 FLOAT, IN p_TEMP4 FLOAT, IN p_TEMP5 FLOAT,
+    IN p_TEMP6 FLOAT, IN p_TEMP7 FLOAT, IN p_TEMP8 FLOAT, IN p_TEMP9 FLOAT, IN p_TEMP10 FLOAT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    DECLARE v_sql TEXT;
+
+    -- 스냅샷: 직전 보정값
+    DECLARE v_pr1, v_pr2, v_pr3, v_pr4, v_pr5 DOUBLE;
+    DECLARE v_pr6, v_pr7, v_pr8, v_pr9, v_pr10 DOUBLE;
+
+    -- 스냅샷: 평균/개수
+    DECLARE v_avg1, v_avg2, v_avg3, v_avg4, v_avg5 DOUBLE;
+    DECLARE v_avg6, v_avg7, v_avg8, v_avg9, v_avg10 DOUBLE;
+    DECLARE v_cnt1, v_cnt2, v_cnt3, v_cnt4, v_cnt5 BIGINT;
+    DECLARE v_cnt6, v_cnt7, v_cnt8, v_cnt9, v_cnt10 BIGINT;
+
+    -- 최종 보정 결과
+    DECLARE v_new1, v_new2, v_new3, v_new4, v_new5 DOUBLE;
+    DECLARE v_new6, v_new7, v_new8, v_new9, v_new10 DOUBLE;
+
+    DECLARE v_has_snapshot INT DEFAULT 0;
+
+    -- 오류 시 롤백 후 재전파
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    -- 테이블명 검증
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+         WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    START TRANSACTION;
+
+    /* 1) 스냅샷 읽기(행 잠금) */
+    SELECT
+      T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
+      Avg1, Avg2, Avg3, Avg4, Avg5, Avg6, Avg7, Avg8, Avg9, Avg10,
+      Cnt1, Cnt2, Cnt3, Cnt4, Cnt5, Cnt6, Cnt7, Cnt8, Cnt9, Cnt10
+    INTO
+      v_pr1, v_pr2, v_pr3, v_pr4, v_pr5, v_pr6, v_pr7, v_pr8, v_pr9, v_pr10,
+      v_avg1, v_avg2, v_avg3, v_avg4, v_avg5, v_avg6, v_avg7, v_avg8, v_avg9, v_avg10,
+      v_cnt1, v_cnt2, v_cnt3, v_cnt4, v_cnt5, v_cnt6, v_cnt7, v_cnt8, v_cnt9, v_cnt10
+    FROM LastTempSnapshot
+    WHERE TblName = p_TblName
+    FOR UPDATE;
+
+    SET v_has_snapshot = ROW_COUNT();
+
+    /* 2) 스냅샷 없으면: 본 테이블에서 초기화 (Rec < p_Rec) */
+    IF v_has_snapshot = 0 THEN
+      -- (2-1) 직전값
+      SET @sql := CONCAT(
+        'SELECT TEMP1, TEMP2, TEMP3, TEMP4, TEMP5, TEMP6, TEMP7, TEMP8, TEMP9, TEMP10 ',
+        'INTO @pr1, @pr2, @pr3, @pr4, @pr5, @pr6, @pr7, @pr8, @pr9, @pr10 ',
+        'FROM `', p_TblName, '` ',
+        'WHERE Rec < ? ORDER BY Rec DESC LIMIT 1'
+      );
+      PREPARE s_prev FROM @sql;
+      SET @p1 := p_Rec;
+      EXECUTE s_prev USING @p1;
+      DEALLOCATE PREPARE s_prev;
+
+      SET v_pr1=@pr1; SET v_pr2=@pr2; SET v_pr3=@pr3; SET v_pr4=@pr4; SET v_pr5=@pr5;
+      SET v_pr6=@pr6; SET v_pr7=@pr7; SET v_pr8=@pr8; SET v_pr9=@pr9; SET v_pr10=@pr10;
+
+      -- (2-2) 평균/개수 (온도는 음수 허용 → 필터 없음)
+      SET @sql := CONCAT(
+        'SELECT ',
+        'AVG(TEMP1), AVG(TEMP2), AVG(TEMP3), AVG(TEMP4), AVG(TEMP5), ',
+        'AVG(TEMP6), AVG(TEMP7), AVG(TEMP8), AVG(TEMP9), AVG(TEMP10), ',
+        'COUNT(TEMP1), COUNT(TEMP2), COUNT(TEMP3), COUNT(TEMP4), COUNT(TEMP5), ',
+        'COUNT(TEMP6), COUNT(TEMP7), COUNT(TEMP8), COUNT(TEMP9), COUNT(TEMP10) ',
+        'INTO @avg1,@avg2,@avg3,@avg4,@avg5, @avg6,@avg7,@avg8,@avg9,@avg10, ',
+             '@cnt1,@cnt2,@cnt3,@cnt4,@cnt5, @cnt6,@cnt7,@cnt8,@cnt9,@cnt10 ',
+        'FROM `', p_TblName, '` WHERE Rec < ?'
+      );
+      PREPARE s_avg FROM @sql;
+      SET @p2 := p_Rec;
+      EXECUTE s_avg USING @p2;
+      DEALLOCATE PREPARE s_avg;
+
+      SET v_avg1=@avg1; SET v_avg2=@avg2; SET v_avg3=@avg3; SET v_avg4=@avg4; SET v_avg5=@avg5;
+      SET v_avg6=@avg6; SET v_avg7=@avg7; SET v_avg8=@avg8; SET v_avg9=@avg9; SET v_avg10=@avg10;
+
+      SET v_cnt1=@cnt1; SET v_cnt2=@cnt2; SET v_cnt3=@cnt3; SET v_cnt4=@cnt4; SET v_cnt5=@cnt5;
+      SET v_cnt6=@cnt6; SET v_cnt7=@cnt7; SET v_cnt8=@cnt8; SET v_cnt9=@cnt9; SET v_cnt10=@cnt10;
+    END IF;
+
+    /* 3) 보정 규칙 적용
+          - NULL → 직전값
+          - |값| > 5×|평균| → 직전값 (평균이 NULL이면 스킵)
+          - 그 외 → 현재값
+          (직전값도 NULL일 수 있음 → 그 경우 현재값 그대로 남음)
+    */
+    SET v_new1  = CASE WHEN p_TEMP1 IS NULL THEN v_pr1
+                       WHEN v_avg1 IS NOT NULL AND ABS(p_TEMP1)  > 5*ABS(v_avg1)  THEN v_pr1
+                       ELSE p_TEMP1 END;
+    SET v_new2  = CASE WHEN p_TEMP2 IS NULL THEN v_pr2
+                       WHEN v_avg2 IS NOT NULL AND ABS(p_TEMP2)  > 5*ABS(v_avg2)  THEN v_pr2
+                       ELSE p_TEMP2 END;
+    SET v_new3  = CASE WHEN p_TEMP3 IS NULL THEN v_pr3
+                       WHEN v_avg3 IS NOT NULL AND ABS(p_TEMP3)  > 5*ABS(v_avg3)  THEN v_pr3
+                       ELSE p_TEMP3 END;
+    SET v_new4  = CASE WHEN p_TEMP4 IS NULL THEN v_pr4
+                       WHEN v_avg4 IS NOT NULL AND ABS(p_TEMP4)  > 5*ABS(v_avg4)  THEN v_pr4
+                       ELSE p_TEMP4 END;
+    SET v_new5  = CASE WHEN p_TEMP5 IS NULL THEN v_pr5
+                       WHEN v_avg5 IS NOT NULL AND ABS(p_TEMP5)  > 5*ABS(v_avg5)  THEN v_pr5
+                       ELSE p_TEMP5 END;
+    SET v_new6  = CASE WHEN p_TEMP6 IS NULL THEN v_pr6
+                       WHEN v_avg6 IS NOT NULL AND ABS(p_TEMP6)  > 5*ABS(v_avg6)  THEN v_pr6
+                       ELSE p_TEMP6 END;
+    SET v_new7  = CASE WHEN p_TEMP7 IS NULL THEN v_pr7
+                       WHEN v_avg7 IS NOT NULL AND ABS(p_TEMP7)  > 5*ABS(v_avg7)  THEN v_pr7
+                       ELSE p_TEMP7 END;
+    SET v_new8  = CASE WHEN p_TEMP8 IS NULL THEN v_pr8
+                       WHEN v_avg8 IS NOT NULL AND ABS(p_TEMP8)  > 5*ABS(v_avg8)  THEN v_pr8
+                       ELSE p_TEMP8 END;
+    SET v_new9  = CASE WHEN p_TEMP9 IS NULL THEN v_pr9
+                       WHEN v_avg9 IS NOT NULL AND ABS(p_TEMP9)  > 5*ABS(v_avg9)  THEN v_pr9
+                       ELSE p_TEMP9 END;
+    SET v_new10 = CASE WHEN p_TEMP10 IS NULL THEN v_pr10
+                       WHEN v_avg10 IS NOT NULL AND ABS(p_TEMP10) > 5*ABS(v_avg10) THEN v_pr10
+                       ELSE p_TEMP10 END;
+
+    /* 4) 본 테이블 INSERT (동적 테이블명) */
+    SET v_sql = CONCAT(
+      'INSERT INTO `', p_TblName, '` ',
+      '(Rec, TEMP1, TEMP2, TEMP3, TEMP4, TEMP5, TEMP6, TEMP7, TEMP8, TEMP9, TEMP10) ',
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+
+    SET @p_Rec = p_Rec;
+    SET @i1=v_new1;  SET @i2=v_new2;  SET @i3=v_new3;  SET @i4=v_new4;  SET @i5=v_new5;
+    SET @i6=v_new6;  SET @i7=v_new7;  SET @i8=v_new8;  SET @i9=v_new9;  SET @i10=v_new10;
+
+    SET @sql := v_sql;
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+      @p_Rec, @i1, @i2, @i3, @i4, @i5, @i6, @i7, @i8, @i9, @i10;
+    DEALLOCATE PREPARE stmt;
+
+    /* 5) 평균 러닝 업데이트 (NULL은 미반영) */
+    SET v_cnt1 = IFNULL(v_cnt1,0) + IF(v_new1  IS NULL, 0, 1);
+    SET v_cnt2 = IFNULL(v_cnt2,0) + IF(v_new2  IS NULL, 0, 1);
+    SET v_cnt3 = IFNULL(v_cnt3,0) + IF(v_new3  IS NULL, 0, 1);
+    SET v_cnt4 = IFNULL(v_cnt4,0) + IF(v_new4  IS NULL, 0, 1);
+    SET v_cnt5 = IFNULL(v_cnt5,0) + IF(v_new5  IS NULL, 0, 1);
+    SET v_cnt6 = IFNULL(v_cnt6,0) + IF(v_new6  IS NULL, 0, 1);
+    SET v_cnt7 = IFNULL(v_cnt7,0) + IF(v_new7  IS NULL, 0, 1);
+    SET v_cnt8 = IFNULL(v_cnt8,0) + IF(v_new8  IS NULL, 0, 1);
+    SET v_cnt9 = IFNULL(v_cnt9,0) + IF(v_new9  IS NULL, 0, 1);
+    SET v_cnt10= IFNULL(v_cnt10,0)+ IF(v_new10 IS NULL, 0, 1);
+
+    SET v_avg1  = CASE WHEN v_new1  IS NULL THEN v_avg1
+                       WHEN v_avg1  IS NULL OR v_cnt1 = 1 THEN v_new1
+                       ELSE ((v_avg1  * (v_cnt1-1))  + v_new1 ) / v_cnt1 END;
+    SET v_avg2  = CASE WHEN v_new2  IS NULL THEN v_avg2
+                       WHEN v_avg2  IS NULL OR v_cnt2 = 1 THEN v_new2
+                       ELSE ((v_avg2  * (v_cnt2-1))  + v_new2 ) / v_cnt2 END;
+    SET v_avg3  = CASE WHEN v_new3  IS NULL THEN v_avg3
+                       WHEN v_avg3  IS NULL OR v_cnt3 = 1 THEN v_new3
+                       ELSE ((v_avg3  * (v_cnt3-1))  + v_new3 ) / v_cnt3 END;
+    SET v_avg4  = CASE WHEN v_new4  IS NULL THEN v_avg4
+                       WHEN v_avg4  IS NULL OR v_cnt4 = 1 THEN v_new4
+                       ELSE ((v_avg4  * (v_cnt4-1))  + v_new4 ) / v_cnt4 END;
+    SET v_avg5  = CASE WHEN v_new5  IS NULL THEN v_avg5
+                       WHEN v_avg5  IS NULL OR v_cnt5 = 1 THEN v_new5
+                       ELSE ((v_avg5  * (v_cnt5-1))  + v_new5 ) / v_cnt5 END;
+    SET v_avg6  = CASE WHEN v_new6  IS NULL THEN v_avg6
+                       WHEN v_avg6  IS NULL OR v_cnt6 = 1 THEN v_new6
+                       ELSE ((v_avg6  * (v_cnt6-1))  + v_new6 ) / v_cnt6 END;
+    SET v_avg7  = CASE WHEN v_new7  IS NULL THEN v_avg7
+                       WHEN v_avg7  IS NULL OR v_cnt7 = 1 THEN v_new7
+                       ELSE ((v_avg7  * (v_cnt7-1))  + v_new7 ) / v_cnt7 END;
+    SET v_avg8  = CASE WHEN v_new8  IS NULL THEN v_avg8
+                       WHEN v_avg8  IS NULL OR v_cnt8 = 1 THEN v_new8
+                       ELSE ((v_avg8  * (v_cnt8-1))  + v_new8 ) / v_cnt8 END;
+    SET v_avg9  = CASE WHEN v_new9  IS NULL THEN v_avg9
+                       WHEN v_avg9  IS NULL OR v_cnt9 = 1 THEN v_new9
+                       ELSE ((v_avg9  * (v_cnt9-1))  + v_new9 ) / v_cnt9 END;
+    SET v_avg10 = CASE WHEN v_new10 IS NULL THEN v_avg10
+                       WHEN v_avg10 IS NULL OR v_cnt10= 1 THEN v_new10
+                       ELSE ((v_avg10 * (v_cnt10-1)) + v_new10) / v_cnt10 END;
+
+    /* 6) 스냅샷 갱신 */
+    INSERT INTO LastTempSnapshot
+      (TblName, LastRec,
+       T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
+       Avg1,Avg2,Avg3,Avg4,Avg5,Avg6,Avg7,Avg8,Avg9,Avg10,
+       Cnt1,Cnt2,Cnt3,Cnt4,Cnt5,Cnt6,Cnt7,Cnt8,Cnt9,Cnt10)
+    VALUES
+      (p_TblName, p_Rec,
+       v_new1,v_new2,v_new3,v_new4,v_new5,v_new6,v_new7,v_new8,v_new9,v_new10,
+       v_avg1,v_avg2,v_avg3,v_avg4,v_avg5,v_avg6,v_avg7,v_avg8,v_avg9,v_avg10,
+       v_cnt1,v_cnt2,v_cnt3,v_cnt4,v_cnt5,v_cnt6,v_cnt7,v_cnt8,v_cnt9,v_cnt10)
+    ON DUPLICATE KEY UPDATE
+      LastRec = VALUES(LastRec),
+      T1=VALUES(T1),T2=VALUES(T2),T3=VALUES(T3),T4=VALUES(T4),T5=VALUES(T5),
+      T6=VALUES(T6),T7=VALUES(T7),T8=VALUES(T8),T9=VALUES(T9),T10=VALUES(T10),
+      Avg1=VALUES(Avg1),Avg2=VALUES(Avg2),Avg3=VALUES(Avg3),Avg4=VALUES(Avg4),Avg5=VALUES(Avg5),
+      Avg6=VALUES(Avg6),Avg7=VALUES(Avg7),Avg8=VALUES(Avg8),Avg9=VALUES(Avg9),Avg10=VALUES(Avg10),
+      Cnt1=VALUES(Cnt1),Cnt2=VALUES(Cnt2),Cnt3=VALUES(Cnt3),Cnt4=VALUES(Cnt4),Cnt5=VALUES(Cnt5),
+      Cnt6=VALUES(Cnt6),Cnt7=VALUES(Cnt7),Cnt8=VALUES(Cnt8),Cnt9=VALUES(Cnt9),Cnt10=VALUES(Cnt10);
+
+    /* 7) COP 계산 */
+    CALL Calc_Heat_COP_ByRec(p_Rec);
+
+    COMMIT;
+END$$
+
+DELIMITER ;
+
+
+
+
+-- 1 차
+DROP PROCEDURE IF EXISTS yj2503.SaveTempAndCalcCOP;
+CREATE PROCEDURE yj2503.`SaveTempAndCalcCOP`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+    IN p_TEMP1 FLOAT,
+    IN p_TEMP2 FLOAT,
+    IN p_TEMP3 FLOAT,
+    IN p_TEMP4 FLOAT,
+    IN p_TEMP5 FLOAT,
+    IN p_TEMP6 FLOAT,
+    IN p_TEMP7 FLOAT,
+    IN p_TEMP8 FLOAT,
+    IN p_TEMP9 FLOAT,
+    IN p_TEMP10 FLOAT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    DECLARE v_sql TEXT;
+
+    -- 오류 시 롤백 후 예외 재전파
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    -- 1) 테이블명 검증 (비어있음/형식/존재)
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+
+    -- 현재 연결의 기본 DB에서만 검사
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    -- 2) 동적 INSERT SQL (스키마 접두어 없음 → 현재 DB 사용)
+    SET v_sql = CONCAT(
+        'INSERT INTO `', p_TblName, '` ',
+        '(Rec, TEMP1, TEMP2, TEMP3, TEMP4, TEMP5, TEMP6, TEMP7, TEMP8, TEMP9, TEMP10) ',
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+
+    START TRANSACTION;
+
+    -- 3) 바인딩 값 (Delphi에서 NaN→NULL로 전달 가정)
+    SET @p_Rec    = p_Rec;
+    SET @p_TEMP1  = p_TEMP1;
+    SET @p_TEMP2  = p_TEMP2;
+    SET @p_TEMP3  = p_TEMP3;
+    SET @p_TEMP4  = p_TEMP4;
+    SET @p_TEMP5  = p_TEMP5;
+    SET @p_TEMP6  = p_TEMP6;
+    SET @p_TEMP7  = p_TEMP7;
+    SET @p_TEMP8  = p_TEMP8;
+    SET @p_TEMP9  = p_TEMP9;
+    SET @p_TEMP10 = p_TEMP10;
+
+    -- PREPARE는 사용자 변수(@sql)에서만 가능
+    SET @sql := v_sql;
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+        @p_Rec, @p_TEMP1, @p_TEMP2, @p_TEMP3, @p_TEMP4,
+        @p_TEMP5, @p_TEMP6, @p_TEMP7, @p_TEMP8, @p_TEMP9, @p_TEMP10;
+    DEALLOCATE PREPARE stmt;
+
+    -- 4) COP 계산 (현재 DB의 동일 이름 프로시저를 호출)
+    CALL Calc_Heat_COP_ByRec(p_Rec);
+
+    COMMIT;
+END;

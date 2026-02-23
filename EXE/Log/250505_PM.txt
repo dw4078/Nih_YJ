@@ -1,0 +1,2 @@
+﻿2025-05-05 18:21:15 [INFO] Start Data Gethering Process..
+2025-05-05 18:22:33 [INFO] Start Data Gethering Process..

@@ -1,0 +1,573 @@
+<3상 유효전력 계산법(일주월)>
+
+위와 같이 만들어진 t0102003_day 테이블의 데이터에서 
+오늘을 기준으로 하루단위의 평균전력/에너지 를 금일/전주/전월/전년 의 데이터를 구하여 막대 챠트로 표시하고자 합니다.
+
+또한 주간단위  평균전력/에너지 를 금주/전주/전월/전년의 데이터를 구하고, 마찬가지로 
+월간 단위의 데이터를  금월/전월/전년의 구하여 막대 챠트로 표시하고자 합니다.
+
+ChatGPT의 말:
+41s 동안 생각함
+
+좋아요. t0102003_day에서 막대 차트용으로 바로 쓸 수 있는 일/주/월 집계 SQL을 드릴게요.
+(정책: 관측시간 평균 = SUM(e_kwh) / (SUM(valid_span_s)/3600))
+
+1) 일 단위: 금일/전주/전월/전년 (4개 막대)
+-- 기준일
+SET @today := CURRENT_DATE;
+
+SELECT lbl, day, e_kwh, p_avg_obs_kw
+FROM (
+  SELECT '금일' AS lbl, day, e_kwh, p_avg_obs_kw
+  FROM t0102003_day WHERE day = @today
+
+  UNION ALL
+  SELECT '전주' AS lbl, day, e_kwh, p_avg_obs_kw
+  FROM t0102003_day WHERE day = DATE_SUB(@today, INTERVAL 7 DAY)
+
+  UNION ALL
+  SELECT '전월' AS lbl, day, e_kwh, p_avg_obs_kw
+  FROM t0102003_day WHERE day = DATE_SUB(@today, INTERVAL 1 MONTH)
+
+  UNION ALL
+  SELECT '전년' AS lbl, day, e_kwh, p_avg_obs_kw
+  FROM t0102003_day WHERE day = DATE_SUB(@today, INTERVAL 1 YEAR)
+) x;
+
+
+설명: 전주/전월/전년은 동일한 날짜 기준 비교입니다. 
+(존재하지 않으면 결과가 비어 있을 수 있으니 UI에서 0 처리 또는 회색 표시 권장)
+
+2) 주 단위: 금주/전주/전월/전년 (4개 막대)
+
+주 정의: 월요일~일요일
+
+전월/전년은 “해당 앵커일(@today-1달 / -1년)이 속한 주”로 비교합니다.
+
+-- 주 경계 계산
+SET @today := CURRENT_DATE;
+SET @wk_start := DATE_SUB(@today, INTERVAL WEEKDAY(@today) DAY);
+SET @wk_end   := DATE_ADD(@wk_start, INTERVAL 7 DAY);
+
+-- 각 비교 주의 시작일
+SET @wk_start_prev := DATE_SUB(@wk_start, INTERVAL 7 DAY);
+SET @wk_start_m1   := DATE_SUB(DATE_SUB(@today, INTERVAL 1 MONTH), INTERVAL WEEKDAY(DATE_SUB(@today, INTERVAL 1 MONTH)) DAY);
+SET @wk_start_y1   := DATE_SUB(DATE_SUB(@today, INTERVAL 1 YEAR ), INTERVAL WEEKDAY(DATE_SUB(@today, INTERVAL 1 YEAR )) DAY);
+
+SELECT lbl, period_start, e_kwh, 
+       CASE WHEN valid_sec>0 THEN e_kwh/(valid_sec/3600.0) ELSE NULL END AS p_avg_obs_kw
+FROM (
+  SELECT '금주' AS lbl, @wk_start AS period_start,
+         SUM(e_kwh) AS e_kwh, SUM(valid_span_s) AS valid_sec
+  FROM t0102003_day WHERE day >= @wk_start AND day < @wk_end
+
+  UNION ALL
+  SELECT '전주', @wk_start_prev,
+         SUM(e_kwh), SUM(valid_span_s)
+  FROM t0102003_day WHERE day >= @wk_start_prev AND day < DATE_ADD(@wk_start_prev, INTERVAL 7 DAY)
+
+  UNION ALL
+  SELECT '전월', @wk_start_m1,
+         SUM(e_kwh), SUM(valid_span_s)
+  FROM t0102003_day WHERE day >= @wk_start_m1 AND day < DATE_ADD(@wk_start_m1, INTERVAL 7 DAY)
+
+  UNION ALL
+  SELECT '전년', @wk_start_y1,
+         SUM(e_kwh), SUM(valid_span_s)
+  FROM t0102003_day WHERE day >= @wk_start_y1 AND day < DATE_ADD(@wk_start_y1, INTERVAL 7 DAY)
+) w;
+
+3) 월 단위: 금월/전월/전년 (3개 막대)
+-- 월 경계
+SET @today := CURRENT_DATE;
+SET @m0     := DATE_FORMAT(@today, '%Y-%m-01');                -- 금월 1일
+SET @m1     := DATE_SUB(@m0, INTERVAL 1 MONTH);                -- 전월 1일
+SET @m0_end := DATE_ADD(@m0, INTERVAL 1 MONTH);                -- 금월 다음달 1일
+SET @y1     := DATE_SUB(@m0, INTERVAL 1 YEAR);                 -- 전년 동일월 1일
+SET @y1_end := DATE_ADD(@y1, INTERVAL 1 MONTH);
+
+SELECT lbl, period_first_day, e_kwh,
+       CASE WHEN valid_sec>0 THEN e_kwh/(valid_sec/3600.0) ELSE NULL END AS p_avg_obs_kw
+FROM (
+  SELECT '금월' AS lbl, @m0 AS period_first_day,
+         SUM(e_kwh) AS e_kwh, SUM(valid_span_s) AS valid_sec
+  FROM t0102003_day WHERE day >= @m0 AND day < @m0_end
+
+  UNION ALL
+  SELECT '전월', @m1,
+         SUM(e_kwh), SUM(valid_span_s)
+  FROM t0102003_day WHERE day >= @m1 AND day < @m0
+
+  UNION ALL
+  SELECT '전년', @y1,
+         SUM(e_kwh), SUM(valid_span_s)
+  FROM t0102003_day WHERE day >= @y1 AND day < @y1_end
+) m;
+
+차트 팁
+
+에너지 막대: e_kwh
+
+평균전력 막대: 위 쿼리의 p_avg_obs_kw (관측시간 가중 평균)
+
+결측으로 valid_sec=0이면 p_avg_obs_kw가 NULL이 될 수 있으니 UI에서 0 또는 “N/A” 처리하세요.
+
+주/월 집계는 일요약 합산이라 매우 빠릅니다.
+
+필요하시면 위 3개 쿼리를 VIEW로 만들어(예: v_day_4bars, v_week_4bars, v_month_3bars) 델파이에서 SELECT * FROM ...만 호출해도 되게 정리해드릴게요.
+
+나의 말:
+위의 코드를 델파이에서 처리할수도 있지 않을까요?
+
+ChatGPT의 말:
+9s 동안 생각함
+
+가능합니다! 두 가지 방식이 있어요.
+
+A) SQL 집계를 델파이에서 호출(권장: 간단·빠름)
+
+이미 드린 SQL을 TUniQuery로 실행해서 결과를 BarSeries에 넣는 방식입니다.
+
+uses System.SysUtils, System.DateUtils, VclTee.Chart, VCLTee.Series, DBAccess, Uni;
+
+type
+  TBarItem = record
+    LabelTxt: string;
+    E_kWh   : Double;
+    P_kW    : Double; // 관측시간 평균
+  end;
+
+procedure FillBars_Daily(const Conn: TUniConnection; const Chart: TChart);
+const
+  SQL_DAY =
+    'SET @today := CURRENT_DATE;' + sLineBreak +
+    'SELECT lbl, day, e_kwh, p_avg_obs_kw FROM (' + sLineBreak +
+    '  SELECT ''금일'' AS lbl, day, e_kwh, p_avg_obs_kw FROM t0102003_day WHERE day = @today' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전주'', day, e_kwh, p_avg_obs_kw FROM t0102003_day WHERE day = DATE_SUB(@today, INTERVAL 7 DAY)' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전월'', day, e_kwh, p_avg_obs_kw FROM t0102003_day WHERE day = DATE_SUB(@today, INTERVAL 1 MONTH)' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전년'', day, e_kwh, p_avg_obs_kw FROM t0102003_day WHERE day = DATE_SUB(@today, INTERVAL 1 YEAR)' + sLineBreak +
+    ') x;';
+var
+  Q: TUniQuery;
+  S_E, S_P: TBarSeries;
+  lbl: string;
+  e, p: Double;
+begin
+  Chart.FreeAllSeries;
+  S_E := TBarSeries.Create(Chart); S_E.Title := 'Energy (kWh)'; Chart.AddSeries(S_E);
+  S_P := TBarSeries.Create(Chart); S_P.Title := 'Avg Power (kW)'; Chart.AddSeries(S_P);
+
+  Q := TUniQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    // 여러 문장을 허용하려면 UniDAC에서 CommandSeparator나 Options를 확인(보통 ; 가능)
+    Q.SQL.Text := SQL_DAY;
+    Q.Execute;           // SET @today
+    Q.NextResultSet;     // SELECT 결과셋으로 이동
+
+    while not Q.Eof do
+    begin
+      lbl := Q.FieldByName('lbl').AsString;
+      e   := Q.FieldByName('e_kwh').AsFloat;
+      p   := Q.FieldByName('p_avg_obs_kw').AsFloat;  // NULL이면 0으로 처리
+      if Q.FieldByName('p_avg_obs_kw').IsNull then p := 0;
+
+      S_E.AddY(e, lbl);
+      S_P.AddY(p, lbl);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+
+주/월도 같은 패턴으로 만듭니다 (앞서 드린 SQL을 그대로 넣기).
+
+procedure FillBars_Weekly(const Conn: TUniConnection; const Chart: TChart);
+const
+  SQL_WEEK =
+    'SET @today := CURRENT_DATE;' + sLineBreak +
+    'SET @wk_start := DATE_SUB(@today, INTERVAL WEEKDAY(@today) DAY);' + sLineBreak +
+    'SET @wk_end   := DATE_ADD(@wk_start, INTERVAL 7 DAY);' + sLineBreak +
+    'SET @wk_start_prev := DATE_SUB(@wk_start, INTERVAL 7 DAY);' + sLineBreak +
+    'SET @wk_start_m1   := DATE_SUB(DATE_SUB(@today, INTERVAL 1 MONTH), INTERVAL WEEKDAY(DATE_SUB(@today, INTERVAL 1 MONTH)) DAY);' + sLineBreak +
+    'SET @wk_start_y1   := DATE_SUB(DATE_SUB(@today, INTERVAL 1 YEAR ), INTERVAL WEEKDAY(DATE_SUB(@today, INTERVAL 1 YEAR )) DAY);' + sLineBreak +
+    'SELECT lbl, period_start, e_kwh,' + sLineBreak +
+    '       CASE WHEN valid_sec>0 THEN e_kwh/(valid_sec/3600.0) ELSE NULL END AS p_avg_obs_kw' + sLineBreak +
+    'FROM (' + sLineBreak +
+    '  SELECT ''금주'' AS lbl, @wk_start AS period_start, SUM(e_kwh) AS e_kwh, SUM(valid_span_s) AS valid_sec' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @wk_start AND day < @wk_end' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전주'', @wk_start_prev, SUM(e_kwh), SUM(valid_span_s)' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @wk_start_prev AND day < DATE_ADD(@wk_start_prev, INTERVAL 7 DAY)' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전월'', @wk_start_m1, SUM(e_kwh), SUM(valid_span_s)' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @wk_start_m1 AND day < DATE_ADD(@wk_start_m1, INTERVAL 7 DAY)' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전년'', @wk_start_y1, SUM(e_kwh), SUM(valid_span_s)' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @wk_start_y1 AND day < DATE_ADD(@wk_start_y1, INTERVAL 7 DAY)' + sLineBreak +
+    ') w;';
+begin
+  // Chart 초기화/실행/시리즈 추가는 FillBars_Daily와 동일하게 작성
+end;
+
+procedure FillBars_Monthly(const Conn: TUniConnection; const Chart: TChart);
+const
+  SQL_MONTH =
+    'SET @today := CURRENT_DATE;' + sLineBreak +
+    'SET @m0     := DATE_FORMAT(@today, ''%Y-%m-01'');' + sLineBreak +
+    'SET @m1     := DATE_SUB(@m0, INTERVAL 1 MONTH);' + sLineBreak +
+    'SET @m0_end := DATE_ADD(@m0, INTERVAL 1 MONTH);' + sLineBreak +
+    'SET @y1     := DATE_SUB(@m0, INTERVAL 1 YEAR);' + sLineBreak +
+    'SET @y1_end := DATE_ADD(@y1, INTERVAL 1 MONTH);' + sLineBreak +
+    'SELECT lbl, period_first_day, e_kwh,' + sLineBreak +
+    '       CASE WHEN valid_sec>0 THEN e_kwh/(valid_sec/3600.0) ELSE NULL END AS p_avg_obs_kw' + sLineBreak +
+    'FROM (' + sLineBreak +
+    '  SELECT ''금월'' AS lbl, @m0 AS period_first_day, SUM(e_kwh), SUM(valid_span_s)' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @m0 AND day < @m0_end' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전월'', @m1, SUM(e_kwh), SUM(valid_span_s)' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @m1 AND day < @m0' + sLineBreak +
+    '  UNION ALL ' +
+    '  SELECT ''전년'', @y1, SUM(e_kwh), SUM(valid_span_s)' + sLineBreak +
+    '    FROM t0102003_day WHERE day >= @y1 AND day < @y1_end' + sLineBreak +
+    ') m;';
+begin
+  // Chart 초기화/실행/시리즈 추가는 FillBars_Daily와 동일하게 작성
+end;
+
+
+UniDAC에서 한 TUniQuery에 여러 SQL문을 보낼 때는 DB 옵션에 따라 Execute 후 NextResultSet 호출이 필요합니다(위 예처럼). 
+만약 드라이버 설정상 허용 안 되면, SET ... 들을 개별 ExecSQL 하고 마지막 SELECT만 Open 하세요.
+
+B) 순수 델파이에서 집계
+
+t0102003_day를 기간별로 SELECT 한 뒤, 델파이에서 그룹핑/합계를 계산할 수도 있어요.
+
+type
+  TDayRow = record
+    Day  : TDate;
+    E    : Double;   // e_kwh
+    Span : Integer;  // valid_span_s
+  end;
+
+procedure CalcWeekBar(const Rows: TArray<TDayRow>; const StartDay: TDate; var E, P: Double);
+var
+  i: Integer; sumE: Double; sumSec: Int64;
+begin
+  sumE := 0; sumSec := 0;
+  for i := 0 to High(Rows) do
+    if (Rows[i].Day >= StartDay) and (Rows[i].Day < IncDay(StartDay, 7)) then
+    begin
+      sumE   := sumE + Rows[i].E;
+      sumSec := sumSec + Rows[i].Span;
+    end;
+  E := sumE;
+  if sumSec > 0 then P := sumE / (sumSec / 3600.0) else P := 0;
+end;
+
+
+장점: SQL 단순, 클라이언트에서 유연하게 가공.
+
+단점: 데이터 양이 많을수록 메모리/CPU 부담. (일요약이라면 보통 문제 없음)
+
+차트 바인딩 팁
+
+시리즈 2개(에너지/평균전력)를 만들어 같은 X라벨에 AddY.
+
+Chart.Legend.Visible := True;
+
+S_E.Marks.Visible := False; S_P.Marks.Visible := False;
+
+범례/축 제목: Chart.LeftAxis.Title.Caption := 'kWh / kW';
+
+원하시면 위 세 개 함수(일/주/월)를 완성된 델파이 유닛으로 정리해서 드릴게요.
+
+나의 말:
+네
+ChatGPT의 말:
+
+좋습니다! 델파이(VCL, TeeChart, UniDAC)에서 t0102003_day를 바로 읽어 일/주/월 막대차트로 그리는 완성 유닛을 드립니다.
+(특징: 날짜 계산을 델파이에서 처리 → 복잡한 SET 문/세션 변수 없이 단일 SELECT로 동작, COALESCE로 NULL→0 처리)
+
+uEnergyBars.pas (완성본)
+unit uEnergyBars;
+
+interface
+
+uses
+  System.SysUtils, System.DateUtils, VclTee.Chart, VCLTee.Series,
+  DBAccess, Uni;
+
+type
+  TEnergyBars = class
+  public
+    // AnchorDate=0이면 오늘(CURRENT_DATE) 기준
+    class procedure FillBars_Daily  (Conn: TUniConnection; Chart: TChart;
+      const DayTable: string = 't0102003_day'; AnchorDate: TDate = 0);
+
+    class procedure FillBars_Weekly (Conn: TUniConnection; Chart: TChart;
+      const DayTable: string = 't0102003_day'; AnchorDate: TDate = 0);
+
+    class procedure FillBars_Monthly(Conn: TUniConnection; Chart: TChart;
+      const DayTable: string = 't0102003_day'; AnchorDate: TDate = 0);
+  end;
+
+implementation
+
+{ 내부 유틸 }
+
+function MondayOf(const D: TDate): TDate;
+var w: Integer;
+begin
+  // Delphi 기본 StartOfTheWeek는 지역설정 영향이 있어, 월요일 고정 계산
+  w := DayOfTheWeek(D);   // 1=Monday .. 7=Sunday
+  Result := IncDay(D, -(w-1));
+end;
+
+procedure PrepareChartBars(Chart: TChart; out S_Energy, S_Power: TBarSeries);
+begin
+  Chart.FreeAllSeries;
+  S_Energy := TBarSeries.Create(Chart);
+  S_Power  := TBarSeries.Create(Chart);
+
+  S_Energy.Title := 'Energy (kWh)';
+  S_Power.Title  := 'Avg Power (kW)';
+
+  Chart.AddSeries(S_Energy);
+  Chart.AddSeries(S_Power);
+
+  // 보기 좋게 약간 간격
+  S_Energy.Marks.Visible := False;
+  S_Power.Marks.Visible  := False;
+
+  Chart.Legend.Visible := True;
+  Chart.LeftAxis.Title.Caption  := 'kWh / kW';
+  Chart.BottomAxis.Title.Caption := '';
+end;
+
+{ =====================  일 단위  ===================== }
+
+class procedure TEnergyBars.FillBars_Daily(Conn: TUniConnection; Chart: TChart;
+  const DayTable: string; AnchorDate: TDate);
+const
+  SQL_DAY =
+    // 동일 날짜 기반 4개 비교 (금일/전주/전월/전년)
+    'SELECT lbl, day, COALESCE(e_kwh,0) AS e_kwh, COALESCE(p_avg_obs_kw,0) AS p_avg_obs_kw ' + sLineBreak +
+    'FROM (' + sLineBreak +
+    '  SELECT ''금일'' AS lbl, day, e_kwh, p_avg_obs_kw FROM %s WHERE day = :D0 ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전주'', day, e_kwh, p_avg_obs_kw FROM %s WHERE day = :D7 ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전월'', day, e_kwh, p_avg_obs_kw FROM %s WHERE day = :DM1 ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전년'', day, e_kwh, p_avg_obs_kw FROM %s WHERE day = :DY1 ' + sLineBreak +
+    ') x;';
+var
+  Q: TUniQuery;
+  S_E, S_P: TBarSeries;
+  today: TDate;
+begin
+  if AnchorDate = 0 then
+    today := Date // 로컬 오늘(자정 기준)
+  else
+    today := AnchorDate;
+
+  PrepareChartBars(Chart, S_E, S_P);
+
+  Q := TUniQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    Q.SQL.Text := Format(SQL_DAY, [DayTable, DayTable, DayTable, DayTable]);
+
+    Q.ParamByName('D0').AsDate  := today;
+    Q.ParamByName('D7').AsDate  := IncDay(today, -7);
+    Q.ParamByName('DM1').AsDate := IncMonth(today, -1);
+    Q.ParamByName('DY1').AsDate := IncYear(today, -1);
+
+    Q.Open;
+    while not Q.Eof do
+    begin
+      S_E.AddY(Q.FieldByName('e_kwh').AsFloat,       Q.FieldByName('lbl').AsString);
+      S_P.AddY(Q.FieldByName('p_avg_obs_kw').AsFloat, Q.FieldByName('lbl').AsString);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ =====================  주 단위  ===================== }
+
+class procedure TEnergyBars.FillBars_Weekly(Conn: TUniConnection; Chart: TChart;
+  const DayTable: string; AnchorDate: TDate);
+const
+  SQL_WEEK =
+    'SELECT lbl, COALESCE(e_kwh,0) AS e_kwh, ' + sLineBreak +
+    '       CASE WHEN COALESCE(valid_sec,0)>0 THEN e_kwh/(valid_sec/3600.0) ELSE 0 END AS p_avg_obs_kw ' + sLineBreak +
+    'FROM (' + sLineBreak +
+    '  SELECT ''금주'' AS lbl,' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :W0  AND day < :W0e) AS e_kwh,' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :W0  AND day < :W0e) AS valid_sec ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전주'',' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :W1  AND day < :W1e),' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :W1 AND day < :W1e) ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전월'',' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :WM AND day < :WMe),' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :WM AND day < :WMe) ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전년'',' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :WY AND day < :WYe),' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :WY AND day < :WYe) ' + sLineBreak +
+    ') w;';
+var
+  Q: TUniQuery;
+  S_E, S_P: TBarSeries;
+  today, wk0, wk0e, wk1, wk1e, wkm, wkme, wky, wkye, m1Anchor, y1Anchor: TDate;
+begin
+  if AnchorDate = 0 then
+    today := Date
+  else
+    today := AnchorDate;
+
+  // 주 경계: 월요일 시작
+  wk0  := MondayOf(today);
+  wk0e := IncDay(wk0, 7);
+
+  // 전주
+  wk1  := IncDay(wk0, -7);
+  wk1e := IncDay(wk1, 7);
+
+  // "전월"에 해당하는 앵커일의 주(월요일~일요일)
+  m1Anchor := IncMonth(today, -1);
+  wkm  := MondayOf(m1Anchor);
+  wkme := IncDay(wkm, 7);
+
+  // "전년" 앵커일의 주
+  y1Anchor := IncYear(today, -1);
+  wky  := MondayOf(y1Anchor);
+  wkye := IncDay(wky, 7);
+
+  PrepareChartBars(Chart, S_E, S_P);
+
+  Q := TUniQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    Q.SQL.Text := Format(SQL_WEEK, [DayTable, DayTable, DayTable, DayTable,
+                                    DayTable, DayTable, DayTable, DayTable]);
+
+    Q.ParamByName('W0').AsDate  := wk0;   Q.ParamByName('W0e').AsDate := wk0e;
+    Q.ParamByName('W1').AsDate  := wk1;   Q.ParamByName('W1e').AsDate := wk1e;
+    Q.ParamByName('WM').AsDate  := wkm;   Q.ParamByName('WMe').AsDate := wkme;
+    Q.ParamByName('WY').AsDate  := wky;   Q.ParamByName('WYe').AsDate := wkye;
+
+    Q.Open;
+    while not Q.Eof do
+    begin
+      S_E.AddY(Q.FieldByName('e_kwh').AsFloat,       Q.Fields[0].AsString);
+      S_P.AddY(Q.FieldByName('p_avg_obs_kw').AsFloat, Q.Fields[0].AsString);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ =====================  월 단위  ===================== }
+
+class procedure TEnergyBars.FillBars_Monthly(Conn: TUniConnection; Chart: TChart;
+  const DayTable: string; AnchorDate: TDate);
+const
+  SQL_MONTH =
+    'SELECT lbl, COALESCE(e_kwh,0) AS e_kwh, ' + sLineBreak +
+    '       CASE WHEN COALESCE(valid_sec,0)>0 THEN e_kwh/(valid_sec/3600.0) ELSE 0 END AS p_avg_obs_kw ' + sLineBreak +
+    'FROM (' + sLineBreak +
+    '  SELECT ''금월'' AS lbl,' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :M0  AND day < :M0e) AS e_kwh,' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :M0  AND day < :M0e) AS valid_sec ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전월'',' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :M1  AND day < :M0),' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :M1  AND day < :M0) ' + sLineBreak +
+    '  UNION ALL ' + sLineBreak +
+    '  SELECT ''전년'',' + sLineBreak +
+    '         (SELECT COALESCE(SUM(e_kwh),0) FROM %s WHERE day >= :Y1  AND day < :Y1e),' + sLineBreak +
+    '         (SELECT COALESCE(SUM(valid_span_s),0) FROM %s WHERE day >= :Y1  AND day < :Y1e) ' + sLineBreak +
+    ') m;';
+var
+  Q: TUniQuery;
+  S_E, S_P: TBarSeries;
+  today, m0, m1, m0e, y1, y1e: TDate;
+begin
+  if AnchorDate = 0 then
+    today := Date
+  else
+    today := AnchorDate;
+
+  // 월 경계
+  m0  := EncodeDate(YearOf(today), MonthOf(today), 1);
+  m1  := IncMonth(m0, -1);
+  m0e := IncMonth(m0,  1);
+  y1  := IncYear(m0,  -1);
+  y1e := IncMonth(y1,  1);
+
+  PrepareChartBars(Chart, S_E, S_P);
+
+  Q := TUniQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    Q.SQL.Text := Format(SQL_MONTH, [DayTable, DayTable, DayTable, DayTable, DayTable, DayTable]);
+
+    Q.ParamByName('M0').AsDate  := m0;   Q.ParamByName('M0e').AsDate := m0e;
+    Q.ParamByName('M1').AsDate  := m1;
+    Q.ParamByName('Y1').AsDate  := y1;   Q.ParamByName('Y1e').AsDate := y1e;
+
+    Q.Open;
+    while not Q.Eof do
+    begin
+      S_E.AddY(Q.FieldByName('e_kwh').AsFloat,       Q.Fields[0].AsString);
+      S_P.AddY(Q.FieldByName('p_avg_obs_kw').AsFloat, Q.Fields[0].AsString);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+end.
+
+사용 예 (Form 코드)
+uses uEnergyBars;
+
+procedure TForm1.BtnDailyClick(Sender: TObject);
+begin
+  TEnergyBars.FillBars_Daily(UniConnection1, Chart1, 't0102003_day');  // 오늘 기준
+end;
+
+procedure TForm1.BtnWeeklyClick(Sender: TObject);
+begin
+  TEnergyBars.FillBars_Weekly(UniConnection1, Chart1, 't0102003_day');
+end;
+
+procedure TForm1.BtnMonthlyClick(Sender: TObject);
+begin
+  TEnergyBars.FillBars_Monthly(UniConnection1, Chart1, 't0102003_day');
+end;
+
+구현 포인트
+
+날짜 계산을 델파이에서 수행 → SQL은 파라미터 바인딩만 사용 → 콜레이션 문제 회피.
+
+COALESCE 로 NULL을 0 처리하여 막대가 비지 않도록.
+
+주간은 월요일~일요일을 기준으로 비교(요구에 맞게 수정 가능).
+
+평균전력은 관측시간 가중 평균: SUM(e_kwh) / (SUM(valid_span_s)/3600.0).
+
+원하시면 이 유닛에 차트 스타일(축 포맷, 데이터 라벨, 툴팁) 도 함께 다듬어 드릴게요.

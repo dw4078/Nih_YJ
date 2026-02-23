@@ -1,0 +1,101 @@
+DROP PROCEDURE IF EXISTS yj2503.Fix_Energy_With_Prev_OnDate;
+CREATE PROCEDURE yj2503.`Fix_Energy_With_Prev_OnDate`(IN input_date DATE, IN table_name VARCHAR(50))
+BEGIN
+    DECLARE done INT DEFAULT FALSE;
+    DECLARE v_rec TIMESTAMP;
+    DECLARE v_tot_act_eng, v_tot_rec_eng, v_tot_app_eng FLOAT;
+    DECLARE prev_tot_act_eng, prev_tot_rec_eng, prev_tot_app_eng FLOAT;
+    DECLARE first_record BOOLEAN DEFAULT TRUE;
+
+    -- 동적 SQL을 위한 변수
+    DECLARE sql_query TEXT;
+
+    -- 커서 선언 (동적 SQL로 처리)
+    DECLARE cur CURSOR FOR
+        SELECT Rec, TotActEng, TotRecEng, TotAppEng
+        FROM t0102001
+        WHERE DATE(Rec) = input_date
+        ORDER BY Rec;
+
+    -- 커서 종료 조건
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    -- 변수 초기화
+    SET prev_tot_act_eng = 0;
+    SET prev_tot_rec_eng = 0;
+    SET prev_tot_app_eng = 0;
+
+    -- 테이블명 유효성 검사
+    IF table_name NOT IN ('t0102001', 't0102002', 't0102003') THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid table name. Must be t0102001, t0102002, or t0102003.';
+    END IF;
+
+    -- 동적 SQL로 커서 쿼리 생성
+    SET @sql_query = CONCAT('
+        DECLARE cur CURSOR FOR
+        SELECT Rec, TotActEng, TotRecEng, TotAppEng
+        FROM ', table_name, '
+        WHERE DATE(Rec) = ?', '
+        ORDER BY Rec
+    ');
+
+    -- 동적 SQL 준비 및 실행
+    PREPARE stmt FROM @sql_query;
+    SET @input_date = input_date;
+    EXECUTE stmt USING @input_date;
+    DEALLOCATE PREPARE stmt;
+
+    -- 커서 열기
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_rec, v_tot_act_eng, v_tot_rec_eng, v_tot_app_eng;
+
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- 첫 번째 레코드 처리
+        IF first_record THEN
+            -- NULL 값은 0으로 초기화
+            SET v_tot_act_eng = IFNULL(v_tot_act_eng, 0);
+            SET v_tot_rec_eng = IFNULL(v_tot_rec_eng, 0);
+            SET v_tot_app_eng = IFNULL(v_tot_app_eng, 0);
+
+            SET first_record = FALSE;
+        ELSE
+            -- TotActEng, TotRecEng, TotAppEng 처리 (누적 값)
+            SET v_tot_act_eng = IF(v_tot_act_eng IS NULL OR v_tot_act_eng < prev_tot_act_eng, 
+                                  prev_tot_act_eng, v_tot_act_eng);
+            SET v_tot_rec_eng = IF(v_tot_rec_eng IS NULL OR v_tot_rec_eng < prev_tot_rec_eng, 
+                                  prev_tot_rec_eng, v_tot_rec_eng);
+            SET v_tot_app_eng = IF(v_tot_app_eng IS NULL OR v_tot_app_eng < prev_tot_app_eng, 
+                                  prev_tot_app_eng, v_tot_app_eng);
+        END IF;
+
+        -- 레코드 업데이트 (동적 SQL)
+        SET @sql_update = CONCAT('
+            UPDATE ', table_name, '
+            SET TotActEng = ?,
+                TotRecEng = ?,
+                TotAppEng = ?
+            WHERE Rec = ?
+        ');
+        PREPARE stmt FROM @sql_update;
+        SET @v_tot_act_eng = v_tot_act_eng;
+        SET @v_tot_rec_eng = v_tot_rec_eng;
+        SET @v_tot_app_eng = v_tot_app_eng;
+        SET @v_rec = v_rec;
+        EXECUTE stmt USING @v_tot_act_eng, @v_tot_rec_eng, @v_tot_app_eng, @v_rec;
+        DEALLOCATE PREPARE stmt;
+
+        -- 직전 값 저장
+        SET prev_tot_act_eng = v_tot_act_eng;
+        SET prev_tot_rec_eng = v_tot_rec_eng;
+        SET prev_tot_app_eng = v_tot_app_eng;
+    END LOOP;
+
+    -- 커서 닫기
+    CLOSE cur;
+END;

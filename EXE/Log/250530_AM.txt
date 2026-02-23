@@ -1,0 +1,32 @@
+﻿2025-05-30 08:15:14 [INFO] 스레드 매니저 시작됨
+2025-05-30 08:15:14 [REPORT] Cycle started - 08:15:14
+2025-05-30 08:15:16 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-30 08:15:19 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-30 08:15:19 [ERROR] Local Db Event record error
+2025-05-30 08:15:19 [ERROR] Remote Db Event record error
+2025-05-30 08:15:19 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-30 08:15:21 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-30 08:15:24 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-30 08:15:24 [ERROR] Local Db Event record error
+2025-05-30 08:15:24 [ERROR] Remote Db Event record error
+2025-05-30 08:15:24 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-30 08:15:26 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-30 08:15:29 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-30 08:15:29 [ERROR] Local Db Event record error
+2025-05-30 08:15:29 [ERROR] Remote Db Event record error
+2025-05-30 08:15:29 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-30 08:15:29 [REPORT] [172.30.1.86][ID=31] Info.IsAvailable=True
+2025-05-30 08:15:29 [REPORT] Target Table : 
+2025-05-30 08:15:29 [ERROR] Local Db Event record error
+2025-05-30 08:15:29 [ERROR] Remote Db Event record error
+2025-05-30 08:15:29 [ERROR] Local Db Event record error
+2025-05-30 08:15:29 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-30 08:15:29 [ERROR] Remote Db Event record error
+2025-05-30 08:15:29 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-30 08:15:29 [REPORT] Target Table : 
+2025-05-30 08:15:29 [ERROR] Local Db Event record error
+2025-05-30 08:15:29 [REPORT] Target Table : 
+2025-05-30 08:15:29 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-30 08:15:29 [ERROR] Remote Db Event record error
+2025-05-30 08:15:29 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-30 08:15:32 [INFO] 스레드 매니저 종료됨

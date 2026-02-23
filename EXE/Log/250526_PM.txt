@@ -1,0 +1,233 @@
+﻿2025-05-26 12:35:22 [INFO] Start Data Gathering Process..
+2025-05-26 12:36:13 [INFO] Start Data Gathering Process..
+2025-05-26 12:36:47 [INFO] Start Data Gathering Process..
+2025-05-26 12:38:32 [INFO] Start Data Gathering Process..
+2025-05-26 12:39:12 [INFO] Start Data Gathering Process..
+2025-05-26 12:39:18 [INFO] Start Data Gathering Process..
+2025-05-26 12:40:15 [INFO] Start Data Gathering Process..
+2025-05-26 12:44:34 [INFO] Start Data Gathering Process..
+2025-05-26 13:13:35 [INFO] Start Data Gathering Process..
+2025-05-26 13:16:12 [INFO] Start Data Gathering Process..
+2025-05-26 13:17:26 [INFO] Start Data Gathering Process..
+2025-05-26 13:18:05 [INFO] Start Data Gathering Process..
+2025-05-26 13:18:59 [INFO] Start Data Gathering Process..
+2025-05-26 13:19:57 [INFO] Start Data Gathering Process..
+2025-05-26 13:24:17 [INFO] Start Data Gathering Process..
+2025-05-26 13:37:11 [INFO] Start Data Gathering Process..
+2025-05-26 13:38:09 [INFO] Start Data Gathering Process..
+2025-05-26 13:45:18 [INFO] Start Data Gathering Process..
+2025-05-26 13:57:47 [INFO] Start Data Gathering Process..
+2025-05-26 13:58:34 [INFO] Start Data Gathering Process..
+2025-05-26 14:00:24 [INFO] Start Data Gathering Process..
+2025-05-26 14:01:28 [INFO] Start Data Gathering Process..
+2025-05-26 14:05:09 [INFO] Start Data Gathering Process..
+2025-05-26 14:07:17 [INFO] Start Data Gathering Process..
+2025-05-26 14:27:12 [INFO] Start Data Gathering Process..
+2025-05-26 14:40:02 [INFO] Start Data Gathering Process..
+2025-05-26 14:42:03 [INFO] Start Data Gathering Process..
+2025-05-26 14:45:47 [INFO] Start Data Gathering Process..
+2025-05-26 14:47:23 [INFO] Start Data Gathering Process..
+2025-05-26 14:48:18 [INFO] Start Data Gathering Process..
+2025-05-26 15:26:24 [INFO] Start Data Gathering Process..
+2025-05-26 15:26:53 [INFO] Start Data Gathering Process..
+2025-05-26 15:27:34 [INFO] Start Data Gathering Process..
+2025-05-26 15:27:56 [INFO] Start Data Gathering Process..
+2025-05-26 15:40:47 [INFO] Start Data Gathering Process..
+2025-05-26 15:47:13 [INFO] Start Data Gathering Process..
+2025-05-26 15:56:04 [INFO] Start Data Gathering Process..
+2025-05-26 15:57:02 [INFO] Start Data Gathering Process..
+2025-05-26 15:58:37 [INFO] Start Data Gathering Process..
+2025-05-26 16:09:10 [INFO] Start Data Gathering Process..
+2025-05-26 16:09:58 [INFO] Start Data Gathering Process..
+2025-05-26 16:11:39 [INFO] Start Data Gathering Process..
+2025-05-26 16:12:34 [INFO] Start Data Gathering Process..
+2025-05-26 16:18:35 [INFO] Start Data Gathering Process..
+2025-05-26 16:19:19 [INFO] Start Data Gathering Process..
+2025-05-26 20:03:58 [INFO] Start Data Gathering Process..
+2025-05-26 20:04:29 [INFO] Start Data Gathering Process..
+2025-05-26 20:07:18 [INFO] Start Data Gathering Process..
+2025-05-26 20:07:51 [INFO] 스레드 매니저 시작됨
+2025-05-26 20:07:51 [INFO] Cycle started - 20:07:51
+2025-05-26 20:07:54 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-26 20:07:54 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-26 20:07:54 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:07:54 [INFO] LQueElec size 0
+2025-05-26 20:07:54 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:07:54 [INFO] LQueElec size 0
+2025-05-26 20:07:54 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-26 20:07:55 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-26 20:07:55 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:07:55 [INFO] LQueElec size 1
+2025-05-26 20:07:55 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:07:55 [INFO] LQueElec size 0
+2025-05-26 20:07:55 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-26 20:07:56 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-26 20:07:56 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-26 20:07:56 [INFO] Cycle started - 20:07:51
+2025-05-26 20:07:56 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:07:56 [INFO] LQueElec size 0
+2025-05-26 20:07:56 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:07:56 [INFO] LQueElec size 0
+2025-05-26 20:07:56 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.90 
+2025-05-26 20:07:57 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 24.40 
+2025-05-26 20:07:57 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-26 20:07:57 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-26 20:07:57 [INFO] Cycle started - 20:07:51
+2025-05-26 20:07:57 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.10 
+2025-05-26 20:07:57 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 25.30 
+2025-05-26 20:07:57 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-26 20:07:57 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-26 20:07:57 [INFO] Cycle started - 20:07:51
+2025-05-26 20:07:58 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-26 20:07:58 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-26 20:07:58 [INFO] Target Table : t0188002
+2025-05-26 20:07:58 [INFO] Target Table : t0188001
+2025-05-26 20:07:58 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:07:58 [INFO] LQueFlow size 1
+2025-05-26 20:07:58 [INFO] Target Table : t0188002
+2025-05-26 20:07:58 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:07:58 [INFO] LQueTemp size 0
+2025-05-26 20:07:58 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:07:58 [INFO] LQueFlow size 0
+2025-05-26 20:07:58 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:07:58 [INFO] LQueTemp size 0
+2025-05-26 20:09:51 [INFO] Cycle started - 20:09:51
+2025-05-26 20:09:52 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-26 20:09:52 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-26 20:09:52 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-26 20:09:53 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-26 20:09:53 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-26 20:09:53 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-26 20:09:53 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-26 20:09:53 [INFO] Cycle started - 20:09:51
+2025-05-26 20:09:54 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.70 
+2025-05-26 20:09:54 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-26 20:09:54 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-26 20:09:54 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-26 20:09:54 [INFO] Cycle started - 20:09:51
+2025-05-26 20:09:55 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-26 20:09:55 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 25.10 
+2025-05-26 20:09:55 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-26 20:09:55 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-26 20:09:55 [INFO] Cycle started - 20:09:51
+2025-05-26 20:09:55 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-26 20:09:55 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-26 20:09:52 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:09:52 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:09:56 [INFO] LQueElec size 2
+2025-05-26 20:09:56 [INFO] LQueElec size 2
+2025-05-26 20:09:56 [INFO] Target Table : t0188002
+2025-05-26 20:09:56 [INFO] Target Table : t0188001
+2025-05-26 20:09:56 [INFO] Target Table : t0188001
+2025-05-26 20:09:56 [INFO] Target Table : t0188002
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:09:56 [INFO] LQueTemp size 0
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:09:56 [INFO] LQueFlow size 0
+2025-05-26 20:09:56 [INFO] LQueTemp size 0
+2025-05-26 20:09:56 [INFO] LQueFlow size 0
+2025-05-26 20:09:56 [INFO] LQueElec size 1
+2025-05-26 20:09:56 [INFO] LQueElec size 1
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:09:56 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:09:56 [INFO] LQueElec size 0
+2025-05-26 20:09:56 [INFO] LQueElec size 0
+2025-05-26 20:11:51 [INFO] Cycle started - 20:11:51
+2025-05-26 20:11:52 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-26 20:11:52 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-26 20:11:52 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:11:52 [INFO] LQueElec size 0
+2025-05-26 20:11:52 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:11:52 [INFO] LQueElec size 0
+2025-05-26 20:11:52 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-26 20:11:53 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-26 20:11:53 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:11:53 [INFO] LQueElec size 0
+2025-05-26 20:11:53 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:11:53 [INFO] LQueElec size 0
+2025-05-26 20:11:53 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-26 20:11:53 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-26 20:11:53 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-26 20:11:53 [INFO] Cycle started - 20:11:51
+2025-05-26 20:11:53 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:11:53 [INFO] LQueElec size 0
+2025-05-26 20:11:53 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:11:53 [INFO] LQueElec size 0
+2025-05-26 20:11:54 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.70 
+2025-05-26 20:11:54 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 24.10 
+2025-05-26 20:11:54 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-26 20:11:54 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-26 20:11:54 [INFO] Cycle started - 20:11:51
+2025-05-26 20:11:54 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-26 20:11:55 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.90 
+2025-05-26 20:11:55 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-26 20:11:55 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-26 20:11:55 [INFO] Cycle started - 20:11:51
+2025-05-26 20:11:55 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-26 20:11:55 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-26 20:11:55 [INFO] Target Table : t0188002
+2025-05-26 20:11:55 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:11:55 [INFO] LQueFlow size 0
+2025-05-26 20:11:55 [INFO] Target Table : t0188001
+2025-05-26 20:11:55 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:11:55 [INFO] LQueTemp size 0
+2025-05-26 20:11:55 [INFO] Target Table : t0188002
+2025-05-26 20:11:55 [INFO] Target Table : t0188001
+2025-05-26 20:11:55 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:11:55 [INFO] LQueFlow size 0
+2025-05-26 20:11:55 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:11:55 [INFO] LQueTemp size 0
+2025-05-26 20:13:51 [INFO] Cycle started - 20:13:51
+2025-05-26 20:13:52 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-26 20:13:52 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-26 20:13:52 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:13:52 [INFO] LQueElec size 0
+2025-05-26 20:13:52 [INFO] DB 저장 성공 - t0102001
+2025-05-26 20:13:52 [INFO] LQueElec size 0
+2025-05-26 20:13:52 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-26 20:13:53 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-26 20:13:53 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:13:53 [INFO] LQueElec size 0
+2025-05-26 20:13:53 [INFO] DB 저장 성공 - t0102002
+2025-05-26 20:13:53 [INFO] LQueElec size 0
+2025-05-26 20:13:53 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-26 20:13:53 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:13:53 [INFO] LQueElec size 0
+2025-05-26 20:13:53 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-26 20:13:53 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-26 20:13:53 [INFO] Cycle started - 20:13:51
+2025-05-26 20:13:53 [INFO] DB 저장 성공 - t0102003
+2025-05-26 20:13:53 [INFO] LQueElec size 0
+2025-05-26 20:13:54 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.70 
+2025-05-26 20:13:54 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 24.00 
+2025-05-26 20:13:54 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-26 20:13:54 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-26 20:13:54 [INFO] Cycle started - 20:13:51
+2025-05-26 20:13:54 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-26 20:13:55 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.80 
+2025-05-26 20:13:55 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-26 20:13:55 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-26 20:13:55 [INFO] Cycle started - 20:13:51
+2025-05-26 20:13:55 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-26 20:13:55 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-26 20:13:55 [INFO] Target Table : t0188002
+2025-05-26 20:13:55 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:13:55 [INFO] LQueFlow size 0
+2025-05-26 20:13:55 [INFO] Target Table : t0188001
+2025-05-26 20:13:55 [INFO] Target Table : t0188001
+2025-05-26 20:13:55 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:13:55 [INFO] LQueTemp size 0
+2025-05-26 20:13:55 [INFO] DB 저장 성공 - t0188002
+2025-05-26 20:13:55 [INFO] LQueFlow size 0
+2025-05-26 20:13:55 [INFO] DB 저장 성공 - t0188001
+2025-05-26 20:13:55 [INFO] LQueTemp size 0
+2025-05-26 20:14:21 [INFO] 스레드 매니저 종료됨
+2025-05-26 20:24:37 [INFO] Start Data Gathering Process..
+2025-05-26 20:24:54 [ERROR] All Data Deleted!!
+2025-05-26 20:33:16 [INFO] Start Data Gathering Process..
+2025-05-26 20:33:29 [ERROR] All Remote Data Deleted!!
+2025-05-26 20:36:53 [INFO] Start Data Gathering Process..

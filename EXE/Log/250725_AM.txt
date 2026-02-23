@@ -1,0 +1,143 @@
+﻿2025-07-25 06:09:24 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 06:09:27 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 06:09:27 [INFO] MainF: All DataQueues are empty!
+2025-07-25 06:41:59 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 06:42:02 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 06:42:08 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 06:42:08 [INFO] MainF: All DataQueues are empty!
+2025-07-25 07:25:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 07:25:51 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 07:25:52 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:12:56 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:12:59 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:12:59 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:15:45 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:15:49 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:15:49 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:17:17 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:17:18 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:17:18 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:18:48 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:18:55 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:18:55 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:21:52 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:21:54 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:21:54 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:22:04 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:22:06 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:22:06 [INFO] MainF: All DataQueues are empty!
+2025-07-25 08:43:32 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 08:43:35 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 08:43:35 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:02:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:02:52 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:02:52 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:14:57 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:14:59 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:15:00 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:24:27 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:24:28 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:24:28 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:33:40 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:33:42 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:33:42 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:35:31 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:35:34 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:35:34 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:44:42 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:44:44 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:44:44 [INFO] MainF: All DataQueues are empty!
+2025-07-25 09:57:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:57:54 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 09:57:59 [INFO] MainF: Thread Manager Start
+2025-07-25 09:57:59 [INFO] Manager: Cycle started :Start: 2025-07-25 09:57:59, Next: 2025-07-25 10:02:59, Interval: 300000 ms
+2025-07-25 09:58:02 [ERROR] ElecWorker: Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-07-25 09:58:06 [ERROR] ElecWorker: Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-07-25 09:58:06 [ERROR] ElecWorker: Sensor [전체전력] connection failed after 2 retries
+2025-07-25 09:58:06 [ERROR] ElecWorker: Sensor [전체전력] connection failed
+2025-07-25 09:58:09 [ERROR] ElecWorker: Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-07-25 09:58:13 [ERROR] ElecWorker: Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-07-25 09:58:13 [ERROR] ElecWorker: Sensor [열풍기] connection failed after 2 retries
+2025-07-25 09:58:13 [ERROR] ElecWorker: Sensor [열풍기] connection failed
+2025-07-25 09:58:16 [ERROR] ElecWorker: Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-07-25 09:58:20 [ERROR] ElecWorker: Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-07-25 09:58:20 [ERROR] ElecWorker: Sensor [히트펌프] connection failed after 2 retries
+2025-07-25 09:58:20 [ERROR] ElecWorker: Sensor [히트펌프] connection failed
+2025-07-25 09:58:20 [ERROR] ElecWorker: [172.30.1.86] Network marked as unavailable [Retry=1]
+2025-07-25 09:58:23 [ERROR] TempWorker: Sensor [온도센서1] Connection failed [1/2] - Connect timed out.
+2025-07-25 09:58:27 [ERROR] TempWorker: Sensor [온도센서1] Connection failed [2/2] - Connect timed out.
+2025-07-25 09:58:27 [ERROR] TempWorker: Sensor [온도센서1] Connection failed after 2 retries
+2025-07-25 09:58:27 [ERROR] TempWorker: Sensor [온도센서1] connection failed
+2025-07-25 09:58:31 [ERROR] TempWorker: Sensor [온도센서2] Connection failed [1/2] - Connect timed out.
+2025-07-25 09:58:34 [ERROR] TempWorker: Sensor [온도센서2] Connection failed [2/2] - Connect timed out.
+2025-07-25 09:58:34 [ERROR] TempWorker: Sensor [온도센서2] Connection failed after 2 retries
+2025-07-25 09:58:34 [ERROR] TempWorker: Sensor [온도센서2] connection failed
+2025-07-25 09:58:38 [ERROR] TempWorker: Sensor [유량센서1] Connection failed [1/2] - Connect timed out.
+2025-07-25 09:58:45 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 09:58:45 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 09:58:56 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 09:58:56 [INFO] MainF: All DataQueues are empty!
+2025-07-25 10:00:19 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 10:00:20 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 10:00:31 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 10:00:31 [INFO] MainF: All DataQueues are empty!
+2025-07-25 10:00:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 10:00:52 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 10:01:30 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 10:01:32 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 10:02:15 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 10:02:15 [INFO] MainF: All DataQueues are empty!
+2025-07-25 10:37:32 [ERROR] MainF: Application Exception:  - #42S02Table 'yj2503.henent' doesn't exist
+2025-07-25 10:38:33 [ERROR] MainF: Application Exception:  - MemTblEvt: MemTable doesn't have data.
+2025-07-25 10:39:28 [ERROR] MainF: Application Exception:  - MemTblEvt: MemTable doesn't have data.
+2025-07-25 10:44:33 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 10:44:36 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 10:44:36 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:05:43 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:05:44 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:06:03 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:06:03 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:07:38 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:07:39 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:09:04 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:09:04 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:11:44 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:11:45 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:11:57 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:11:57 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:13:28 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:13:29 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:13:38 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:13:38 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:13:56 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:13:57 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:14:18 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:14:19 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:18:27 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:18:29 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:19:14 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:19:15 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:22:47 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:22:49 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:23:14 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:23:14 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:28:51 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:28:53 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:28:53 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:32:26 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:32:31 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:32:32 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:36:28 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:36:33 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:36:33 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:38:05 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:38:08 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:38:11 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:38:11 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:46:56 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:46:57 [REPORT] TDataF: Temp/Flow Query Data Load!!
+2025-07-25 11:47:02 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:47:02 [INFO] MainF: All DataQueues are empty!
+2025-07-25 11:50:40 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-25 11:50:41 [INFO] MainF: Wait For all DataQueues Being Empty...
+2025-07-25 11:50:41 [INFO] MainF: All DataQueues are empty!

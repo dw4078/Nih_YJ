@@ -1,0 +1,578 @@
+여기서 다음의 규칙만을 남기고 나머지는 모두 제거한 버전을 작성하고자 합니다.
+
+1. 현재의 레코드 데이터가 Null 이면 직전의 데이터를 가져옴 
+   (테이블의 첫 레코드는 직전 데이터가 없으므로 직전 레코드의 모든 데이터가 Null 임, 다른 경우에는 이전날의 마지막 데이터를 가져와서 직전 레코드로 사용함)  
+2. 1.의 경우에서 직전의 데이터가 Null 이면 현재의 데이터도 null로 처리함
+3. 누적값의 현재값이 직전 데이터 보다 작으면 직전의 데이터를 가져옵니다.
+4. 직전의 데이터를 가져오는 조건은 직전과 현재의 시간차가 2분 이내 일때만 처리합니다. 그렇지 않으면 현재의 데이터를 모두 그대로 사용합니다 
+5. 스냅샷은 사용하지 않습니다
+
+사용 예
+
+-- 기존과 동일한 2분 제한
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-09', 120);
+
+-- 10분 제한
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-09', 600);
+
+-- 예시처럼 5분·3분18초 간격도 채우고 싶다면 (하루 전체 채우기)
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-09', 999999);
+
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS yj2503.Fix_Flows_With_Rules_OnDate $$
+CREATE PROCEDURE yj2503.`Fix_Flows_With_Rules_OnDate`(
+    IN p_date DATE,
+    IN p_max_gap_sec INT -- 기본은 120을 권장; 호출 시 조절
+)
+BEGIN
+    DECLARE done INT DEFAULT 0;
+
+    DECLARE v_rec DATETIME;
+    DECLARE f1 DOUBLE; DECLARE f2 DOUBLE; DECLARE f3 DOUBLE; DECLARE f4 DOUBLE; DECLARE f5 DOUBLE;
+    DECLARE af1 DOUBLE; DECLARE af2 DOUBLE; DECLARE af3 DOUBLE; DECLARE af4 DOUBLE; DECLARE af5 DOUBLE;
+    DECLARE v_ec DOUBLE; DECLARE v_ph DOUBLE;
+
+    DECLARE prev_rec DATETIME;
+    DECLARE prev_f1 DOUBLE; DECLARE prev_f2 DOUBLE; DECLARE prev_f3 DOUBLE; DECLARE prev_f4 DOUBLE; DECLARE prev_f5 DOUBLE;
+    DECLARE prev_af1 DOUBLE; DECLARE prev_af2 DOUBLE; DECLARE prev_af3 DOUBLE; DECLARE prev_af4 DOUBLE; DECLARE prev_af5 DOUBLE;
+    DECLARE prev_ec DOUBLE;  DECLARE prev_ph DOUBLE;
+
+    DECLARE use_prev TINYINT DEFAULT 0;
+    DECLARE day_first_rec DATETIME;
+    DECLARE table_first_rec DATETIME;
+
+    DECLARE cur CURSOR FOR
+        SELECT Rec, FLOW1, FLOW2, FLOW3, FLOW4, FLOW5,
+               AFLOW1, AFLOW2, AFLOW3, AFLOW4, AFLOW5,
+               EC, PH
+          FROM t0188002
+         WHERE DATE(Rec) = p_date
+         ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- 날짜 첫 Rec 및 테이블 첫 Rec
+    SELECT MIN(Rec) INTO day_first_rec
+      FROM t0188002
+     WHERE DATE(Rec) = p_date;
+
+    SELECT MIN(Rec) INTO table_first_rec
+      FROM t0188002;
+
+    -- prev 초기화
+    SET prev_rec = NULL;
+    SET prev_f1 = NULL; SET prev_f2 = NULL; SET prev_f3 = NULL; SET prev_f4 = NULL; SET prev_f5 = NULL;
+    SET prev_af1 = NULL; SET prev_af2 = NULL; SET prev_af3 = NULL; SET prev_af4 = NULL; SET prev_af5 = NULL;
+    SET prev_ec = NULL;  SET prev_ph = NULL;
+
+    -- 날짜 첫 레코드 직전값 로드(테이블 첫 행이 아니면)
+    IF day_first_rec IS NOT NULL AND day_first_rec <> table_first_rec THEN
+        SELECT Rec, FLOW1, FLOW2, FLOW3, FLOW4, FLOW5,
+               AFLOW1, AFLOW2, AFLOW3, AFLOW4, AFLOW5,
+               EC, PH
+          INTO prev_rec, prev_f1, prev_f2, prev_f3, prev_f4, prev_f5,
+               prev_af1, prev_af2, prev_af3, prev_af4, prev_af5,
+               prev_ec, prev_ph
+          FROM t0188002
+         WHERE Rec < day_first_rec
+         ORDER BY Rec DESC
+         LIMIT 1;
+    END IF;
+
+    -- 루프
+    OPEN cur;
+    read_loop: LOOP
+        FETCH cur INTO v_rec, f1, f2, f3, f4, f5,
+                          af1, af2, af3, af4, af5,
+                          v_ec, v_ph;
+        IF done = 1 THEN LEAVE read_loop; END IF;
+
+        -- p_max_gap_sec 이내만 직전값 사용
+        SET use_prev = 0;
+        IF prev_rec IS NOT NULL
+           AND TIMESTAMPDIFF(SECOND, prev_rec, v_rec) <= p_max_gap_sec THEN
+            SET use_prev = 1;
+        END IF;
+
+        -- (1)(2) 비누적: 현재 NULL이고 use_prev=1이며 prev값 비NULL일 때만 prev로 대체
+        IF use_prev = 1 AND f1 IS NULL AND prev_f1 IS NOT NULL THEN SET f1 = prev_f1; END IF;
+        IF use_prev = 1 AND f2 IS NULL AND prev_f2 IS NOT NULL THEN SET f2 = prev_f2; END IF;
+        IF use_prev = 1 AND f3 IS NULL AND prev_f3 IS NOT NULL THEN SET f3 = prev_f3; END IF;
+        IF use_prev = 1 AND f4 IS NULL AND prev_f4 IS NOT NULL THEN SET f4 = prev_f4; END IF;
+        IF use_prev = 1 AND f5 IS NULL AND prev_f5 IS NOT NULL THEN SET f5 = prev_f5; END IF;
+
+        IF use_prev = 1 AND v_ec IS NULL AND prev_ec IS NOT NULL THEN SET v_ec = prev_ec; END IF;
+        IF use_prev = 1 AND v_ph IS NULL AND prev_ph IS NOT NULL THEN SET v_ph = prev_ph; END IF;
+
+        -- (3) 누적: use_prev=1이고 prev값 비NULL이며 (현재 NULL 또는 현재<직전) 이면 prev로 대체
+        IF use_prev = 1 THEN
+            IF prev_af1 IS NOT NULL AND (af1 IS NULL OR af1 < prev_af1) THEN SET af1 = prev_af1; END IF;
+            IF prev_af2 IS NOT NULL AND (af2 IS NULL OR af2 < prev_af2) THEN SET af2 = prev_af2; END IF;
+            IF prev_af3 IS NOT NULL AND (af3 IS NULL OR af3 < prev_af3) THEN SET af3 = prev_af3; END IF;
+            IF prev_af4 IS NOT NULL AND (af4 IS NULL OR af4 < prev_af4) THEN SET af4 = prev_af4; END IF;
+            IF prev_af5 IS NOT NULL AND (af5 IS NULL OR af5 < prev_af5) THEN SET af5 = prev_af5; END IF;
+        END IF;
+
+        UPDATE t0188002
+           SET FLOW1  = f1,  FLOW2  = f2,  FLOW3  = f3,  FLOW4  = f4,  FLOW5  = f5,
+               AFLOW1 = af1, AFLOW2 = af2, AFLOW3 = af3, AFLOW4 = af4, AFLOW5 = af5,
+               EC     = v_ec, PH     = v_ph
+         WHERE Rec = v_rec;
+
+        -- 다음 prev 갱신(보정 후 값)
+        SET prev_rec = v_rec;
+        SET prev_f1 = f1;  SET prev_f2 = f2;  SET prev_f3 = f3;  SET prev_f4 = f4;  SET prev_f5 = f5;
+        SET prev_af1 = af1; SET prev_af2 = af2; SET prev_af3 = af3; SET prev_af4 = af4; SET prev_af5 = af5;
+        SET prev_ec = v_ec; SET prev_ph = v_ph;
+    END LOOP;
+    CLOSE cur;
+END $$
+
+DELIMITER ;
+
+
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-11', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-12', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-13', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-14', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-15', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-16', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-17', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-18', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-19', 600);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-07-20', 600);
+select * from t0188002 where date(rec) > '2025-07-11'  order by rec limit 2000;
+
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-01', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-02', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-03', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-04', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-05', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-06', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-07', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-08', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-09', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-10', 240);
+CALL yj2503.Fix_Flows_With_Rules_OnDate('2025-08-11', 240);
+select * from t0188002 where date(rec) > '2025-08-01'  order by rec limit 2000;
+
+SELECT * FROM t0188002
+WHERE FLOW1  IS NULL   OR FLOW2  IS NULL   OR FLOW3  IS NULL   OR FLOW4  IS NULL
+   OR FLOW5  IS NULL   OR AFLOW1 IS NULL   OR AFLOW2 IS NULL   OR AFLOW3 IS NULL
+   OR AFLOW4 IS NULL   OR AFLOW5 IS NULL   OR EC     IS NULL   OR PH     IS NULL;   
+
+
+
+
+
+
+
+
+
+
+
+
+DROP PROCEDURE IF EXISTS yj2503.Fix_Flows_With_Rules_OnDate;
+DELIMITER $$
+
+/* ====================================================
+A. Flow1 ~ Flow5, Ec, Ph컬럼에 대해서   
+    규칙:
+      1) 현재값의 절대치가 평균값의 10배를 넘어서면 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 그 외 -> 그대로 둠
+
+B. AFlow1 ~ AFlow5 컬럼에 대해서는 누적 값이므로 
+    규칙:
+      1) 현재값이 직전값에 보다 작으면 직전값으로 교체
+      2) 현재값이 NULL이면 -> 직전값으로 교체
+      3) 현재값이 직전 값에 대한 증분이 평균 증분치의 10배 이상이면 직전값으로 교체
+      4) 그 외 -> 그대로 둠
+
+C. EC/PH
+   - EC 는 0 ~ 5000 이내의 값만 허용됩니다. 범위를 벗어난 경우 직전 Record의 값을 취합니다.
+   - 현재 EC 값이 null 이면 (데이터 수집 실패의 경우) 직전 Record의 값을 취합니다.
+   - Ph 는 0 ~ 14 이내의 값만 허용됩니다. 범위를 벗어난 경우 직전 Record의 값을 취합니다.
+   - 현재 PH 값이 null 이면 (데이터 수집 실패의 경우) 직전 Record의 값을 취합니다.
+
+D.
+   - 테이블의 맨 첫행의 경우 이전 레코드가 없습니다. 
+     이때는 이전의 레코드의 데이터는 모두 null로 처리하는 것이 맞습니다.
+   - 만일 직전값이 NULL 이고 현재값도 null 이면 현재값을 null로 처리 합니다
+
+사용 예
+     CALL Fix_Flows_With_Rules_OnDate('2025-07-09');
+
+    ** -- 하루만
+           CALL Fix_Flows_With_Rules_OnRange('2025-07-10', NULL);
+
+    ** -- 구간 실행
+           CALL Fix_Flows_With_Rules_OnRange('2025-07-01', '2025-07-10');
+
+    ** --최근 7일: “오늘 포함 + 7일 전부터”라서 총 8일치가 처리
+           CALL Fix_Flows_With_Rules_OnRange(CURDATE() - INTERVAL 7 DAY, CURDATE());
+====================================================== */
+
+CREATE PROCEDURE yj2503.`Fix_Flows_With_Rules_OnDate`(IN p_date DATE)
+BEGIN
+    /* ===== 모든 DECLARE는 BEGIN 직후 ===== */
+    DECLARE done INT DEFAULT 0;
+    DECLARE have_prev TINYINT DEFAULT 0;
+
+    DECLARE v_rec DATETIME;
+    DECLARE f1 DOUBLE; DECLARE f2 DOUBLE; DECLARE f3 DOUBLE; DECLARE f4 DOUBLE; DECLARE f5 DOUBLE;
+    DECLARE af1 DOUBLE; DECLARE af2 DOUBLE; DECLARE af3 DOUBLE; DECLARE af4 DOUBLE; DECLARE af5 DOUBLE;
+    DECLARE v_ec DOUBLE; DECLARE v_ph DOUBLE;
+
+    DECLARE prev_f1 DOUBLE; DECLARE prev_f2 DOUBLE; DECLARE prev_f3 DOUBLE; DECLARE prev_f4 DOUBLE; DECLARE prev_f5 DOUBLE;
+    DECLARE prev_af1 DOUBLE; DECLARE prev_af2 DOUBLE; DECLARE prev_af3 DOUBLE; DECLARE prev_af4 DOUBLE; DECLARE prev_af5 DOUBLE;
+    DECLARE prev_ec DOUBLE; DECLARE prev_ph DOUBLE;
+
+    DECLARE s_avg1 DOUBLE; DECLARE s_avg2 DOUBLE; DECLARE s_avg3 DOUBLE; DECLARE s_avg4 DOUBLE; DECLARE s_avg5 DOUBLE;
+    DECLARE s_davg1 DOUBLE; DECLARE s_davg2 DOUBLE; DECLARE s_davg3 DOUBLE; DECLARE s_davg4 DOUBLE; DECLARE s_davg5 DOUBLE;
+
+    DECLARE delta DOUBLE;
+    DECLARE day_first_rec DATETIME;
+    DECLARE table_first_rec DATETIME;
+
+    /* ===== 커서/핸들러 선언 (실행문보다 먼저) ===== */
+    DECLARE cur CURSOR FOR
+        SELECT Rec, FLOW1, FLOW2, FLOW3, FLOW4, FLOW5,
+               AFLOW1, AFLOW2, AFLOW3, AFLOW4, AFLOW5,
+               EC, PH
+        FROM t0188002
+        WHERE DATE(Rec) = p_date
+        ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    /* ===== 실행부 ===== */
+
+    /* 당일 첫 Rec */
+    SELECT MIN(Rec) INTO day_first_rec
+    FROM t0188002
+    WHERE DATE(Rec) = p_date;
+
+    /* 스냅샷 읽기(없어도 1행 반환되게) */
+    SELECT
+        l.Flow1, l.Flow2, l.Flow3, l.Flow4, l.Flow5,
+        l.AFlow1, l.AFlow2, l.AFlow3, l.AFlow4, l.AFlow5,
+        l.EC, l.PH,
+        l.Avg1, l.Avg2, l.Avg3, l.Avg4, l.Avg5,
+        l.AvgDA1, l.AvgDA2, l.AvgDA3, l.AvgDA4, l.AvgDA5
+    INTO
+        prev_f1, prev_f2, prev_f3, prev_f4, prev_f5,
+        prev_af1, prev_af2, prev_af3, prev_af4, prev_af5,
+        prev_ec, prev_ph,
+        s_avg1, s_avg2, s_avg3, s_avg4, s_avg5,
+        s_davg1, s_davg2, s_davg3, s_davg4, s_davg5
+    FROM (SELECT 1) AS d
+    LEFT JOIN LastFlowSnapshot l
+           ON l.TblName = 't0188002'
+    LIMIT 1;
+
+    /* 스냅샷이 비어있으면: 당일 이전의 직전 레코드 사용(없으면 그대로 NULL 유지) */
+    IF prev_f1 IS NULL AND prev_f2 IS NULL AND prev_f3 IS NULL AND prev_f4 IS NULL AND prev_f5 IS NULL
+       AND prev_af1 IS NULL AND prev_af2 IS NULL AND prev_af3 IS NULL AND prev_af4 IS NULL AND prev_af5 IS NULL
+       AND prev_ec IS NULL AND prev_ph IS NULL
+       AND day_first_rec IS NOT NULL THEN
+        SELECT t.FLOW1, t.FLOW2, t.FLOW3, t.FLOW4, t.FLOW5,
+               t.AFLOW1, t.AFLOW2, t.AFLOW3, t.AFLOW4, t.AFLOW5,
+               t.EC, t.PH
+        INTO   prev_f1, prev_f2, prev_f3, prev_f4, prev_f5,
+               prev_af1, prev_af2, prev_af3, prev_af4, prev_af5,
+               prev_ec, prev_ph
+        FROM (SELECT 1) d
+        LEFT JOIN (
+            SELECT FLOW1, FLOW2, FLOW3, FLOW4, FLOW5,
+                   AFLOW1, AFLOW2, AFLOW3, AFLOW4, AFLOW5,
+                   EC, PH
+            FROM t0188002
+            WHERE Rec < day_first_rec
+            ORDER BY Rec DESC
+            LIMIT 1
+        ) AS t ON 1=1
+        LIMIT 1;
+    END IF;
+
+    /* 직전값 존재 여부 */
+    IF prev_f1 IS NOT NULL OR prev_f2 IS NOT NULL OR prev_f3 IS NOT NULL OR prev_f4 IS NOT NULL OR prev_f5 IS NOT NULL
+       OR prev_af1 IS NOT NULL OR prev_af2 IS NOT NULL OR prev_af3 IS NOT NULL OR prev_af4 IS NOT NULL OR prev_af5 IS NOT NULL
+       OR prev_ec IS NOT NULL OR prev_ph IS NOT NULL THEN
+        SET have_prev = 1;
+    END IF;
+
+    /* === 추가: 테이블의 맨 첫행이면 이전값 전부 NULL로 간주 === */
+    SELECT MIN(Rec) INTO table_first_rec FROM t0188002;
+    IF day_first_rec IS NOT NULL AND day_first_rec = table_first_rec THEN
+        SET prev_f1 = NULL;  SET prev_f2 = NULL;  SET prev_f3 = NULL;  SET prev_f4 = NULL;  SET prev_f5 = NULL;
+        SET prev_af1 = NULL; SET prev_af2 = NULL; SET prev_af3 = NULL; SET prev_af4 = NULL; SET prev_af5 = NULL;
+        SET prev_ec = NULL;  SET prev_ph = NULL;
+        SET have_prev = 0;
+    END IF;
+
+    /* 커서 루프 */
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_rec, f1, f2, f3, f4, f5,
+                         af1, af2, af3, af4, af5,
+                         v_ec, v_ph;
+        IF done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+
+        /* A. Flow 규칙 */
+        IF have_prev = 1 THEN
+            IF f1 IS NULL THEN SET f1 = prev_f1;
+            ELSEIF s_avg1 IS NOT NULL AND s_avg1 > 0 AND ABS(f1) >= 10*s_avg1 THEN SET f1 = prev_f1; END IF;
+
+            IF f2 IS NULL THEN SET f2 = prev_f2;
+            ELSEIF s_avg2 IS NOT NULL AND s_avg2 > 0 AND ABS(f2) >= 10*s_avg2 THEN SET f2 = prev_f2; END IF;
+
+            IF f3 IS NULL THEN SET f3 = prev_f3;
+            ELSEIF s_avg3 IS NOT NULL AND s_avg3 > 0 AND ABS(f3) >= 10*s_avg3 THEN SET f3 = prev_f3; END IF;
+
+            IF f4 IS NULL THEN SET f4 = prev_f4;
+            ELSEIF s_avg4 IS NOT NULL AND s_avg4 > 0 AND ABS(f4) >= 10*s_avg4 THEN SET f4 = prev_f4; END IF;
+
+            IF f5 IS NULL THEN SET f5 = prev_f5;
+            ELSEIF s_avg5 IS NOT NULL AND s_avg5 > 0 AND ABS(f5) >= 10*s_avg5 THEN SET f5 = prev_f5; END IF;
+        END IF;
+
+        /* B. AFlow 규칙(누적) */
+        IF have_prev = 1 THEN
+            IF af1 IS NULL OR (prev_af1 IS NOT NULL AND af1 < prev_af1) THEN
+                SET af1 = prev_af1;
+            ELSE
+                SET delta = af1 - prev_af1;
+                IF s_davg1 IS NOT NULL AND s_davg1 > 0 AND delta >= 10*s_davg1 THEN SET af1 = prev_af1; END IF;
+            END IF;
+
+            IF af2 IS NULL OR (prev_af2 IS NOT NULL AND af2 < prev_af2) THEN
+                SET af2 = prev_af2;
+            ELSE
+                SET delta = af2 - prev_af2;
+                IF s_davg2 IS NOT NULL AND s_davg2 > 0 AND delta >= 10*s_davg2 THEN SET af2 = prev_af2; END IF;
+            END IF;
+
+            IF af3 IS NULL OR (prev_af3 IS NOT NULL AND af3 < prev_af3) THEN
+                SET af3 = prev_af3;
+            ELSE
+                SET delta = af3 - prev_af3;
+                IF s_davg3 IS NOT NULL AND s_davg3 > 0 AND delta >= 10*s_davg3 THEN SET af3 = prev_af3; END IF;
+            END IF;
+
+            IF af4 IS NULL OR (prev_af4 IS NOT NULL AND af4 < prev_af4) THEN
+                SET af4 = prev_af4;
+            ELSE
+                SET delta = af4 - prev_af4;
+                IF s_davg4 IS NOT NULL AND s_davg4 > 0 AND delta >= 10*s_davg4 THEN SET af4 = prev_af4; END IF;
+            END IF;
+
+            IF af5 IS NULL OR (prev_af5 IS NOT NULL AND af5 < prev_af5) THEN
+                SET af5 = prev_af5;
+            ELSE
+                SET delta = af5 - prev_af5;
+                IF s_davg5 IS NOT NULL AND s_davg5 > 0 AND delta >= 10*s_davg5 THEN SET af5 = prev_af5; END IF;
+            END IF;
+        END IF;
+
+        /* C. EC/PH (범위 위반/NULL → 직전값, 단 have_prev=0이면 치환 불가) */
+        IF have_prev = 1 THEN
+            IF v_ec IS NULL OR v_ec < 0 OR v_ec > 5000 THEN SET v_ec = prev_ec; END IF;
+            IF v_ph IS NULL OR v_ph < 0 OR v_ph > 14 THEN SET v_ph = prev_ph; END IF;
+        END IF;
+
+        /* 업데이트 */
+        UPDATE t0188002
+        SET FLOW1 = f1, FLOW2 = f2, FLOW3 = f3, FLOW4 = f4, FLOW5 = f5,
+            AFLOW1 = af1, AFLOW2 = af2, AFLOW3 = af3, AFLOW4 = af4, AFLOW5 = af5,
+            EC = v_ec, PH = v_ph
+        WHERE Rec = v_rec;
+
+        /* 첫 행 처리 후부터는 직전값 보유 */
+        IF have_prev = 0 THEN SET have_prev = 1; END IF;
+
+        SET prev_f1 = f1;  SET prev_f2 = f2;  SET prev_f3 = f3;  SET prev_f4 = f4;  SET prev_f5 = f5;
+        SET prev_af1 = af1; SET prev_af2 = af2; SET prev_af3 = af3; SET prev_af4 = af4; SET prev_af5 = af5;
+        SET prev_ec = v_ec; SET prev_ph = v_ph;
+    END LOOP;
+
+    CLOSE cur;
+END$$
+
+DELIMITER ;
+
+
+
+>>> CALL Fix_Flows_With_Rules_OnDate('2025-07-10'); 의 배치(여러 날짜 반복) 버전을 부탁합니다
+
+DROP PROCEDURE IF EXISTS Fix_Flows_With_Rules_OnRange;
+DELIMITER $$
+
+CREATE PROCEDURE Fix_Flows_With_Rules_OnRange(
+    IN p_start DATE,
+    IN p_end   DATE
+)
+BEGIN
+    DECLARE d DATE;
+    DECLARE v_tmp DATE;
+
+    -- NULL 정규화: 하나만 주면 그 날짜만 실행, 둘 다 NULL이면 오늘 하루
+    IF p_start IS NULL AND p_end IS NULL THEN
+        SET p_start = CURDATE();
+        SET p_end   = p_start;
+    ELSEIF p_start IS NULL THEN
+        SET p_start = p_end;
+    ELSEIF p_end IS NULL THEN
+        SET p_end = p_start;
+    END IF;
+
+    -- 시작/종료 순서 보정
+    IF p_end < p_start THEN
+        SET v_tmp   = p_start;
+        SET p_start = p_end;
+        SET p_end   = v_tmp;
+    END IF;
+
+    SET d = p_start;
+    WHILE d <= p_end DO
+        CALL Fix_Flows_With_Rules_OnDate(d);
+        SET d = DATE_ADD(d, INTERVAL 1 DAY);
+    END WHILE;
+END$$
+
+DELIMITER ;
+
+
+>>> 사용 예시
+
+-- 하루만
+CALL Fix_Flows_With_Rules_OnRange('2025-07-10', NULL);
+
+-- 구간 실행
+CALL Fix_Flows_With_Rules_OnRange('2025-07-01', '2025-07-10');
+
+최근 7일: “오늘 포함 + 7일 전부터”라서 총 8일치가 처리
+CALL Fix_Flows_With_Rules_OnRange(CURDATE() - INTERVAL 7 DAY, CURDATE());
+
+
+>>> 테이블 t0188002 에서 모든 컬럼에서 Null 인 컬럼이 있는 레코드를 조회하는 sql 을 부탁합니다
+
+SELECT * FROM t0188002
+WHERE FLOW1  IS NULL
+   OR FLOW2  IS NULL
+   OR FLOW3  IS NULL
+   OR FLOW4  IS NULL
+   OR FLOW5  IS NULL
+   OR AFLOW1 IS NULL
+   OR AFLOW2 IS NULL
+   OR AFLOW3 IS NULL
+   OR AFLOW4 IS NULL
+   OR AFLOW5 IS NULL
+   OR EC     IS NULL
+   OR PH     IS NULL;
+
+
+
+
+>> 스냅샷 조정 Sql
+
+-- 설정: 갱신할 원본 테이블명과 임계값
+SET @tbl := 't0188002';
+SET @min_flow  := 0.001;   -- Flow 평균 계산에서 |value| >= @min_flow 만 포함
+SET @min_delta := 0.001;   -- ΔAFlow 평균 계산에서 delta >= @min_delta 만 포함
+
+-- 1) 마지막 레코드(직전값으로 저장할 값들)
+SET @sql_last := CONCAT(
+  'SELECT Rec, Flow1, Flow2, Flow3, Flow4, Flow5, ',
+         'AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, EC, PH ',
+  'INTO @lastRec, @prF1, @prF2, @prF3, @prF4, @prF5, ',
+       '@prA1, @prA2, @prA3, @prA4, @prA5, @prEC, @prPH ',
+  'FROM `', @tbl, '` ORDER BY Rec DESC LIMIT 1'
+);
+PREPARE s1 FROM @sql_last;
+EXECUTE s1;
+DEALLOCATE PREPARE s1;
+
+-- 2) Flow 평균/카운트 (0, near-zero, NULL 제외)
+SET @sql_favg := CONCAT(
+  'SELECT ',
+  'AVG(CASE WHEN Flow1 IS NOT NULL AND ABS(Flow1) >= ', @min_flow, ' THEN Flow1 END), ',
+  'AVG(CASE WHEN Flow2 IS NOT NULL AND ABS(Flow2) >= ', @min_flow, ' THEN Flow2 END), ',
+  'AVG(CASE WHEN Flow3 IS NOT NULL AND ABS(Flow3) >= ', @min_flow, ' THEN Flow3 END), ',
+  'AVG(CASE WHEN Flow4 IS NOT NULL AND ABS(Flow4) >= ', @min_flow, ' THEN Flow4 END), ',
+  'AVG(CASE WHEN Flow5 IS NOT NULL AND ABS(Flow5) >= ', @min_flow, ' THEN Flow5 END), ',
+  'SUM(CASE WHEN Flow1 IS NOT NULL AND ABS(Flow1) >= ', @min_flow, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN Flow2 IS NOT NULL AND ABS(Flow2) >= ', @min_flow, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN Flow3 IS NOT NULL AND ABS(Flow3) >= ', @min_flow, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN Flow4 IS NOT NULL AND ABS(Flow4) >= ', @min_flow, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN Flow5 IS NOT NULL AND ABS(Flow5) >= ', @min_flow, ' THEN 1 ELSE 0 END) ',
+  'INTO @avg1, @avg2, @avg3, @avg4, @avg5, @cnt1, @cnt2, @cnt3, @cnt4, @cnt5 ',
+  'FROM `', @tbl, '`'
+);
+PREPARE s2 FROM @sql_favg;
+EXECUTE s2;
+DEALLOCATE PREPARE s2;
+
+-- 3) AFlow 증분 평균/카운트 (Δ = max(AFlowN - prev, 0) 중 Δ >= @min_delta 만 포함)
+SET @sql_davg := CONCAT(
+  'SELECT ',
+  'AVG(CASE WHEN d1 >= ', @min_delta, ' THEN d1 END), ',
+  'AVG(CASE WHEN d2 >= ', @min_delta, ' THEN d2 END), ',
+  'AVG(CASE WHEN d3 >= ', @min_delta, ' THEN d3 END), ',
+  'AVG(CASE WHEN d4 >= ', @min_delta, ' THEN d4 END), ',
+  'AVG(CASE WHEN d5 >= ', @min_delta, ' THEN d5 END), ',
+  'SUM(CASE WHEN d1 >= ', @min_delta, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN d2 >= ', @min_delta, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN d3 >= ', @min_delta, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN d4 >= ', @min_delta, ' THEN 1 ELSE 0 END), ',
+  'SUM(CASE WHEN d5 >= ', @min_delta, ' THEN 1 ELSE 0 END) ',
+  'INTO @avd1, @avd2, @avd3, @avd4, @avd5, @cnd1, @cnd2, @cnd3, @cnd4, @cnd5 ',
+  'FROM ( ',
+  '  SELECT ',
+  '    CASE WHEN @pa1 IS NULL OR AFlow1 IS NULL THEN NULL ELSE GREATEST(AFlow1 - @pa1, 0) END AS d1, ',
+  '    CASE WHEN @pa2 IS NULL OR AFlow2 IS NULL THEN NULL ELSE GREATEST(AFlow2 - @pa2, 0) END AS d2, ',
+  '    CASE WHEN @pa3 IS NULL OR AFlow3 IS NULL THEN NULL ELSE GREATEST(AFlow3 - @pa3, 0) END AS d3, ',
+  '    CASE WHEN @pa4 IS NULL OR AFlow4 IS NULL THEN NULL ELSE GREATEST(AFlow4 - @pa4, 0) END AS d4, ',
+  '    CASE WHEN @pa5 IS NULL OR AFlow5 IS NULL THEN NULL ELSE GREATEST(AFlow5 - @pa5, 0) END AS d5, ',
+  '    @pa1 := AFlow1, @pa2 := AFlow2, @pa3 := AFlow3, @pa4 := AFlow4, @pa5 := AFlow5 ',
+  '  FROM `', @tbl, '`, (SELECT @pa1:=NULL, @pa2:=NULL, @pa3:=NULL, @pa4:=NULL, @pa5:=NULL) init ',
+  '  ORDER BY Rec ',
+  ') z'
+);
+PREPARE s3 FROM @sql_davg;
+EXECUTE s3;
+DEALLOCATE PREPARE s3;
+
+-- 4) 스냅샷 갱신
+INSERT INTO LastFlowSnapshot
+  (TblName, LastRec,
+   Flow1, Flow2, Flow3, Flow4, Flow5,
+   Avg1,  Avg2,  Avg3,  Avg4,  Avg5,
+   Cnt1,  Cnt2,  Cnt3,  Cnt4,  Cnt5,
+   AFlow1, AFlow2, AFlow3, AFlow4, AFlow5,
+   AvgDA1, AvgDA2, AvgDA3, AvgDA4, AvgDA5,
+   CntDA1, CntDA2, CntDA3, CntDA4, CntDA5,
+   EC, PH)
+VALUES
+  (@tbl, @lastRec,
+   @prF1, @prF2, @prF3, @prF4, @prF5,
+   @avg1,  @avg2,  @avg3,  @avg4,  @avg5,
+   @cnt1,  @cnt2,  @cnt3,  @cnt4,  @cnt5,
+   @prA1, @prA2, @prA3, @prA4, @prA5,
+   @avd1, @avd2, @avd3, @avd4, @avd5,
+   @cnd1, @cnd2, @cnd3, @cnd4, @cnd5,
+   @prEC, @prPH)
+ON DUPLICATE KEY UPDATE
+  LastRec = VALUES(LastRec),
+  Flow1   = VALUES(Flow1), Flow2 = VALUES(Flow2), Flow3 = VALUES(Flow3), Flow4 = VALUES(Flow4), Flow5 = VALUES(Flow5),
+  Avg1    = VALUES(Avg1),  Avg2  = VALUES(Avg2),  Avg3  = VALUES(Avg3),  Avg4  = VALUES(Avg4),  Avg5  = VALUES(Avg5),
+  Cnt1    = VALUES(Cnt1),  Cnt2  = VALUES(Cnt2),  Cnt3  = VALUES(Cnt3),  Cnt4  = VALUES(Cnt4),  Cnt5  = VALUES(Cnt5),
+  AFlow1  = VALUES(AFlow1), AFlow2=VALUES(AFlow2), AFlow3=VALUES(AFlow3), AFlow4=VALUES(AFlow4), AFlow5=VALUES(AFlow5),
+  AvgDA1  = VALUES(AvgDA1), AvgDA2=VALUES(AvgDA2), AvgDA3=VALUES(AvgDA3), AvgDA4=VALUES(AvgDA4), AvgDA5=VALUES(AvgDA5),
+  CntDA1  = VALUES(CntDA1), CntDA2=VALUES(CntDA2), CntDA3=VALUES(CntDA3), CntDA4=VALUES(CntDA4), CntDA5=VALUES(CntDA5),
+  EC      = VALUES(EC),     PH    = VALUES(PH);

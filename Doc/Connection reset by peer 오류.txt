@@ -1,0 +1,2288 @@
+function TTh_ElecWorker.ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+StartReg, Count: Integer; var Data: array of Word; const WkTtl: string)
+  : Boolean;
+var
+  Request, Response: TIdBytes;
+  ByteCount, i: Integer;
+  CRCReceived, CRCCalculated: Word;
+begin
+  Result := False;
+
+  try
+    Request := BuildModbusRequest(READ_INPUT, SlaveID, StartReg, Count);
+    Client.IOHandler.InputBuffer.Clear;
+    Client.IOHandler.Write(Request);
+
+    Client.IOHandler.ReadBytes(Response, 3, False);
+    ByteCount := Response[2];
+    Client.IOHandler.ReadBytes(Response, ByteCount + 2, True);
+
+    CRCCalculated := ModbusCRC16(Copy(Response, 0, Length(Response) - 2));
+    CRCReceived := Response[Length(Response) - 2] +
+      (Response[Length(Response) - 1] shl 8);
+
+    if CRCCalculated <> CRCReceived then
+      Exit;
+
+    for i := 0 to (ByteCount div 2) - 1 do
+      Data[i] := (Response[3 + i * 2] shl 8) or Response[3 + i * 2 + 1];
+
+    Result := True;
+  except
+    on E: Exception do
+      SendLog(etError, 'ElecWorker',
+        WkTtl + ' ReadRegisters(Sensor) Exception', E.Message);
+  end;
+end;
+https://chatgpt.com/share/686faa6c-0df0-8006-9cac-2846efe31c10
+
+댈파이에서 위와 같이 코딩하였지만  런타임에서 "Socket Error # 10054 
+Connection reset by peer.| " 라는 메시지창이 열립니다.
+
+
+의도하는 것은 메시지창이 엻리면 버튼을 눌러 줘야 하기 때문에 프로그램이 원격지에서 실행이 되는 경우 즉시 대응이 어려우므로 메시지 처리만 하고 계속 프로그램이 진행 되기를 원하는 것입니다
+
+
+ChatGPT의 말:
+Delphi에서 예외(Exception)가 발생했을 때 **메시지 박스(Dialog)**가 자동으로 표시되는 것은 아닙니다. Socket Error #10054 메시지창이 열리는 것은 대개 다음 중 하나에 해당합니다:
+
+예외를 try..except 블록 밖에서 발생시켰고, Delphi 런타임이 기본 예외 처리기를 호출하여 메시지 창을 띄운 경우
+
+혹은 코드 어딘가에서 raise로 예외를 다시 던졌고, 그 예외가 처리되지 않은 경우
+
+🔧 해결 방법
+ReadRegisters에서 예외 발생 시 SendLog만 하고 예외를 다시 던지지 않도록 한다면, 메시지창은 뜨지 않습니다.
+
+지금 코드에서도 다음과 같이 이미 try..except를 사용하고 있고, 내부에서 로그 처리만 하고 raise하지 않으므로 원칙적으로 메시지창은 뜨지 않아야 합니다:
+
+delphi
+복사
+편집
+except
+  on E: Exception do
+    SendLog(etError, 'ElecWorker',
+      WkTtl + ' ReadRegisters(Sensor) Exception', E.Message);
+end;
+그럼에도 메시지 창이 뜬다면, 문제의 예외가 이 함수가 아닌 외부에서 발생하고, 처리되지 않았을 가능성이 있습니다.
+
+✅ 권장 조치
+1. 호출자 측에서 예외를 잡아 메시지 없이 로그 처리
+delphi
+복사
+편집
+try
+  Success := ReadRegisters(Client, SlaveID, StartReg, Count, Data, WkTtl);
+except
+  on E: Exception do
+    SendLog(etError, 'Caller', WkTtl + ' ReadRegisters 호출 실패', E.Message);
+    // 예외 무시하고 계속 진행
+end;
+주의: 반드시 raise 없이 except 블록 내에서 예외를 처리만 해야 합니다.
+
+2. 혹시 Application.OnException에 메시지 박스를 출력하는 핸들러가 있는 경우 제거
+예:
+
+delphi
+복사
+편집
+procedure TMainForm.AppException(Sender: TObject; E: Exception);
+begin
+  ShowMessage(E.Message);  // ❌ 이 부분이 메시지 창을 띄움
+end;
+→ 이렇게 되어 있다면 ShowMessage를 제거하고 SendLog만 하도록 수정하세요:
+
+delphi
+복사
+편집
+Application.OnException := procedure(Sender: TObject; E: Exception)
+begin
+  SendLog(etError, 'App', 'Unhandled Exception', E.Message);
+  // 메시지 창 띄우지 않음
+end;
+3. 쓰레드에서 발생하는 예외가 메인 쓰레드로 전파되는 경우 방지
+TThread 내에서 예외를 명시적으로 처리하지 않으면, Delphi는 메인 스레드로 예외를 전파해 메시지창을 띄울 수 있습니다.
+
+Execute 내에서 반드시 전체 try-catch를 감싸십시오:
+
+delphi
+복사
+편집
+procedure TMyThread.Execute;
+begin
+  try
+    // your code
+  except
+    on E: Exception do
+      SendLog(etError, 'MyThread', 'Thread 예외', E.Message);
+      // 절대 raise하지 마십시오!
+  end;
+end;
+📌 결론
+메시지창이 뜨는 것은 해당 예외가 어딘가에서 raise되었고 처리되지 않았기 때문입니다.
+
+ReadRegisters 함수 내부는 문제가 없어 보이며, 호출자 또는 전역 Application.OnException을 확인해야 합니다.
+
+예외는 try..except로 명확히 처리하고, raise하지 않으면 메시지창이 뜨지 않습니다.
+
+필요하시다면 전체 호출 구조를 보여주시면 어디서 놓친 예외가 있는지도 도와드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+당시에 기록된 메시지는 2025-07-10 19:49:33 [ERROR] ElecWorker: 히트펌프 (172.30.1.86) ReadRegisters(Sensor) Exception - Socket Error # 10054
+Connection reset by peer. 입니다
+
+
+ChatGPT의 말:
+감사합니다. 아래 내용을 기준으로 종합 정리드립니다:
+
+🔍 로그 내용 분석
+pgsql
+복사
+편집
+2025-07-10 19:49:33 [ERROR] ElecWorker: 히트펌프 (172.30.1.86) ReadRegisters(Sensor) Exception - Socket Error # 10054 Connection reset by peer.
+정상적으로 try..except 내부에서 예외를 처리하여 로그로 기록됨
+
+그럼에도 "메시지창이 뜸" → 이 말은 해당 예외가 이외 어디선가 처리되지 않고 다시 발생했음을 의미합니다
+
+✅ 가능한 원인
+ReadRegisters 호출자가 예외를 다시 raise했거나, try..except 없이 호출함
+
+해당 예외가 TThread.Execute나 타이머 등의 스레드 컨텍스트 밖으로 전파됨
+
+또는 Application.OnException 핸들러에서 ShowMessage 같은 GUI 메시지 호출이 있음
+
+🔧 해결책 요약
+✅ 1. 호출자에서도 예외를 반드시 처리하세요
+delphi
+복사
+편집
+try
+  Success := ReadRegisters(Client, SlaveID, StartReg, Count, Data, WkTtl);
+except
+  on E: Exception do
+  begin
+    SendLog(etError, 'ElecWorker', WkTtl + ' ReadRegisters 호출 실패', E.Message);
+    // 여기서 raise 하면 안 됩니다
+    // raise; ❌
+  end;
+end;
+✅ 2. 스레드 내부 Execute 전체를 감싸는 try..except
+delphi
+복사
+편집
+procedure TTh_ElecWorker.Execute;
+begin
+  try
+    while not Terminated do
+    begin
+      // 센서 처리 루프
+    end;
+  except
+    on E: Exception do
+      SendLog(etError, 'ElecWorker', 'Execute 예외 발생', E.Message); // GUI 없이 처리
+  end;
+end;
+✅ 3. Application.OnException이 GUI 메시지를 띄우지 않도록 설정
+delphi
+복사
+편집
+Application.OnException := procedure(Sender: TObject; E: Exception)
+begin
+  SendLog(etError, 'App', 'Unhandled exception', E.Message); // ShowMessage 없음
+end;
+🔁 추가 점검 권장
+raise 문이 호출자 함수, 혹은 상위 함수에서 존재하는지 전역 검색 (예: raise E;, raise SomeCustomException.Create(...))
+
+폼이나 타이머 이벤트 등 GUI 컨텍스트에서 예외 처리 누락 여부
+
+IdTCPClient.IOHandler.ReadBytes()가 실패하는 경우 내부적으로 던진 예외를 누가 받지 못했는지
+
+✨ 한 줄 결론
+ReadRegisters 함수 자체는 잘 작성되어 있습니다. 문제는 이 함수를 호출하는 코드 또는 상위 스레드에서 예외를 잡지 않아 메시지창이 뜨는 것이므로, 호출자 측과 스레드 루프 전체를 try..except로 감싸고 예외는 SendLog로만 처리하면 됩니다.
+
+필요하시면 ReadRegisters를 호출하는 부분의 코드도 같이 검토해드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+function TTh_ElecWorker.ProcessOneSensor(Sensor: PSensorInfo;
+Client: TIdTCPClient): Boolean;
+var
+  // Client: TIdTCPClient;
+  Data1: array [0 .. 69] of Word;
+  Data2: array [0 .. 15] of Word;
+  Data3: array [0 .. 9] of Word;
+  Success1, Success2, Success3: Boolean;
+  RetryCount, ConnectErr: Integer;
+  Info: TIpStatusInfo;
+  ElecData: TTPElec;
+  WkTtl: string;
+begin
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IPADDR + ')';
+
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IPADDR + ')';
+
+  RetryCount := 0;
+
+  while (RetryCount < MAX_TOTAL_RETRIES) and (not Terminated) and (not FStopCycle) do
+  begin
+  
+    try
+      Success1 := ReadRegisters(Client, Sensor^.TAG_ID, $0000, 70, Data1, WkTtl);
+      Sleep(100);
+      Success2 := ReadRegisters(Client, Sensor^.TAG_ID, $007C, 16, Data2, WkTtl);
+      Sleep(100);
+      Success3 := ReadRegisters(Client, Sensor^.TAG_ID, $0504, 10, Data3, WkTtl);
+      Sleep(100);
+    except
+      on E: Exception do
+      begin
+        SendLog(etError, 'ElecWorker', '예외 발생: ' , E.Message);
+//        Exit;  // 메시지 박스 방지
+        Inc(RetryCount);
+        Sleep(DELAY_MS);
+        Continue;  // 다음 루프로 넘어감 (Exit 아님)
+      end;
+    end;
+    
+    if Success1 and Success2 and Success3 then
+    begin
+      Sensor^.ERRCNT := 0;
+      ElecData := MapElecData(Data1, Data2, Data3, Sensor^.TBL_NAME, FCycleTimestamp);
+      PushToQueue(ElecData); // 초기화 필요없음(local var)
+      SendLog(etInfo, 'ElecWorker', WkTtl + ' Data Read Success', '');
+
+      Result := True;
+      Break;
+    end
+    else
+    begin
+      SendLog(etError, 'ElecWorker', WkTtl + ' Data Read Error', '');
+      Inc(Sensor^.ERRCNT);
+    end;
+
+    Inc(RetryCount);
+    Sleep(DELAY_MS);
+
+  end;
+end;
+
+ㅇ위와 같이 호출자에서도 예외 처리를 하였습니다 
+
+
+ChatGPT의 말:
+좋습니다. 위 코드에서는 ReadRegisters를 호출하는 측(ProcessOneSensor)에서도 예외를 try..except로 잘 감싸고 있고, SendLog로만 처리하고 있습니다. 따라서 원칙적으로 메시지 박스가 뜰 이유는 없습니다.
+
+그럼에도 불구하고 메시지 박스가 뜨는 이유는 다음과 같은 다른 경로에서 예외가 처리되지 않았을 가능성이 있습니다.
+
+✅ 추가 점검 사항 (중요)
+1. TTh_ElecWorker.Execute 내 예외 처리 여부 확인
+ProcessOneSensor를 호출하는 상위 스레드 함수인 Execute 메서드 전체가 다음과 같이 감싸져 있지 않다면, ProcessOneSensor가 throw한 예외 외의 다른 예외가 메시지 박스를 발생시킬 수 있습니다:
+
+delphi
+복사
+편집
+procedure TTh_ElecWorker.Execute;
+begin
+  try
+    while not Terminated do
+    begin
+      // 센서 반복 처리
+      for Sensor in FWorkSensors do
+        ProcessOneSensor(Sensor, Client);
+    end;
+  except
+    on E: Exception do
+      SendLog(etError, 'ElecWorker', 'Execute 예외', E.Message);  // 메시지박스 없음
+  end;
+end;
+✅ Execute 전체를 try..except로 감싸야 스레드 예외 전파를 방지할 수 있습니다.
+
+2. Application.OnException이 메시지 박스를 띄우고 있는 경우
+delphi
+복사
+편집
+Application.OnException := procedure(Sender: TObject; E: Exception)
+begin
+  SendLog(etError, 'App', 'Global Exception', E.Message); // 메시지 출력 없음
+end;
+혹시 다음처럼 되어 있다면 메시지창이 뜹니다:
+
+delphi
+복사
+편집
+Application.OnException := procedure(Sender: TObject; E: Exception)
+begin
+  ShowMessage(E.Message);  // ❌ 메시지창 발생 원인
+end;
+3. ReadRegisters 내에서 발생한 예외가 TIdTCPClient의 내부 쓰레드에서 발생할 경우
+Indy(예: TIdTCPClient)는 내부에서 비동기 쓰레드를 사용할 수 있고, 이 경우 해당 예외가 메인 스레드로 전파되어 메시지 박스를 띄울 수 있습니다. 이를 방지하려면:
+
+ReadRegisters 호출은 항상 try..except로 감싸기 (이미 되어 있음)
+
+가능하면 Client.IOHandler.ReadBytes() 호출 전에 연결 상태 체크
+
+delphi
+복사
+편집
+if not Client.Connected then
+begin
+  SendLog(etError, 'ElecWorker', WkTtl + ' 연결 끊김 상태 감지', '');
+  Exit(False);
+end;
+📌 종합 결론
+ProcessOneSensor는 예외 처리상 문제가 없습니다.
+
+Execute 메서드 전체를 try..except로 감싸고 있는지 꼭 확인하십시오.
+
+Application.OnException에 ShowMessage가 없는지도 반드시 점검하십시오.
+
+필요하시면 TTh_ElecWorker.Execute 전체 코드도 함께 검토해드릴 수 있습니다.
+계속 메시지창이 뜬다면 가장 가능성 높은 원인은 Execute가 예외를 처리하지 않은 경우입니다.
+
+
+
+
+
+
+
+
+나의 말:
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  StartTick: Cardinal;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  while not Terminated and not FStopFlag do
+  begin
+    StartTick := GetTickCount;
+
+    if FOfflineCycleCount < 2 then
+      RunNormalCycle(RetryLevel)
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    TThread.Queue(nil,
+      procedure
+      begin
+        Application.ProcessMessages;
+      end);
+
+    while GetTickCount - StartTick < Dm.CycleInterval do
+    begin
+      if Terminated or FStopFlag then Exit;
+      Sleep(100);
+    end;
+
+  end;
+end;
+
+
+
+procedure TTh_Manager.RunNormalCycle(var RetryLevel: Integer);
+var
+  CycleStart: TDateTime;
+begin
+  CycleStart := Now;
+  StartAllThreads(CycleStart);
+  WaitAllThreadsComplete(GetTickCount);
+
+  if not AllUsableIPsAreOffline then
+  begin
+    FOfflineCycleCount := 0;
+    RetryLevel := 0;
+
+    PushToQueueTemp(GTempData);
+    PushToQueueFlow(GFlowData);
+
+    GTempData := Default(TTPTemp);
+    GFlowData := Default(TTPFlow);
+
+  end
+  else
+  begin
+    Inc(FOFFlineCycleCount);
+    SendLog(etWarning, 'Manager', '일시적 네트워크 오류: 수집 재시도 중',
+            Format('연속 실패 %d 회', [FOFFlineCycleCount]));
+
+    if FOfflineCycleCount = 2 then
+      SendLog(etWarning, 'Manager', '네트워크 복구 모드 진입', '센서 수집 중단 후 연결 확인 모드');
+  end;
+end;
+
+procedure TTh_Manager.StartAllThreads(CycleTime: TDateTime);
+var
+  I: Integer;
+begin
+  if Assigned(PowerThread) then
+  begin
+    PowerThread.ResetCompleteEvent;
+    PowerThread.TriggerCycle(CycleTime);
+  end;
+
+  for I := 0 to High(TempThreads) do
+    if Assigned(TempThreads[I]) then
+    begin
+      TempThreads[I].ResetCompleteEvent;
+      TempThreads[I].TriggerCycle(CycleTime);
+    end;
+
+  if Assigned(EcPhThread) then
+  begin
+    EcPhThread.ResetCompleteEvent;
+    EcPhThread.TriggerCycle(CycleTime);
+  end;
+end;
+
+
+procedure TTh_ElecWorker.TriggerCycle(ACycleTime: TDateTime);
+var
+  Info: TIpStatusInfo;
+begin
+  if not Dm.FIpMap.TryGetValue(FIP, Info) then
+    Exit;
+
+  if not(Info.IsAvailable or (Info.RetryCount > 0)) then
+  begin
+    SendLog(etWarning, 'ElecWorker',
+      Format('수집 스킵됨: IP=%s, IsAvailable=False, RetryCount=%d',
+      [FIP, Info.RetryCount]), '');
+    Exit;
+  end;
+
+  FStopCycle := False;
+  FCompleteEvent.ResetEvent;
+
+  TThread.Queue(nil,
+    procedure
+    begin
+      if not Terminated then
+        DoCycle(ACycleTime);
+    end);
+end;
+
+procedure TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, Success: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+  FCycleTimestamp := ACycleTime;
+  SendLog(etReport, 'ElecWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+    Info.IsAvailable := False;
+
+  Client := TIdTCPClient.Create(nil);
+
+  try
+  
+    for i := 0 to High(FWorkSensors) do
+    begin
+      if FStopCycle or Terminated then
+      begin
+        SendLog(etWarning, 'ElecWorker', 'Cycle stopped due to timeout or termination', '');
+        Break;
+      end;
+
+      Sensor := FWorkSensors[i];
+      SuccessNet := ConnectSensor(Sensor, Client);
+
+      if SuccessNet then
+      begin
+        Sensor^.NetError := False;
+        Sensor^.ERRCNT := 0; // 연결 성공 시 초기화
+        SendLog(etReport, 'ElecWorker',
+          Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+      end
+      else
+      begin
+        Sensor^.NetError := True;
+        Inc(Sensor^.ERRCNT); // 실패 시 누적
+//        SendLog(etError, 'ElecWorker',
+//          Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+        Continue;
+      end;
+
+      SendLog(etInfo, 'ElecWorker',
+        Format('Before processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+      Success := ProcessOneSensor(Sensor, Client);
+
+      if Success then
+      begin
+        Sensor^.ERRCNT := 0;
+        Sensor^.NetError := False;
+        // Sensor^.LastSuccessTime := Now; // 선택적: 성공 타임스탬프 저장
+      end
+      else
+       begin
+        Inc(Sensor^.ERRCNT);
+      end;
+
+      SendLog(etInfo, 'ElecWorker',
+        Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+      if Client.Connected then
+        Client.Disconnect;
+    end;
+    
+  finally
+  
+    Client.Free;
+    
+  end;
+
+  // IP 상태 판단
+  AnySuccess := False;
+  for i := 0 to High(FWorkSensors) do
+  begin
+    Sensor := FWorkSensors[i];
+    if Sensor^.ERRCNT = 0 then
+    begin
+      AnySuccess := True;
+      Break;
+    end;
+  end;
+
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+  begin
+    Info.LastChecked := Now;
+
+    if AnySuccess then
+    begin
+      Info.IsAvailable := True;
+      Info.RetryCount := 0;
+      SendLog(etReport, 'ElecWorker',
+        Format('[%s] Network marked as available', [FIP]), '');
+    end
+    else
+    begin
+      Inc(Info.RetryCount);
+      Info.LastFailedTime := Now;
+      Info.IsAvailable := False;
+      SendLog(etError, 'ElecWorker',
+        Format('[%s] Network marked as unavailable [RetryCount=%d]', [FIP, Info.RetryCount]), '');
+    end;
+
+    Dm.FIpMap[FIP] := Info;
+  end;
+
+  FCompleteEvent.SetEvent;
+end;
+
+
+function TTh_ElecWorker.ProcessOneSensor(Sensor: PSensorInfo;
+Client: TIdTCPClient): Boolean;
+var
+  // Client: TIdTCPClient;
+  Data1: array [0 .. 69] of Word;
+  Data2: array [0 .. 15] of Word;
+  Data3: array [0 .. 9] of Word;
+  Success1, Success2, Success3: Boolean;
+  RetryCount, ConnectErr: Integer;
+  Info: TIpStatusInfo;
+  ElecData: TTPElec;
+  WkTtl: string;
+begin
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IPADDR + ')';
+
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IPADDR + ')';
+
+  RetryCount := 0;
+
+  while (RetryCount < MAX_TOTAL_RETRIES) and (not Terminated) and (not FStopCycle) do
+  begin
+  
+    try
+      Success1 := ReadRegisters(Client, Sensor^.TAG_ID, $0000, 70, Data1, WkTtl);
+      Sleep(100);
+      Success2 := ReadRegisters(Client, Sensor^.TAG_ID, $007C, 16, Data2, WkTtl);
+      Sleep(100);
+      Success3 := ReadRegisters(Client, Sensor^.TAG_ID, $0504, 10, Data3, WkTtl);
+      Sleep(100);
+    except
+      on E: Exception do
+      begin
+        SendLog(etError, 'ElecWorker', '예외 발생: ' , E.Message);
+//        Exit;  // 메시지 박스 방지
+        Inc(RetryCount);
+        Sleep(DELAY_MS);
+        Continue;  // 다음 루프로 넘어감 (Exit 아님)
+      end;
+    end;
+    
+    if Success1 and Success2 and Success3 then
+    begin
+      Sensor^.ERRCNT := 0;
+      ElecData := MapElecData(Data1, Data2, Data3, Sensor^.TBL_NAME, FCycleTimestamp);
+      PushToQueue(ElecData); // 초기화 필요없음(local var)
+      SendLog(etInfo, 'ElecWorker', WkTtl + ' Data Read Success', '');
+
+      Result := True;
+      Break;
+    end
+    else
+    begin
+      SendLog(etError, 'ElecWorker', WkTtl + ' Data Read Error', '');
+      Inc(Sensor^.ERRCNT);
+    end;
+
+    Inc(RetryCount);
+    Sleep(DELAY_MS);
+
+  end;
+end;
+
+
+function TTh_ElecWorker.ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+StartReg, Count: Integer; var Data: array of Word; const WkTtl: string)
+  : Boolean;
+var
+  Request, Response: TIdBytes;
+  ByteCount, i: Integer;
+  CRCReceived, CRCCalculated: Word;
+begin
+  Result := False;
+
+  try
+    Request := BuildModbusRequest(READ_INPUT, SlaveID, StartReg, Count);
+    Client.IOHandler.InputBuffer.Clear;
+    Client.IOHandler.Write(Request);
+
+    Client.IOHandler.ReadBytes(Response, 3, False);
+    ByteCount := Response[2];
+    Client.IOHandler.ReadBytes(Response, ByteCount + 2, True);
+
+    CRCCalculated := ModbusCRC16(Copy(Response, 0, Length(Response) - 2));
+    CRCReceived := Response[Length(Response) - 2] +
+      (Response[Length(Response) - 1] shl 8);
+
+    if CRCCalculated <> CRCReceived then
+      Exit;
+
+    for i := 0 to (ByteCount div 2) - 1 do
+      Data[i] := (Response[3 + i * 2] shl 8) or Response[3 + i * 2 + 1];
+
+    Result := True;
+  except
+    on E: Exception do
+      SendLog(etError, 'ElecWorker',
+        WkTtl + ' ReadRegisters(Sensor) Exception', E.Message);
+  end;
+end;
+
+
+ReadRegisters 함수는 위의 코드처럼
+
+ TTh_Manager.Execute;
+TTh_Manager.RunNormalCycle(var RetryLevel: Integer);
+TTh_Manager.StartAllThreads(CycleTime: TDateTime);
+TTh_ElecWorker.TriggerCycle(ACycleTime: TDateTime);
+ TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+TTh_ElecWorker.ProcessOneSensor(Sensor: PSensorInfo; 등의 함수를 거쳐 동작을 합니다.
+어느부분에서 문제가 되었을까요?
+
+
+ChatGPT의 말:
+제공하신 전체 호출 경로 코드를 바탕으로 분석한 결과, 메시지 창이 뜨는 원인은 다음 중 하나의 누락 때문일 가능성이 높습니다:
+
+🎯 핵심 원인 후보
+✅ DoCycle 함수 전체에 try..except가 없다
+→ ProcessOneSensor는 자체적으로 예외를 잘 잡고 있지만,
+DoCycle의 for 루프 외부나 Client.Create, Client.Free, 또는 Client.IOHandler에서 발생하는 예외는 잡히지 않습니다.
+→ 이 예외가 메인 스레드로 전파되어 메시지 창을 띄우는 것입니다.
+
+📌 상세 설명
+DoCycle 내부는 다음과 같습니다:
+
+delphi
+복사
+편집
+Client := TIdTCPClient.Create(nil);
+try
+  for i := 0 to High(FWorkSensors) do
+  begin
+    ...
+    Success := ProcessOneSensor(...);  // 여기는 try..except로 안전
+    ...
+  end;
+finally
+  Client.Free;
+end;
+하지만 TIdTCPClient.Create(nil) 또는 Client.IOHandler 접근에서 예외가 발생하면?
+
+ProcessOneSensor 외부의 예외이므로 현재 코드에서는 잡히지 않고,
+
+TThread.Queue를 통해 호출되었기 때문에 결국 메인 스레드에서 처리되지 않은 예외가 발생 → 메시지 박스 표시가 됩니다.
+
+✅ 해결 방법
+DoCycle 전체를 try..except로 감싸주세요:
+
+delphi
+복사
+편집
+procedure TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+var
+  ...
+begin
+  try
+    FCycleTimestamp := ACycleTime;
+    SendLog(etReport, 'ElecWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+      Info.IsAvailable := False;
+
+    Client := TIdTCPClient.Create(nil);
+    try
+      for i := 0 to High(FWorkSensors) do
+      begin
+        ...
+        Success := ProcessOneSensor(...);
+        ...
+      end;
+    finally
+      Client.Free;
+    end;
+
+    // 결과 정리 (IP 상태 등)
+    ...
+  except
+    on E: Exception do
+      SendLog(etError, 'ElecWorker', 'DoCycle 전체 예외', E.Message); // 메시지 박스 없이 기록만
+  end;
+
+  FCompleteEvent.SetEvent;
+end;
+🔍 보너스 체크 포인트
+TThread.Queue(nil, procedure ...)는 메인 스레드에서 실행되므로, 해당 procedure 안에서 예외가 발생하면 메시지 창이 뜰 수 있습니다.
+
+따라서, 이처럼 Queue(nil, ...)로 실행된 모든 코드 블럭 내부도 반드시 try..except로 감싸야 안전합니다.
+
+✅ 결론
+DoCycle 전체에 try..except가 없기 때문에, 예상치 못한 지점에서 예외가 발생하고 → 메인 스레드에서 처리되지 않아 메시지 창이 뜹니다.
+
+DoCycle을 try..except로 감싸면 문제는 해결됩니다.
+
+이와 같은 패턴은 모든 TThread.Queue(nil, procedure) 내 코드에 반드시 적용해야 합니다.
+
+필요하시다면 예외 안전성을 강화한 DoCycle 전체 재작성도 도와드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+procedure TTh_Manager.WaitAllThreadsComplete(StartTick: Cardinal);
+var
+  Handles: array of THandle;
+  I: Integer;
+  Elapsed, Remaining: Cardinal;
+  TempThread: TTh_TempWorker;
+  Info: TIpStatusInfo;
+begin
+  SetLength(Handles, 0);  // 초기화
+
+  if Assigned(PowerThread) then
+    Handles := Handles + [PowerThread.CompleteEvent.Handle];
+
+  for I := 0 to High(TempThreads) do
+    if Assigned(TempThreads[I]) then
+      Handles := Handles + [TempThreads[I].CompleteEvent.Handle];
+
+  if Assigned(EcPhThread) then
+    Handles := Handles + [EcPhThread.CompleteEvent.Handle];
+
+  if Length(Handles) > 0 then
+  begin
+    Elapsed := GetTickCount - StartTick;
+    if Elapsed >= Dm.CycleInterval then
+      Remaining := 0
+    else
+      Remaining := Dm.CycleInterval - Elapsed;
+
+    if WaitForMultipleObjects(Length(Handles), @Handles[0], True, Remaining) = WAIT_TIMEOUT then
+    begin
+      SendLog(etError, 'Manager', '스레드 완료 시간 초과', '');
+      // 타임아웃 발생 시 TempThreads의 작업 중지 및 IP 상태 갱신
+
+      if Assigned(PowerThread) then
+      begin
+        if Dm.FIpMap.TryGetValue(PowerThread.IP, Info) then
+        begin
+          Inc(Info.RetryCount);
+          Info.LastChecked := Now;
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          Dm.FIpMap[TempThread.IP] := Info;
+          SendLog(etWarning, 'Manager',
+                  Format('IP [%s] 타임아웃으로 오프라인 처리', [TempThread.IP]), '');
+        end;
+      end;
+
+
+      for I := 0 to High(TempThreads) do
+      begin
+        if Assigned(TempThreads[I]) then
+        begin
+          TempThread := TempThreads[I];
+          TempThread.StopCycle; // 작업 중지 요청
+          if Dm.FIpMap.TryGetValue(TempThread.IP, Info) then
+          begin
+            Inc(Info.RetryCount);
+            Info.LastChecked := Now;
+            Info.LastFailedTime := Now;
+            Info.IsAvailable := False;
+            Dm.FIpMap[TempThread.IP] := Info;
+            SendLog(etWarning, 'Manager',
+                    Format('IP [%s] 타임아웃으로 오프라인 처리', [TempThread.IP]), '');
+          end;
+        end;
+
+      end;
+
+      if Assigned(EcPhThread) then
+      begin
+        if Dm.FIpMap.TryGetValue(EcPhThread.IP, Info) then
+        begin
+          Inc(Info.RetryCount);
+          Info.LastChecked := Now;
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          Dm.FIpMap[TempThread.IP] := Info;
+          SendLog(etWarning, 'Manager',
+                  Format('IP [%s] 타임아웃으로 오프라인 처리', [TempThread.IP]), '');
+        end;
+      end;
+
+
+    end;
+  end;
+end;
+
+ㅇ위의 코드를 실행하고  2025-07-10 19:54:20 [ERROR] Manager: 스레드 완료 시간 초과
+라는 로그를 남기고 프로그램은 중지 되었습니다.
+프로그램은 살아 있는데 동작은 하지 않습니다. 즉 스레드에서 데이터를 읽고 쓰는 동작을 하지 않고 정지 되어 버립니다
+
+
+
+ChatGPT의 말:
+제공하신 WaitAllThreadsComplete 코드를 분석한 결과, 다음과 같은 구조적/논리적 문제로 인해 프로그램이 "정지"되어 동작하지 않는 상태에 빠질 수 있음이 확인되었습니다.
+
+🔍 핵심 문제 요약
+스레드가 CompleteEvent.SetEvent를 호출하지 못해, WaitForMultipleObjects에서 영원히 기다린다거나 이후 루틴이 정지된 상태로 남아 있음
+
+✅ 문제 상세 분석 및 원인
+❗ 1. WaitForMultipleObjects의 timeout 후 정리 미흡
+delphi
+복사
+편집
+if WaitForMultipleObjects(...) = WAIT_TIMEOUT then
+begin
+  SendLog(...); // 타임아웃 발생
+
+  // 이후 스레드들을 중지 요청은 함
+  TempThread.StopCycle;
+하지만 이후에도 다음 사이클이 정상적으로 재시작되지 않음
+→ 원인: 스레드가 타임아웃 발생 후 내부에서 제대로 종료되지 않고 다음 사이클 요청을 대기한 채 멈춤 가능성
+
+❗ 2. Dm.FIpMap[TempThread.IP] := Info; 가 잘못된 객체 사용
+PowerThread와 EcPhThread 처리 시에도 TempThread.IP를 쓰고 있습니다:
+
+delphi
+복사
+편집
+if Assigned(PowerThread) then
+begin
+  ...
+  Dm.FIpMap[TempThread.IP] := Info;  // ❌ 잘못된 IP로 덮어씀
+end;
+→ 이로 인해 FIpMap의 잘못된 key로 IP 상태가 갱신되고 있음
+→ 정상적인 IP에 대해 오작동 발생 가능
+
+❗ 3. 쓰레드 내부에서 FCompleteEvent.SetEvent 호출 누락 가능성
+DoCycle 마지막에서 FCompleteEvent.SetEvent는 호출되지만, 예외 발생 시 빠질 수 있음:
+
+delphi
+복사
+편집
+procedure TTh_ElecWorker.DoCycle(...);
+begin
+  ...
+  try
+    ...
+  finally
+    Client.Free;
+  end;
+  FCompleteEvent.SetEvent;  // ❗예외 발생 시 도달 못 할 수도 있음
+end;
+→ 이 구문을 finally 내부에서 보장되도록 해야 합니다.
+
+✅ 해결 방법
+1. DoCycle에서 FCompleteEvent.SetEvent 항상 호출되도록
+delphi
+복사
+편집
+procedure TTh_ElecWorker.DoCycle(...);
+begin
+  try
+    try
+      ...
+    except
+      on E: Exception do
+        SendLog(...);
+    end;
+  finally
+    FCompleteEvent.SetEvent;  // 반드시 실행 보장
+  end;
+end;
+🔒 finally 안쪽에 SetEvent를 두는 것이 중요합니다.
+
+2. WaitAllThreadsComplete에서 잘못된 TempThread.IP 사용 수정
+delphi
+복사
+편집
+if Assigned(PowerThread) then
+begin
+  if Dm.FIpMap.TryGetValue(PowerThread.IP, Info) then
+  begin
+    Inc(Info.RetryCount);
+    Info.LastChecked := Now;
+    Info.LastFailedTime := Now;
+    Info.IsAvailable := False;
+    Dm.FIpMap[PowerThread.IP] := Info;  // ✅ 수정됨
+    SendLog(..., Format('IP [%s] 타임아웃으로 오프라인 처리', [PowerThread.IP]), '');
+  end;
+end;
+EcPhThread 부분도 동일하게 수정:
+
+delphi
+복사
+편집
+if Assigned(EcPhThread) then
+begin
+  if Dm.FIpMap.TryGetValue(EcPhThread.IP, Info) then
+  begin
+    Inc(Info.RetryCount);
+    Info.LastChecked := Now;
+    Info.LastFailedTime := Now;
+    Info.IsAvailable := False;
+    Dm.FIpMap[EcPhThread.IP] := Info;  // ✅ 수정됨
+    SendLog(..., Format('IP [%s] 타임아웃으로 오프라인 처리', [EcPhThread.IP]), '');
+  end;
+end;
+3. 타임아웃 발생 후 TriggerCycle이 재실행되도록 RunNormalCycle에서 확인
+WaitAllThreadsComplete 이후에도 동작이 정지된 이유는 다음 주기에서 TriggerCycle이 실행되지 않았기 때문일 가능성
+
+타임아웃 이후 스레드가 상태를 정리하지 못했거나
+
+IsAvailable = False로 되어 스킵되었을 수도 있음
+→ 따라서 TriggerCycle 전에 FStopCycle := False, CompleteEvent.ResetEvent가 제대로 실행되는지 확인 필요
+
+✅ 정리: 조치 요약
+문제	해결책
+FCompleteEvent.SetEvent 호출되지 않음	DoCycle 전체를 try..finally로 감싸고 SetEvent를 finally 내부에 위치
+잘못된 IP로 상태 업데이트	TempThread.IP → PowerThread.IP, EcPhThread.IP 등 정확한 IP 사용
+타임아웃 후 다음 사이클 미동작	스레드들이 정상 종료되는지, TriggerCycle 재호출되는지 확인 필요
+
+필요하시면 위의 WaitAllThreadsComplete와 DoCycle을 수정한 완성 코드 버전도 드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+procedure TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, Success: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+
+  try
+
+    FCycleTimestamp := ACycleTime;
+    SendLog(etReport, 'ElecWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+  
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+      Info.IsAvailable := False;
+  
+    Client := TIdTCPClient.Create(nil);
+  
+    try
+  
+      for i := 0 to High(FWorkSensors) do
+      begin
+        if FStopCycle or Terminated then
+        begin
+          SendLog(etWarning, 'ElecWorker', 'Cycle stopped due to timeout or termination', '');
+          Break;
+        end;
+
+        Sensor := FWorkSensors[i];
+        SuccessNet := ConnectSensor(Sensor, Client);
+  
+        if SuccessNet then
+        begin
+          Sensor^.NetError := False;
+          Sensor^.ERRCNT := 0; // 연결 성공 시 초기화
+          SendLog(etReport, 'ElecWorker',
+            Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+        end
+        else
+        begin
+          Sensor^.NetError := True;
+          Inc(Sensor^.ERRCNT); // 실패 시 누적
+//          SendLog(etError, 'ElecWorker',
+//            Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+          Continue;
+        end;
+
+        SendLog(etInfo, 'ElecWorker',
+          Format('Before processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+        Success := ProcessOneSensor(Sensor, Client);
+
+        if Success then
+        begin
+          Sensor^.ERRCNT := 0;
+          Sensor^.NetError := False;
+          // Sensor^.LastSuccessTime := Now; // 선택적: 성공 타임스탬프 저장
+        end
+        else
+         begin
+          Inc(Sensor^.ERRCNT);
+        end;
+
+        SendLog(etInfo, 'ElecWorker',
+          Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+    
+        if Client.Connected then
+          Client.Disconnect;
+      end;
+    
+    finally
+  
+      Client.Free;
+    
+    end;
+
+    // IP 상태 판단
+    AnySuccess := False;
+
+    for i := 0 to High(FWorkSensors) do
+    begin
+      Sensor := FWorkSensors[i];
+      if Sensor^.ERRCNT = 0 then
+      begin
+        AnySuccess := True;
+        Break;
+      end;
+    end;
+
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+    begin
+      Info.LastChecked := Now;
+    
+      if AnySuccess then
+      begin
+        Info.IsAvailable := True;
+        Info.RetryCount := 0;
+        SendLog(etReport, 'ElecWorker',
+          Format('[%s] Network marked as available', [FIP]), '');
+      end
+      else
+      begin
+        Inc(Info.RetryCount);
+        Info.LastFailedTime := Now;
+        Info.IsAvailable := False;
+        SendLog(etError, 'ElecWorker',
+          Format('[%s] Network marked as unavailable [RetryCount=%d]', [FIP, Info.RetryCount]), '');
+      end;
+    
+      Dm.FIpMap[FIP] := Info;
+    end;
+    
+  except
+    on E: Exception do
+      SendLog(etError, 'ElecWorker', 'DoCycle 전체 예외', E.Message); // 메시지 박스 없이 기록만
+  end;
+
+  FCompleteEvent.SetEvent;
+end;
+
+
+
+procedure TTh_EcPhWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+
+  Client: TIdTCPClient;
+  RetryCount, ConnectErr: Integer;
+  WkTtl: string;
+
+begin
+  FCycleTimestamp := ACycleTime;
+  SendLog(etReport, 'EcPhWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+    Info.IsAvailable := False;
+
+  Client := TIdTCPClient.Create(nil);
+
+  try
+
+    for i := 0 to High(FWorkSensors) do
+    begin
+      if FStopCycle or Terminated then // 중지 플래그 확인
+      begin
+        SendLog(etWarning, 'EcPhWorker', 'Cycle stopped due to timeout or termination', '');
+        Break;
+      end;
+
+      Sensor := FWorkSensors[i];
+      SuccessNet := ConnectSensor(Sensor, Client);
+
+      if SuccessNet then
+      begin
+        Sensor^.NetError := False;
+        SendLog(etReport, 'EcPhWorker',
+                Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+        // 추가 작업 (예: 데이터 읽기)
+      end
+      else
+      begin
+        Sensor^.NetError := True;
+//        Inc(Sensor^.ERRCNT);
+        SendLog(etError, 'EcPhWorker',
+                Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+        Continue;
+      end;
+
+      if Sensor^.ERRCNT >= 2 then
+      begin
+        if Dm.FIpMap.TryGetValue(Sensor^.IPADDR, Info) and Info.IsAvailable then
+        begin
+          // 네트워크는 복구된 상태이므로 ERRCNT 초기화하고 재시도 허용
+          Sensor^.ERRCNT := 0;
+          Sensor^.NetError := False;
+          SendLog(etInfo, 'EcPhWorker',
+                  Format('[%s][ID=%d] 네트워크 복구됨, 데이터 수집 재시도 시작', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+        end
+        else
+        begin
+          SendLog(etWarning, 'EcPhWorker',
+                  Format('[%s][ID=%d] Skipped due to errors', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+          Continue;
+        end;
+      end;
+
+//    SendLog(etInfo, 'EcPhWorker',
+//            Format('After [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+      SuccessData := ProcessEcPhSensor(Sensor, Client);
+
+      if SuccessData then begin
+        Sensor^.ERRCNT := 0;
+        Sensor^.NetError := False;
+      end
+      else
+        Inc(Sensor^.ERRCNT);
+
+      if Client.Connected then
+        Client.Disconnect;
+    end;
+
+  finally
+    Client.Free;
+  end;
+
+    //IP정보 갱신
+  AnySuccess := False;
+
+  for i := 0 to High(FWorkSensors) do
+  begin
+    Sensor := FWorkSensors[i];
+    if Sensor^.NetError = false then
+    begin
+      AnySuccess := True;
+      Break; // 하나라도 성공하면 루프 종료
+    end;
+//    else
+//      Inc(Sensor^.ERRCNT);
+  end;
+
+  // 단일 IP 상태 갱신
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+  begin
+    if AnySuccess then
+    begin
+      Info.IsAvailable := True;
+      Info.RetryCount := 0;
+      Info.LastChecked := Now;
+      SendLog(etReport, 'EcPhWorker',
+              Format('[%s][ID=%d] Info.IsAvailable=True', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+    end
+    else
+    begin
+      Inc(Info.RetryCount);
+      Info.LastChecked := Now;
+      Info.LastFailedTime := Now;
+      Info.IsAvailable := False;
+      SendLog(etError, 'EcPhWorker',
+              Format('[%s][ID=%d] Info.IsAvailable=False', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+    end;
+    Dm.FIpMap[FIP] := Info;
+  end;
+
+  // 완료 신호
+  FCompleteEvent.SetEvent;
+end;
+
+
+procedure TTh_TempWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+
+  Client: TIdTCPClient;
+  RetryCount, ConnectErr: Integer;
+  WkTtl: string;
+
+begin
+  FCycleTimestamp := ACycleTime;
+  SendLog(etReport, 'TempWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+// 시간 초과 대비
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+    Info.IsAvailable := False;
+
+  Client := TIdTCPClient.Create(nil);
+
+  try
+
+    for i := 0 to High(FWorkSensors) do
+    begin
+      if FStopCycle or Terminated then // 중지 플래그 확인
+      begin
+        SendLog(etWarning, 'TempWorker', 'Cycle stopped due to timeout or termination', '');
+        Break;
+      end;
+
+      Sensor := FWorkSensors[i];
+      SuccessNet := ConnectSensor(Sensor, Client);
+
+      if SuccessNet then
+      begin
+        Sensor^.NetError := False;
+        SendLog(etReport, 'TempWorker',
+                Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+      end
+      else
+      begin
+        Sensor^.NetError := True;
+//        Inc(Sensor^.ERRCNT);
+        SendLog(etError, 'TempWorker',
+                Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+        Continue;
+      end;
+
+      if Sensor^.ERRCNT >= 2 then
+      begin
+        if Dm.FIpMap.TryGetValue(Sensor^.IPADDR, Info) and Info.IsAvailable then
+        begin
+          // 네트워크는 복구된 상태이므로 ERRCNT 초기화하고 재시도 허용
+          Sensor^.ERRCNT := 0;
+          Sensor^.NetError := False;
+          SendLog(etInfo, 'TempWorker',
+                  Format('[%s][ID=%d] 네트워크 복구됨, 데이터 수집 재시도 시작', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+        end
+        else
+        begin
+          SendLog(etWarning, 'TempWorker',
+                  Format('[%s][ID=%d] Skipped due to errors', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+          Continue;
+        end;
+      end;
+
+      SendLog(etReport, 'TempWorker',
+            Format('After [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+      if Sensor^.TAG_TYPE = 7 then
+        SuccessData := ProcessTempSensor(Sensor, Client)
+      else if Sensor^.TAG_TYPE = 4 then
+        SuccessData := ProcessFlowSensor(Sensor, Client);
+
+      if SuccessData then begin
+        Sensor^.ERRCNT := 0;
+        Sensor^.NetError := False;
+      end
+      else
+        Inc(Sensor^.ERRCNT);
+
+      if Client.Connected then
+        Client.Disconnect;
+    end;
+
+  finally
+    Client.Free;
+  end;
+
+    //IP정보 갱신
+  AnySuccess := False;
+
+  for i := 0 to High(FWorkSensors) do
+  begin
+    Sensor := FWorkSensors[i];
+    if Sensor^.NetError = false then
+    begin
+      AnySuccess := True;
+      Break; // 하나라도 성공하면 루프 종료
+    end;
+//    else
+//      Inc(Sensor^.ERRCNT);
+  end;
+
+  // 단일 IP 상태 갱신
+  if Dm.FIpMap.TryGetValue(FIP, Info) then
+  begin
+    if AnySuccess then
+    begin
+      Info.IsAvailable := True;
+      Info.RetryCount := 0;
+      Info.LastChecked := Now;
+      SendLog(etReport, 'TempWorker',
+              Format('[%s][ID=%d] Info.IsAvailable=True', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+    end
+    else
+    begin
+      Inc(Info.RetryCount);
+      Info.LastChecked := Now;
+      Info.LastFailedTime := Now;
+      Info.IsAvailable := False;
+      SendLog(etError, 'TempWorker',
+              Format('[%s][ID=%d] Info.IsAvailable=False', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+    end;
+    Dm.FIpMap[FIP] := Info;
+  end;
+
+  // 완료 신호
+  FCompleteEvent.SetEvent;
+end;
+
+각 스레드의 docycle이 위와 같습니다.
+어떻게 수정하는 것이 좋을까요?
+
+
+ChatGPT의 말:
+메모리를 업데이트할까요? “Has implemented `DoCycle` methods for `TTh_ElecWor...”
+
+예
+
+아니요
+훌륭하게 구성된 DoCycle 함수들이지만, 현재 상황에서 스레드가 정지되는 문제를 방지하려면 공통적으로 다음 세 가지 개선이 필요합니다:
+
+✅ 1. try..finally로 FCompleteEvent.SetEvent를 항상 보장
+현재 ElecWorker는 FCompleteEvent.SetEvent를 except 블록 외부에 두고 있고,
+TempWorker, EcPhWorker는 아예 try..except 없이 실행 중입니다.
+
+→ 이 경우 예외가 발생하면 FCompleteEvent.SetEvent가 호출되지 않아 WaitForMultipleObjects에서 무한 대기 상태에 빠지게 됩니다.
+
+✅ 개선 예시: TTh_ElecWorker.DoCycle
+delphi
+복사
+편집
+procedure TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+begin
+  try
+    try
+      // 센서 순회 및 처리 루프
+    except
+      on E: Exception do
+        SendLog(etError, 'ElecWorker', 'DoCycle 예외', E.Message);
+    end;
+  finally
+    FCompleteEvent.SetEvent;  // 무조건 호출
+  end;
+end;
+TempWorker / EcPhWorker도 동일하게 적용하십시오.
+
+✅ 2. Client 생성 및 해제는 내부 try..finally로 보호
+이미 대부분 잘 처리하고 있지만, 가독성을 위해 다음과 같이 구조를 정리하는 것이 좋습니다:
+
+delphi
+복사
+편집
+try
+  Client := TIdTCPClient.Create(nil);
+  try
+    // 센서 처리
+  finally
+    Client.Free;
+  end;
+except
+  on E: Exception do
+    SendLog(etError, 'EcPhWorker', 'DoCycle 예외', E.Message);
+end;
+✅ 3. Sensor^.ERRCNT >= 2 조건 처리 순서 재정렬 (선택적)
+ERRCNT가 증가하기 전에 판단하므로, 오류가 연속 발생해도 Skipped due to errors 조건에 진입하지 못할 수 있습니다.
+
+권장 구조:
+
+delphi
+복사
+편집
+// 센서 수집
+Success := ProcessXXXSensor(...);
+if Success then
+begin
+  Sensor^.ERRCNT := 0;
+end
+else
+begin
+  Inc(Sensor^.ERRCNT);
+
+  if Sensor^.ERRCNT >= 2 then
+  begin
+    if not Info.IsAvailable then
+    begin
+      SendLog(etWarning, 'Worker', Format('[%s][%d] Skipped due to errors', [...]), '');
+      Continue;
+    end;
+  end;
+end;
+✨ 요약: 공통 구조 추천
+각 DoCycle 메서드는 다음과 같은 공통 구조로 통일하세요:
+
+delphi
+복사
+편집
+procedure TTh_XXXWorker.DoCycle(ACycleTime: TDateTime);
+begin
+  try
+    try
+      // 1. 초기화 및 Client 생성
+      // 2. for 루프에서 각 센서 처리
+      // 3. IP 상태 갱신
+    except
+      on E: Exception do
+        SendLog(etError, 'XXXWorker', 'DoCycle 예외', E.Message);
+    end;
+  finally
+    FCompleteEvent.SetEvent;  // 항상 호출
+  end;
+end;
+필요하시다면 위 구조를 반영한 ElecWorker 또는 TempWorker 전체 수정 버전도 제공해드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+procedure TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, Success: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+  try
+    try
+
+      FCycleTimestamp := ACycleTime;
+      SendLog(etReport, 'ElecWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+  
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+        Info.IsAvailable := False;
+    
+      Client := TIdTCPClient.Create(nil);
+  
+      try
+  
+        for i := 0 to High(FWorkSensors) do
+        begin
+
+          if FStopCycle or Terminated then
+          begin
+            SendLog(etWarning, 'ElecWorker', 'Cycle stopped due to timeout or termination', '');
+            Break;
+          end;
+
+          Sensor := FWorkSensors[i];
+          SuccessNet := ConnectSensor(Sensor, Client);
+  
+          if SuccessNet then
+          begin
+            Sensor^.NetError := False;
+            Sensor^.ERRCNT := 0; // 연결 성공 시 초기화
+            SendLog(etReport, 'ElecWorker',
+              Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+          end
+          else
+          begin
+            Sensor^.NetError := True;
+            Inc(Sensor^.ERRCNT); // 실패 시 누적
+//            SendLog(etError, 'ElecWorker',
+//              Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+            Continue;
+          end;
+
+          SendLog(etInfo, 'ElecWorker',
+            Format('Before processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+          Success := ProcessOneSensor(Sensor, Client);
+    
+          if Success then
+          begin
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+            // Sensor^.LastSuccessTime := Now; // 선택적: 성공 타임스탬프 저장
+          end
+          else
+           begin
+            Inc(Sensor^.ERRCNT);
+          end;
+    
+          SendLog(etInfo, 'ElecWorker',
+            Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+      
+          if Client.Connected then
+            Client.Disconnect;
+        end;
+      
+      finally
+    
+        Client.Free;
+      
+      end;
+    
+      // IP 상태 판단
+      AnySuccess := False;
+    
+      for i := 0 to High(FWorkSensors) do
+      begin
+        Sensor := FWorkSensors[i];
+        if Sensor^.ERRCNT = 0 then
+        begin
+          AnySuccess := True;
+          Break;
+        end;
+      end;
+    
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+      begin
+        Info.LastChecked := Now;
+      
+        if AnySuccess then
+        begin
+          Info.IsAvailable := True;
+          Info.RetryCount := 0;
+          SendLog(etReport, 'ElecWorker',
+            Format('[%s] Network marked as available', [FIP]), '');
+        end
+        else
+        begin
+          Inc(Info.RetryCount);
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          SendLog(etError, 'ElecWorker',
+            Format('[%s] Network marked as unavailable [RetryCount=%d]', [FIP, Info.RetryCount]), '');
+        end;
+      
+        Dm.FIpMap[FIP] := Info;
+      end;
+      
+    except
+      on E: Exception do
+        SendLog(etError, 'ElecWorker', 'DoCycle 전체 예외', E.Message); // 메시지 박스 없이 기록만
+    end;
+    
+  finally
+    FCompleteEvent.SetEvent;
+  end;
+  
+end;
+
+
+procedure TTh_TempWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+
+  Client: TIdTCPClient;
+  RetryCount, ConnectErr: Integer;
+  WkTtl: string;
+
+begin
+  try
+    FCycleTimestamp := ACycleTime;
+    SendLog(etReport, 'TempWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+// 시간 초과 대비
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+      Info.IsAvailable := False;
+
+    Client := TIdTCPClient.Create(nil);
+
+    try
+
+      for i := 0 to High(FWorkSensors) do
+      begin
+
+        if FStopCycle or Terminated then // 중지 플래그 확인
+        begin
+          SendLog(etWarning, 'TempWorker', 'Cycle stopped due to timeout or termination', '');
+          Break;
+        end;
+
+        Sensor := FWorkSensors[i];
+        SuccessNet := ConnectSensor(Sensor, Client);
+
+        if SuccessNet then
+        begin
+          Sensor^.NetError := False;
+          SendLog(etReport, 'TempWorker',
+            Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+        end
+        else
+        begin
+          Sensor^.NetError := True;
+//          Inc(Sensor^.ERRCNT);
+          SendLog(etError, 'TempWorker',
+                  Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+          Continue;
+        end;
+
+        if Sensor^.ERRCNT >= 2 then
+        begin
+          if Dm.FIpMap.TryGetValue(Sensor^.IPADDR, Info) and Info.IsAvailable then
+          begin
+            // 네트워크는 복구된 상태이므로 ERRCNT 초기화하고 재시도 허용
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+            SendLog(etInfo, 'TempWorker',
+                    Format('[%s][ID=%d] 네트워크 복구됨, 데이터 수집 재시도 시작', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+          end
+          else
+          begin
+            SendLog(etWarning, 'TempWorker',
+                    Format('[%s][ID=%d] Skipped due to errors', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+            Continue;
+          end;
+        end;
+
+        SendLog(etReport, 'TempWorker',
+              Format('After [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+        if Sensor^.TAG_TYPE = 7 then
+          SuccessData := ProcessTempSensor(Sensor, Client)
+        else if Sensor^.TAG_TYPE = 4 then
+          SuccessData := ProcessFlowSensor(Sensor, Client);
+
+        if SuccessData then begin
+          Sensor^.ERRCNT := 0;
+          Sensor^.NetError := False;
+        end
+        else
+          Inc(Sensor^.ERRCNT);
+
+        if Client.Connected then
+          Client.Disconnect;
+      end;
+
+    finally
+      Client.Free;
+    end;
+
+    //IP정보 갱신
+    AnySuccess := False;
+
+    for i := 0 to High(FWorkSensors) do
+    begin
+      Sensor := FWorkSensors[i];
+      if Sensor^.NetError = false then
+      begin
+        AnySuccess := True;
+        Break; // 하나라도 성공하면 루프 종료
+      end;
+//      else
+//        Inc(Sensor^.ERRCNT);
+    end;
+
+    // 단일 IP 상태 갱신
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+    begin
+      if AnySuccess then
+      begin
+        Info.IsAvailable := True;
+        Info.RetryCount := 0;
+        Info.LastChecked := Now;
+        SendLog(etReport, 'TempWorker',
+                Format('[%s][ID=%d] Info.IsAvailable=True', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+      end
+      else
+      begin
+        Inc(Info.RetryCount);
+        Info.LastChecked := Now;
+        Info.LastFailedTime := Now;
+        Info.IsAvailable := False;
+        SendLog(etError, 'TempWorker',
+                Format('[%s][ID=%d] Info.IsAvailable=False', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+      end;
+      Dm.FIpMap[FIP] := Info;
+    end;
+
+  finally
+    // 완료 신호
+    FCompleteEvent.SetEvent;
+  end;
+end;
+
+
+procedure TTh_EcPhWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+
+  Client: TIdTCPClient;
+  RetryCount, ConnectErr: Integer;
+  WkTtl: string;
+
+begin
+  try
+    FCycleTimestamp := ACycleTime;
+    SendLog(etReport, 'EcPhWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+      Info.IsAvailable := False;
+
+    Client := TIdTCPClient.Create(nil);
+
+    try
+
+      for i := 0 to High(FWorkSensors) do
+      begin
+
+        if FStopCycle or Terminated then // 중지 플래그 확인
+        begin
+          SendLog(etWarning, 'EcPhWorker', 'Cycle stopped due to timeout or termination', '');
+          Break;
+        end;
+
+        Sensor := FWorkSensors[i];
+        SuccessNet := ConnectSensor(Sensor, Client);
+
+        if SuccessNet then
+        begin
+          Sensor^.NetError := False;
+          SendLog(etReport, 'EcPhWorker',
+                  Format('Sensor [%s] connected successfully', [Sensor^.TAG_NAME]), '');
+          // 추가 작업 (예: 데이터 읽기)
+        end
+        else
+        begin
+          Sensor^.NetError := True;
+//          Inc(Sensor^.ERRCNT);
+          SendLog(etError, 'EcPhWorker',
+                  Format('Sensor [%s] connection failed after retries', [Sensor^.TAG_NAME]), '');
+          Continue;
+        end;
+
+        if Sensor^.ERRCNT >= 2 then
+        begin
+          if Dm.FIpMap.TryGetValue(Sensor^.IPADDR, Info) and Info.IsAvailable then
+          begin
+            // 네트워크는 복구된 상태이므로 ERRCNT 초기화하고 재시도 허용
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+            SendLog(etInfo, 'EcPhWorker',
+                    Format('[%s][ID=%d] 네트워크 복구됨, 데이터 수집 재시도 시작', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+          end
+          else
+          begin
+            SendLog(etWarning, 'EcPhWorker',
+                    Format('[%s][ID=%d] Skipped due to errors', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+            Continue;
+          end;
+        end;
+
+//      SendLog(etInfo, 'EcPhWorker',
+//              Format('After [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+        SuccessData := ProcessEcPhSensor(Sensor, Client);
+
+        if SuccessData then begin
+          Sensor^.ERRCNT := 0;
+          Sensor^.NetError := False;
+        end
+        else
+          Inc(Sensor^.ERRCNT);
+
+        if Client.Connected then
+          Client.Disconnect;
+      end;
+
+    finally
+      Client.Free;
+    end;
+
+      //IP정보 갱신
+    AnySuccess := False;
+
+    for i := 0 to High(FWorkSensors) do
+    begin
+      Sensor := FWorkSensors[i];
+      if Sensor^.NetError = false then
+      begin
+        AnySuccess := True;
+        Break; // 하나라도 성공하면 루프 종료
+      end;
+//      else
+//        Inc(Sensor^.ERRCNT);
+    end;
+
+    // 단일 IP 상태 갱신
+    if Dm.FIpMap.TryGetValue(FIP, Info) then
+    begin
+      if AnySuccess then
+      begin
+        Info.IsAvailable := True;
+        Info.RetryCount := 0;
+        Info.LastChecked := Now;
+        SendLog(etReport, 'EcPhWorker',
+                Format('[%s][ID=%d] Info.IsAvailable=True', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+      end
+      else
+      begin
+        Inc(Info.RetryCount);
+        Info.LastChecked := Now;
+        Info.LastFailedTime := Now;
+        Info.IsAvailable := False;
+        SendLog(etError, 'EcPhWorker',
+                Format('[%s][ID=%d] Info.IsAvailable=False', [Sensor^.IPADDR, Sensor^.TAG_ID]), '');
+      end;
+      Dm.FIpMap[FIP] := Info;
+    end;
+
+  finally
+    // 완료 신호
+    FCompleteEvent.SetEvent;
+  end;
+
+end;
+
+위와 같이 수정 ㅎ해 보았습니다. 하지만 공통구조 추천에 의한 방식으로 다시 수정한 예제를 부탁합니다
+
+
+ChatGPT의 말:
+좋습니다. 전체적으로 개선하신 방향은 정확하며, FCompleteEvent.SetEvent 보장과 try..except 구조도 잘 들어갔습니다.
+
+이제 요청하신 공통 구조 기반의 정돈된 버전을 제안드립니다.
+아래는 TTh_ElecWorker.DoCycle을 기준으로 공통 구조를 반영한 예제입니다. 나머지 (TempWorker, EcPhWorker)도 거의 동일한 틀을 따릅니다.
+
+✅ 추천 구조: TTh_ElecWorker.DoCycle
+delphi
+복사
+편집
+procedure TTh_ElecWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+  try
+    try
+      FCycleTimestamp := ACycleTime;
+      SendLog(etReport, 'ElecWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+      // 수집 시작 전 IP 사용 가능 여부 초기화
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+        Info.IsAvailable := False;
+
+      Client := TIdTCPClient.Create(nil);
+      try
+        for i := 0 to High(FWorkSensors) do
+        begin
+          if Terminated or FStopCycle then
+          begin
+            SendLog(etWarning, 'ElecWorker', 'Cycle stopped by termination or timeout', '');
+            Break;
+          end;
+
+          Sensor := FWorkSensors[i];
+
+          // 연결 시도
+          SuccessNet := ConnectSensor(Sensor, Client);
+          if not SuccessNet then
+          begin
+            Sensor^.NetError := True;
+            Inc(Sensor^.ERRCNT);
+            SendLog(etError, 'ElecWorker', Format('Sensor [%s] connection failed', [Sensor^.TAG_NAME]), '');
+            Continue;
+          end;
+
+          // 연결 성공
+          Sensor^.NetError := False;
+          Sensor^.ERRCNT := 0;
+          SendLog(etInfo, 'ElecWorker', Format('Sensor [%s] connected', [Sensor^.TAG_NAME]), '');
+
+          // 센서 처리
+          SuccessData := ProcessOneSensor(Sensor, Client);
+          if SuccessData then
+          begin
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+          end
+          else
+            Inc(Sensor^.ERRCNT);
+
+          SendLog(etInfo, 'ElecWorker',
+            Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+          if Client.Connected then
+            Client.Disconnect;
+        end;
+      finally
+        Client.Free;
+      end;
+
+      // IP 상태 갱신
+      AnySuccess := False;
+      for i := 0 to High(FWorkSensors) do
+      begin
+        if FWorkSensors[i]^.ERRCNT = 0 then
+        begin
+          AnySuccess := True;
+          Break;
+        end;
+      end;
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+      begin
+        Info.LastChecked := Now;
+
+        if AnySuccess then
+        begin
+          Info.IsAvailable := True;
+          Info.RetryCount := 0;
+          SendLog(etReport, 'ElecWorker', Format('[%s] Network marked as available', [FIP]), '');
+        end
+        else
+        begin
+          Inc(Info.RetryCount);
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          SendLog(etError, 'ElecWorker', Format('[%s] Network marked as unavailable [Retry=%d]', [FIP, Info.RetryCount]), '');
+        end;
+
+        Dm.FIpMap[FIP] := Info;
+      end;
+
+    except
+      on E: Exception do
+        SendLog(etError, 'ElecWorker', 'Unhandled exception in DoCycle', E.Message);
+    end;
+  finally
+    FCompleteEvent.SetEvent;  // 항상 호출 보장
+  end;
+end;
+✅ 같은 구조로 TempWorker, EcPhWorker도 적용
+주요 차이점만 반영하면 됩니다:
+TAG_TYPE 분기
+→ ProcessTempSensor, ProcessFlowSensor
+
+ProcessEcPhSensor 사용
+
+조건적 ERRCNT >= 2 처리
+→ 위 조건은 루프 앞이 아닌, 데이터 수집 실패 후 평가하는 것이 자연스럽습니다.
+
+✨ 요약: 공통 구조 핵심 정리
+항목	적용 방식
+예외 처리	try..except + finally 안쪽에 FCompleteEvent.SetEvent
+연결 실패	ConnectSensor 실패 시 ERRCNT 증가, NetError := True
+데이터 처리 실패	ERRCNT 증가, 성공 시 초기화
+IP 상태 판별	루프 후 ERRCNT=0이 하나라도 있으면 IsAvailable := True
+TIdTCPClient 사용	try..finally로 안전하게 생성/해제
+
+필요하시면 TempWorker, EcPhWorker용 DoCycle도 위 구조로 변환된 예제를 드릴 수 있습니다. 원하시는 대상 알려주세요.
+
+
+
+
+
+
+
+
+나의 말:
+TempWorker, EcPhWorker용 DoCycle도 위 구조로 변환된 예제를  부탁합니다
+
+
+ChatGPT의 말:
+아래는 요청하신 공통 구조 기반의 TTh_TempWorker.DoCycle 과 TTh_EcPhWorker.DoCycle 입니다.
+앞서 설명드린 TTh_ElecWorker.DoCycle 구조를 그대로 적용하여 예외 안정성, 코드 가독성, 완료 이벤트 보장을 갖춘 버전입니다.
+
+✅ TTh_TempWorker.DoCycle
+delphi
+복사
+편집
+procedure TTh_TempWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+  try
+    try
+      FCycleTimestamp := ACycleTime;
+      SendLog(etReport, 'TempWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+        Info.IsAvailable := False;
+
+      Client := TIdTCPClient.Create(nil);
+      try
+        for i := 0 to High(FWorkSensors) do
+        begin
+          if Terminated or FStopCycle then
+          begin
+            SendLog(etWarning, 'TempWorker', 'Cycle stopped by termination or timeout', '');
+            Break;
+          end;
+
+          Sensor := FWorkSensors[i];
+          SuccessNet := ConnectSensor(Sensor, Client);
+
+          if not SuccessNet then
+          begin
+            Sensor^.NetError := True;
+            Inc(Sensor^.ERRCNT);
+            SendLog(etError, 'TempWorker', Format('Sensor [%s] connection failed', [Sensor^.TAG_NAME]), '');
+            Continue;
+          end;
+
+          Sensor^.NetError := False;
+          SendLog(etInfo, 'TempWorker', Format('Sensor [%s] connected', [Sensor^.TAG_NAME]), '');
+
+          // 수집 조건: TAG_TYPE 4 = Flow, 7 = Temp
+          if Sensor^.TAG_TYPE = 7 then
+            SuccessData := ProcessTempSensor(Sensor, Client)
+          else if Sensor^.TAG_TYPE = 4 then
+            SuccessData := ProcessFlowSensor(Sensor, Client)
+          else
+            SuccessData := False;
+
+          if SuccessData then
+          begin
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+          end
+          else
+            Inc(Sensor^.ERRCNT);
+
+          SendLog(etInfo, 'TempWorker',
+            Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+          if Client.Connected then
+            Client.Disconnect;
+        end;
+      finally
+        Client.Free;
+      end;
+
+      // IP 상태 갱신
+      AnySuccess := False;
+      for i := 0 to High(FWorkSensors) do
+        if FWorkSensors[i]^.ERRCNT = 0 then
+        begin
+          AnySuccess := True;
+          Break;
+        end;
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+      begin
+        Info.LastChecked := Now;
+        if AnySuccess then
+        begin
+          Info.IsAvailable := True;
+          Info.RetryCount := 0;
+          SendLog(etReport, 'TempWorker', Format('[%s] Network marked as available', [FIP]), '');
+        end
+        else
+        begin
+          Inc(Info.RetryCount);
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          SendLog(etError, 'TempWorker', Format('[%s] Network marked as unavailable [Retry=%d]', [FIP, Info.RetryCount]), '');
+        end;
+        Dm.FIpMap[FIP] := Info;
+      end;
+
+    except
+      on E: Exception do
+        SendLog(etError, 'TempWorker', 'Unhandled exception in DoCycle', E.Message);
+    end;
+  finally
+    FCompleteEvent.SetEvent;
+  end;
+end;
+✅ TTh_EcPhWorker.DoCycle
+delphi
+복사
+편집
+procedure TTh_EcPhWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+  try
+    try
+      FCycleTimestamp := ACycleTime;
+      SendLog(etReport, 'EcPhWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime));
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+        Info.IsAvailable := False;
+
+      Client := TIdTCPClient.Create(nil);
+      try
+        for i := 0 to High(FWorkSensors) do
+        begin
+          if Terminated or FStopCycle then
+          begin
+            SendLog(etWarning, 'EcPhWorker', 'Cycle stopped by termination or timeout', '');
+            Break;
+          end;
+
+          Sensor := FWorkSensors[i];
+          SuccessNet := ConnectSensor(Sensor, Client);
+
+          if not SuccessNet then
+          begin
+            Sensor^.NetError := True;
+            Inc(Sensor^.ERRCNT);
+            SendLog(etError, 'EcPhWorker', Format('Sensor [%s] connection failed', [Sensor^.TAG_NAME]), '');
+            Continue;
+          end;
+
+          Sensor^.NetError := False;
+          SendLog(etInfo, 'EcPhWorker', Format('Sensor [%s] connected', [Sensor^.TAG_NAME]), '');
+
+          SuccessData := ProcessEcPhSensor(Sensor, Client);
+
+          if SuccessData then
+          begin
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+          end
+          else
+            Inc(Sensor^.ERRCNT);
+
+          SendLog(etInfo, 'EcPhWorker',
+            Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '');
+
+          if Client.Connected then
+            Client.Disconnect;
+        end;
+      finally
+        Client.Free;
+      end;
+
+      // IP 상태 갱신
+      AnySuccess := False;
+      for i := 0 to High(FWorkSensors) do
+        if FWorkSensors[i]^.ERRCNT = 0 then
+        begin
+          AnySuccess := True;
+          Break;
+        end;
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+      begin
+        Info.LastChecked := Now;
+        if AnySuccess then
+        begin
+          Info.IsAvailable := True;
+          Info.RetryCount := 0;
+          SendLog(etReport, 'EcPhWorker', Format('[%s] Network marked as available', [FIP]), '');
+        end
+        else
+        begin
+          Inc(Info.RetryCount);
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          SendLog(etError, 'EcPhWorker', Format('[%s] Network marked as unavailable [Retry=%d]', [FIP, Info.RetryCount]), '');
+        end;
+        Dm.FIpMap[FIP] := Info;
+      end;
+
+    except
+      on E: Exception do
+        SendLog(etError, 'EcPhWorker', 'Unhandled exception in DoCycle', E.Message);
+    end;
+  finally
+    FCompleteEvent.SetEvent;
+  end;
+end;
+🧩 마무리 정리
+위 구조는 각 센서별 오류 격리, 네트워크 상태 갱신, 예외 안전성, 완료 이벤트 처리 모두 보장합니다.
+
+TempWorker는 TAG_TYPE 분기만 다르고,
+
+EcPhWorker는 ProcessEcPhSensor 하나만 다릅니다.
+
+필요하시면 위 코드를 하나의 공통 템플릿 함수로 리팩토링하는 방법도 도와드릴 수 있습니다.

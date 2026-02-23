@@ -1,0 +1,36 @@
+program NYJr04;
+
+uses
+  Vcl.Forms,
+  Vcl.Styles,
+  Vcl.Themes,
+  DtMdl in '..\04\DtMdl.pas' {Dm: TDataModule},
+  YjMain in '..\04\YjMain.pas' {MainF},
+  ModbusUtils in '..\04\ModbusUtils.pas',
+  CommonLog in '..\04\CommonLog.pas',
+  CommonTypes in '..\04\CommonTypes.pas',
+  FileLogger in '..\04\FileLogger.pas',
+  Events in '..\04\Events.pas' {EventF},
+  Settings in '..\04\Settings.pas' {SetF},
+  Th_WorkEcPh in '..\04\Th_WorkEcPh.pas',
+  Th_WorkElec in '..\04\Th_WorkElec.pas',
+  Th_Manager in '..\04\Th_Manager.pas',
+  Th_RWriteElec in '..\04\Th_RWriteElec.pas',
+  Th_RWriteFlow in '..\04\Th_RWriteFlow.pas',
+  Th_RWriteTemp in '..\04\Th_RWriteTemp.pas',
+  Th_WorkTemp in '..\04\Th_WorkTemp.pas',
+  Th_WriteElec in '..\04\Th_WriteElec.pas',
+  Th_WriteFlow in '..\04\Th_WriteFlow.pas',
+  Th_WriteTemp in '..\04\Th_WriteTemp.pas',
+  Th_WriteEvent in '..\04\Th_WriteEvent.pas';
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.Title := '히트펌프 모니터링 시스템';
+  Application.CreateForm(TDm, Dm);
+  Application.CreateForm(TMainF, MainF);
+  Application.Run;
+end.

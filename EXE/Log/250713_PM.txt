@@ -1,0 +1,1 @@
+﻿2025-07-13 20:04:58 [ERROR] MainF: Application Exception:  - '' is not a valid integer value

@@ -1,0 +1,181 @@
+unit Th_ElecWorker;
+
+interface
+
+uses
+  System.Classes, CommonTypes, IdTCPClient, IdGlobal, Vcl.Forms;
+
+type
+  TTh_ElecWorker = class(TThread)
+  private
+    FSensor: TSensorInfo;
+    FCycleTime: TDateTime;
+    FLogProc: TLogProc;
+    FMainForm: TForm;
+    procedure PnDataErr;
+    procedure PnNetErr;
+    procedure SendLog(EventType: TLogEventType; const Msg, Data: string);
+    function ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+        StartReg, Count: Integer; var Data: array of Word; const WkTtl: string): Boolean;
+    function WordsToFloat(HighWord, LowWord: Word): Single;
+    function MapElecData(const Data1, Data2, Data3: array of Word; const TblName: string; const RecTime: TDateTime): TTPElec;
+    procedure OutputToMemo(const Data: TTPElec);
+    procedure PushToQueue(const Data: TTPElec);
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(const Sensor: TSensorInfo; CycleTime: TDateTime;
+      ALogProc: TLogProc; AMainForm: TForm);
+  end;
+
+implementation
+
+uses
+  DtMdl, SysUtils, Yj_004u;
+
+{ TTh_ElecWorker }
+
+constructor TTh_ElecWorker.Create(const Sensor: TSensorInfo; CycleTime: TDateTime;
+  ALogProc: TLogProc; AMainForm: TForm);
+begin
+  inherited Create(True);
+  FreeOnTerminate := True;
+  FSensor := Sensor;
+  FCycleTime := CycleTime;
+  FLogProc := ALogProc;
+  FMainForm := AMainForm;
+end;
+
+procedure TTh_ElecWorker.Execute;
+const
+  DELAY_MS = 30;
+var
+  Client: TIdTCPClient;
+  Data1: array[0..69] of Word;
+  Data2: array[0..15] of Word;
+  Data3: array[0..9] of Word;
+  ElecData: TTPElec;
+  Success1, Success2, Success3: Boolean;
+  RetryCount: Integer;
+  WkTtl: string;
+begin
+  WkTtl := FSensor.TAG_NAME + ' (' + FSensor.IP_ADDR + ')';
+
+  if FSensor.NetError then Exit;
+
+  Client := TIdTCPClient.Create(nil);
+  try
+    Client.Host := FSensor.IP_ADDR;
+    Client.Port := FSensor.TAG_PORT;
+    Client.ConnectTimeout := 5000;
+    Client.ReadTimeout := 3000;
+
+    try
+      Client.Connect;
+      SendLog(etInfo, WkTtl + ' Connected', '');
+      Dm.TcpErr := False;
+      Synchronize(PnNetErr);
+    except
+      on E: Exception do
+      begin
+        SendLog(etError, WkTtl + ' Connection Failed', E.Message);
+        Dm.TcpErr := True;
+        Synchronize(PnNetErr);
+        Exit;
+      end;
+    end;
+
+    RetryCount := 0;
+    while (RetryCount < 3) and not Terminated do
+    begin
+      Success1 := ReadRegisters(Client, FSensor.TAG_ID, $0000, 70, Data1, WkTtl);
+      Success2 := ReadRegisters(Client, FSensor.TAG_ID, $007C, 16, Data2, WkTtl);
+      Success3 := ReadRegisters(Client, FSensor.TAG_ID, $0504, 10, Data3, WkTtl);
+
+      if Success1 and Success2 and Success3 then
+      begin
+        ElecData := MapElecData(Data1, Data2, Data3, FSensor.TBL_NAME, FCycleTime);
+        OutputToMemo(ElecData);
+        PushToQueue(ElecData);
+        SendLog(etData, WkTtl + ' : Read Success', '');
+        Break;
+      end
+      else
+      begin
+        Inc(RetryCount);
+        Sleep(DELAY_MS);
+      end;
+    end;
+  finally
+    if Client.Connected then
+      Client.Disconnect;
+    Client.Free;
+  end;
+end;
+
+procedure TTh_ElecWorker.SendLog(EventType: TLogEventType; const Msg, Data: string);
+var
+  LogEvent: TLogEvent;
+begin
+  if Assigned(FLogProc) then
+  begin
+    LogEvent.EventType := EventType;
+    LogEvent.Message := Msg;
+    LogEvent.Data := Data;
+    LogEvent.Timestamp := Now;
+    Synchronize(procedure begin FLogProc(LogEvent); end);
+  end;
+end;
+
+procedure TTh_ElecWorker.PnDataErr;
+begin
+  if Assigned(FMainForm) then
+    (FMainForm as TMainF).PnDataErr(Dm.DataErr);
+end;
+
+procedure TTh_ElecWorker.PnNetErr;
+begin
+  if Assigned(FMainForm) then
+    (FMainForm as TMainF).PnNetErr(Dm.TcpErr);
+end;
+
+function TTh_ElecWorker.ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+  StartReg, Count: Integer; var Data: array of Word; const WkTtl: string): Boolean;
+begin
+  // ReadRegisters_Elec 내용과 유사하게 작성
+  Result := False;
+  // 구현 생략 (위와 동일하게 복사)
+end;
+
+function TTh_ElecWorker.WordsToFloat(HighWord, LowWord: Word): Single;
+var
+  Combined: Cardinal;
+  ResultFloat: Single absolute Combined;
+begin
+  Combined := (HighWord shl 16) or LowWord;
+  Result := ResultFloat;
+end;
+
+function TTh_ElecWorker.MapElecData(const Data1, Data2, Data3: array of Word;
+  const TblName: string; const RecTime: TDateTime): TTPElec;
+begin
+  // ThreadManager의 MapElecData와 동일하게 작성
+end;
+
+procedure TTh_ElecWorker.OutputToMemo(const Data: TTPElec);
+begin
+  // ThreadManager의 OutputElecDataToMemo와 동일하게 작성
+end;
+
+procedure TTh_ElecWorker.PushToQueue(const Data: TTPElec);
+begin
+  if Assigned(Dm) and (Length(Dm.LocalQueElec) > 0) then
+  begin
+    if Dm.LocalQueElec[0].QueueSize < Dm.LocalQueElecCapacity then
+      Dm.LocalQueElec[0].PushItem(Data)
+    else
+      SendLog(etError, 'Queue full for Elec', '');
+  end;
+end;
+
+end.

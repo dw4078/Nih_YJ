@@ -1,0 +1,78 @@
+// TTh_Manager.pas
+unit TTh_Manager;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, CommonTypes, Th_ElecWorker, Th_TempWorker;
+
+type
+  TTh_Manager = class(TThread)
+  private
+    FMainForm: TForm;
+    FLogProc: TLogProc;
+    FInterval: Integer;
+    procedure Execute; override;
+    procedure SendLogEvent(EventType: TLogEventType; const Msg, Data: string);
+  public
+    constructor Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer); reintroduce;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+constructor TTh_Manager.Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer);
+begin
+  inherited Create(True);
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FInterval := AInterval;
+  FreeOnTerminate := True;
+end;
+
+procedure TTh_Manager.SendLogEvent(EventType: TLogEventType; const Msg, Data: string);
+var
+  LogEvent: TLogEvent;
+begin
+  if Assigned(FLogProc) then
+  begin
+    LogEvent.EventType := EventType;
+    LogEvent.Message := Msg;
+    LogEvent.Data := Data;
+    LogEvent.Timestamp := Now;
+    Synchronize(procedure begin FLogProc(LogEvent); end);
+  end;
+end;
+
+procedure TTh_Manager.Execute;
+var
+  ElecThread: TTh_ElecWorker;
+  TempThread: TTh_TempWorker;
+  CycleTime: TDateTime;
+begin
+  while not Terminated do
+  begin
+    CycleTime := Now;
+
+    // 전력 스레드 실행
+    ElecThread := TTh_ElecWorker.Create(FMainForm, FLogProc, CycleTime);
+    ElecThread.Start;
+
+    // 온도 스레드 실행
+    TempThread := TTh_TempWorker.Create(FMainForm, FLogProc, CycleTime);
+    TempThread.Start;
+
+    // (선택) 종료 대기
+    ElecThread.WaitFor;
+    ElecThread.Free;
+
+    TempThread.WaitFor;
+    TempThread.Free;
+
+    Sleep(FInterval);
+  end;
+end;
+
+end.

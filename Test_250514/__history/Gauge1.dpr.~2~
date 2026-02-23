@@ -1,0 +1,15 @@
+program Gauge1;
+
+uses
+  Vcl.Forms,
+  Gauge in 'Gauge.pas' {Form1},
+  SemiCircleGauge in 'SemiCircleGauge.pas';
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.CreateForm(TForm1, Form1);
+  Application.Run;
+end.

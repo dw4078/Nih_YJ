@@ -1,0 +1,54 @@
+﻿2025-07-12 11:16:57 [ERROR] MainF: Menu Build Error: Cannot open file "C:\Users\Administrator\Desktop\Image\ArrowU.png". 지정된 경로를 찾을 수 없습니다
+2025-07-12 11:23:29 [INFO] MainF: 스레드 매니저 시작됨
+2025-07-12 11:23:29 [DATA] ElecWorker: Cycle started - 11:23:29
+2025-07-12 11:23:32 [WARNING] ElecWorker: Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:23:36 [WARNING] ElecWorker: Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:23:36 [ERROR] ElecWorker: Sensor [전체전력] connection failed after 2 retries
+2025-07-12 11:23:36 [ERROR] ElecWorker: Sensor [전체전력] connection failed
+2025-07-12 11:23:40 [WARNING] ElecWorker: Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:23:43 [WARNING] ElecWorker: Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:23:43 [ERROR] ElecWorker: Sensor [히트펌프] connection failed after 2 retries
+2025-07-12 11:23:43 [ERROR] ElecWorker: Sensor [히트펌프] connection failed
+2025-07-12 11:23:47 [WARNING] ElecWorker: Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:23:51 [WARNING] ElecWorker: Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:23:51 [ERROR] ElecWorker: Sensor [열풍기] connection failed after 2 retries
+2025-07-12 11:23:51 [ERROR] ElecWorker: Sensor [열풍기] connection failed
+2025-07-12 11:23:51 [ERROR] ElecWorker: [172.30.1.86] Network marked as unavailable [Retry=1]
+2025-07-12 11:23:51 [DATA] TempWorker: Cycle started - 11:23:29
+2025-07-12 11:23:54 [WARNING] TempWorker: Sensor [온도센서1] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:23:58 [WARNING] TempWorker: Sensor [온도센서1] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:23:58 [ERROR] TempWorker: Sensor [온도센서1] connection failed after 2 retries
+2025-07-12 11:23:58 [ERROR] TempWorker: Sensor [온도센서1] connection failed
+2025-07-12 11:24:01 [WARNING] TempWorker: Sensor [온도센서2] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:05 [WARNING] TempWorker: Sensor [온도센서2] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:05 [ERROR] TempWorker: Sensor [온도센서2] connection failed after 2 retries
+2025-07-12 11:24:05 [ERROR] TempWorker: Sensor [온도센서2] connection failed
+2025-07-12 11:24:08 [WARNING] TempWorker: Sensor [유량센서1] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:12 [WARNING] TempWorker: Sensor [유량센서1] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:12 [ERROR] TempWorker: Sensor [유량센서1] connection failed after 2 retries
+2025-07-12 11:24:12 [ERROR] TempWorker: Sensor [유량센서1] connection failed
+2025-07-12 11:24:12 [ERROR] TempWorker: [172.30.1.95] Network marked as unavailable [Retry=1]
+2025-07-12 11:24:12 [DATA] TempWorker: Cycle started - 11:23:29
+2025-07-12 11:24:16 [WARNING] TempWorker: Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:19 [WARNING] TempWorker: Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:19 [ERROR] TempWorker: Sensor [온도센서3] connection failed after 2 retries
+2025-07-12 11:24:19 [ERROR] TempWorker: Sensor [온도센서3] connection failed
+2025-07-12 11:24:23 [WARNING] TempWorker: Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:26 [WARNING] TempWorker: Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:26 [ERROR] TempWorker: Sensor [온도센서4] connection failed after 2 retries
+2025-07-12 11:24:26 [ERROR] TempWorker: Sensor [온도센서4] connection failed
+2025-07-12 11:24:30 [WARNING] TempWorker: Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:34 [WARNING] TempWorker: Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:34 [ERROR] TempWorker: Sensor [유량센서2] connection failed after 2 retries
+2025-07-12 11:24:34 [ERROR] TempWorker: Sensor [유량센서2] connection failed
+2025-07-12 11:24:34 [ERROR] TempWorker: [172.30.1.92] Network marked as unavailable [Retry=1]
+2025-07-12 11:24:34 [DATA] TempWorker: Cycle started - 11:23:29
+2025-07-12 11:24:37 [WARNING] TempWorker: Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:41 [WARNING] TempWorker: Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:41 [ERROR] TempWorker: Sensor [온도센서5] connection failed after 2 retries
+2025-07-12 11:24:41 [ERROR] TempWorker: Sensor [온도센서5] connection failed
+2025-07-12 11:24:44 [WARNING] TempWorker: Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-07-12 11:24:48 [WARNING] TempWorker: Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-07-12 11:24:48 [ERROR] TempWorker: Sensor [온도센서6] connection failed after 2 retries
+2025-07-12 11:24:48 [ERROR] TempWorker: Sensor [온도센서6] connection failed
+2025-07-12 11:24:51 [WARNING] TempWorker: Sensor [유량센서3] Connect failed [1/2] - Connect timed out.

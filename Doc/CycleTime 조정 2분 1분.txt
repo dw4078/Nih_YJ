@@ -1,0 +1,706 @@
+//========================== 원본
+
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd, NextStartTime: TDateTime;
+  DelayMs: Integer;
+  DurationMin: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  while not Terminated and not FStopFlag do
+  begin
+    WorkStart := Now;
+    StartTime := WorkStart; // 전역 변수 설정
+    NextCycleTime := StartTime + (Dm.CycleInterval / (1000 * 60 * 60 * 24)); // 5분 후
+
+//    LogInfo(FLogProc, 'Manager', '주기 시작', FormatDateTime('hh:nn:ss', WorkStart));
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    if DurationMin <= (Dm.CycleInterval / 60000) then
+    begin
+      NextStartTime := IncMinute(WorkStart, 2);
+      while NextStartTime <= WorkEnd do
+        NextStartTime := IncMinute(NextStartTime, 2);
+
+      LogInfo(FLogProc, 'Manager', '주기완료:' +
+        FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+        '다음주기:' + FormatDateTime('hh:nn:ss', NextStartTime) + ' (대기 중...)', '');
+
+      TThread.Queue(nil,
+      procedure
+      begin
+        MainF.UpdateCycleSummary(0.0, WorkEnd, DurationMin, NextStartTime, '대기 중...');
+      end);
+
+      while (Now < NextStartTime) and not Terminated and not FStopFlag do
+      begin
+        Sleep(200); // 안정적인 대기
+      end;
+
+    end
+    else
+    begin
+      LogWarning(FLogProc, 'Manager', '소요 시간 초과',
+        FormatFloat('0.00', DurationMin) + ' 분 소요됨 → 즉시 다음 주기 시작');
+    end;
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateEventTable;
+    end);
+
+  end;
+end;
+//========================== 원본
+
+
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd, NextStartTime: TDateTime;
+  DelayMs: Integer;
+  DurationMin: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  while not Terminated and not FStopFlag do
+  begin
+    WorkStart := Now;
+    StartTime := WorkStart; // 전역 변수 설정
+    NextCycleTime := StartTime + (Dm.CycleInterval / (1000 * 60 * 60 * 24)); // 5분 후
+
+//    LogInfo(FLogProc, 'Manager', '주기 시작', FormatDateTime('hh:nn:ss', WorkStart));
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    if DurationMin <= (Dm.CycleInterval / 60000) then
+    begin
+      NextStartTime := IncMinute(WorkStart, 2);
+      while NextStartTime <= WorkEnd do
+        NextStartTime := IncMinute(NextStartTime, 2);
+
+      LogInfo(FLogProc, 'Manager', '주기완료:' +
+        FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+        '다음주기:' + FormatDateTime('hh:nn:ss', NextStartTime) + ' (대기 중...)', '');
+
+      TThread.Queue(nil,
+      procedure
+      begin
+        MainF.UpdateEventTable;
+      end);
+
+      while (Now < NextStartTime) and not Terminated and not FStopFlag do
+      begin
+        Sleep(200); // 안정적인 대기
+      end;
+
+    end
+    else
+    begin
+      LogWarning(FLogProc, 'Manager', '소요 시간 초과',
+        FormatFloat('0.00', DurationMin) + ' 분 소요됨 → 즉시 다음 주기 시작');
+    end;
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateEventTable;
+    end);
+
+  end;
+end;
+
+ㅇ위의 코드를 기준으로 어느곳을 수정하면 될까요? 
+
+
+ChatGPT의 말:
+아주 잘 구성된 TTh_Manager.Execute 코드입니다.
+말씀하신 "주기 시간이 점점 1초씩 느려지는 현상" 은 아래 구간의 반복적인 WorkStart := Now 사용과 IncMinute(WorkStart, 2) 방식이 누적 오차를 유발하는 구조 때문입니다.
+
+🔧 수정이 필요한 핵심 부분:
+현재 위치:
+delphi
+복사
+편집
+    WorkStart := Now;
+    StartTime := WorkStart;
+    ...
+    NextStartTime := IncMinute(WorkStart, 2);
+    while NextStartTime <= WorkEnd do
+      NextStartTime := IncMinute(NextStartTime, 2);
+이 부분은:
+
+현재 시각(WorkStart) 기준으로 NextStartTime을 반복적으로 계산하므로,
+
+처리시간(WorkEnd - WorkStart)이 1초라도 증가하면 NextStartTime도 점점 뒤로 밀립니다.
+
+✅ 개선 방법: BaseTime + CycleCount 모델로 전환
+한 번 설정된 기준 시각 (BaseTime) 기준으로 N번째 주기를 계산하면 오차 없이 정확히 동작합니다.
+
+✨ 수정 코드 제안 (기존 코드에 맞춰 반영)
+delphi
+복사
+편집
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd, BaseTime, NextStartTime: TDateTime;
+  DurationMin: Double;
+  CycleCount: Integer;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+  CycleCount := 0;
+  BaseTime := Now;  // 최초 기준 시각
+
+  while not Terminated and not FStopFlag do
+  begin
+    NextStartTime := BaseTime + (CycleCount * Dm.CycleInterval / (1000 * 60 * 60 * 24));
+    while (Now < NextStartTime) and not Terminated and not FStopFlag do
+      Sleep(200);  // 주기 시간까지 대기
+
+    WorkStart := Now;
+    StartTime := WorkStart;
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    LogInfo(FLogProc, 'Manager', '주기완료:' +
+      FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+      '다음주기:' + FormatDateTime('hh:nn:ss', NextStartTime + (Dm.CycleInterval / (1000 * 60 * 60 * 24))) + ' (대기 중...)', '');
+
+    TThread.Queue(nil,
+      procedure
+      begin
+        MainF.UpdateEventTable;
+      end);
+
+    Inc(CycleCount); // 다음 주기를 위한 증가
+  end;
+end;
+✅ 이렇게 바꾸면 생기는 이점
+기존 방식	개선 방식
+Now 기준으로 IncMinute, 실제 실행시간만큼 밀림	기준 시각(BaseTime) + 주기 * N 으로 고정
+처리시간이 늘어나면 주기 누적 지연	처리시간과 상관없이 일정 간격 유지
+2분 간격이라고 해도 실질적으로는 2분 1~2초씩 증가	정확히 2분 간격 유지
+
+🧩 CycleInterval이 ms 단위일 경우 주기 계산식
+delphi
+복사
+편집
+IntervalDayFraction := Dm.CycleInterval / MSecsPerDay; // MSecsPerDay = 86400000
+NextStartTime := BaseTime + CycleCount * IntervalDayFraction;
+🔚 결론
+✅ 현재 코드에서 WorkStart := Now 와 IncMinute 반복문 대신,
+BaseTime + CycleCount * Interval 방식으로 고정 주기를 유지하세요.
+이렇게 하면 반복할수록 생기는 1~2초 누적 지연 현상이 완벽히 사라집니다.
+
+필요하시면 5분 단위 설정, 로그 포맷 조정, 또는 외부에서 주기를 동적으로 조정하는 코드도 도와드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+만일 1분 간격이라면 어덯게 수정 되나요?
+
+
+ChatGPT의 말:
+1분 간격으로 정확히 실행되도록 수정하려면 아래와 같이 CycleInterval을 1분 단위로 적용하면 됩니다.
+
+✅ 수정 포인트
+기본 전제:
+Dm.CycleInterval이 밀리초 단위 (60000 for 1분)라고 가정합니다.
+
+✅ 1분 간격 코드 예시
+아래는 TTh_Manager.Execute를 1분 정확히 반복되도록 개선한 전체 코드입니다:
+
+delphi
+복사
+편집
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd, BaseTime, NextStartTime: TDateTime;
+  DurationMin: Double;
+  CycleCount: Integer;
+  IntervalDayFrac: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+  CycleCount := 0;
+
+  BaseTime := Now;  // 기준 시각 설정 (프로그램 시작 시점)
+  IntervalDayFrac := Dm.CycleInterval / MSecsPerDay; // ms → 일수 비율 (1분 = 60000ms)
+
+  while not Terminated and not FStopFlag do
+  begin
+    // 정확한 주기 기준 계산
+    NextStartTime := BaseTime + (CycleCount * IntervalDayFrac);
+
+    // 다음 주기 시간까지 대기
+    while (Now < NextStartTime) and not Terminated and not FStopFlag do
+      Sleep(100);
+
+    WorkStart := Now;
+    StartTime := WorkStart;
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    LogInfo(FLogProc, 'Manager', '주기완료:' +
+      FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+      '다음주기:' + FormatDateTime('hh:nn:ss', NextStartTime + IntervalDayFrac) + ' (대기 중...)', '');
+
+    TThread.Queue(nil,
+      procedure
+      begin
+        MainF.UpdateEventTable;
+      end);
+
+    Inc(CycleCount); // 다음 주기를 위해 증가
+  end;
+end;
+✅ 핵심 정리
+항목	값
+Dm.CycleInterval	60000 (1분 = 60 * 1000 ms)
+IntervalDayFrac	60000 ÷ 86400000 = ~0.000694444 (일 단위 1분)
+NextStartTime	BaseTime + CycleCount * IntervalDayFrac
+
+🕒 로그 출력 예 (정확한 1분 간격 유지)
+makefile
+복사
+편집
+주기완료: 14:00:58 (0.03 분 소요), 다음주기: 14:01:00 (대기 중...)
+주기완료: 14:01:59 (0.02 분 소요), 다음주기: 14:02:00 (대기 중...)
+🔚 결론
+✅ 1분 주기로 정확히 동작하게 하려면 BaseTime 기준으로 CycleCount * Interval을 더해 고정 주기(NextStartTime)를 계산하는 방식으로 전환하세요.
+이 방식은 지연 누적 없이 1분 정확히 유지됩니다.
+
+원하시면 CycleInterval을 동적으로 변경 가능하도록 구현하는 예제도 제공해 드릴 수 있습니다.
+
+
+
+
+
+
+
+
+
+
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd, NextStartTime: TDateTime;
+  DelayMs: Integer;
+  DurationMin: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  while not Terminated and not FStopFlag do
+  begin
+    WorkStart := Now;
+    StartTime := WorkStart; // 전역 변수 설정
+    NextCycleTime := StartTime + (Dm.CycleInterval / (1000 * 60 * 60 * 24)); // 5분 후
+
+//    LogInfo(FLogProc, 'Manager', '주기 시작', FormatDateTime('hh:nn:ss', WorkStart));
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    if DurationMin <= (Dm.CycleInterval / 60000) then
+    begin
+      NextStartTime := IncMinute(WorkStart, 2);
+      while NextStartTime <= WorkEnd do
+        NextStartTime := IncMinute(NextStartTime, 2);
+
+      LogInfo(FLogProc, 'Manager', '주기완료:' +
+        FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+        '다음주기:' + FormatDateTime('hh:nn:ss', NextStartTime) + ' (대기 중...)', '');
+
+      TThread.Queue(nil,
+      procedure
+      begin
+        MainF.UpdateCycleSummary(0.0, WorkEnd, DurationMin, NextStartTime, '대기 중...');
+      end);
+
+      while (Now < NextStartTime) and not Terminated and not FStopFlag do
+      begin
+        Sleep(200); // 안정적인 대기
+      end;
+
+    end
+    else
+    begin
+      LogWarning(FLogProc, 'Manager', '소요 시간 초과',
+        FormatFloat('0.00', DurationMin) + ' 분 소요됨 → 즉시 다음 주기 시작');
+    end;
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateEventTable;
+    end);
+
+  end;
+end;
+
+위의 코드는 2분에 1회씩 쓰레드들을 구동 하는 코드입니다
+그런데 약 10회정도 처리하면 1초씩 주기가 밀리는 현상이 발생됩니다.
+이것을 어떻게 해결하면 되나요?   
+
+
+ChatGPT의 말:
+주기가 반복될수록 점점 1초씩 밀리는 문제는 대부분 아래와 같은 방식의 코드에서 발생합니다:
+
+delphi
+복사
+편집
+WorkStart := Now;
+// Run cycle ...
+NextStartTime := IncMinute(WorkStart, 2); // 기준 시각에서 +2분
+...
+while Now < NextStartTime do Sleep(200);
+이 경우, RunNormalCycle 또는 EnterRecoveryMode 수행 시간이 소요되기 때문에 실제 대기 시작 시각이 WorkStart보다 늦어지고, 그에 따라 다음 주기도 밀리는 누적 오차가 발생합니다.
+
+🛠 해결 방법: 정시 간격 기준으로 주기를 맞춰야 함
+핵심은 매 주기의 기준 시각을 "실제 시작 시각"이 아니라, 고정된 주기 기준 시각으로 계산하는 것입니다.
+
+✅ 수정 예시
+delphi
+복사
+편집
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd: TDateTime;
+  DurationMin: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  // 최초 시작 시 기준 설정
+  StartTime := Now;
+  StartTime := IncMinute(StartTime, 2); // 다음 2분 단위 정시 시각으로 조정
+
+  // 예: 12:01:34에 시작했으면 StartTime은 12:02:00 으로 설정됨
+  StartTime := EncodeDateTime(YearOf(StartTime), MonthOf(StartTime), DayOf(StartTime),
+                              HourOf(StartTime), MinuteOf(StartTime) div 2 * 2 + 2, 0, 0);
+
+  while not Terminated and not FStopFlag do
+  begin
+    while (Now < StartTime) and not Terminated and not FStopFlag do
+      Sleep(100); // 정시까지 대기
+
+    WorkStart := Now;
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    LogInfo(FLogProc, 'Manager', '주기완료:' +
+      FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+      '다음주기:' + FormatDateTime('hh:nn:ss', StartTime + (2 / 1440)) + ' (대기 중...)', '');
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateCycleSummary(0.0, WorkEnd, DurationMin, StartTime + (2 / 1440), '대기 중...');
+    end);
+
+    StartTime := StartTime + (2 / 1440); // 다음 정시 시각 (2분 후)
+  end;
+end;
+📌 주요 변경 사항 요약
+항목	기존 코드	개선 코드
+기준 시각	WorkStart := Now	StartTime := StartTime + 2분
+대기 방식	WorkStart 기준으로 Next 계산	정시 시각에 도달할 때까지 Sleep
+누적 오차 발생 원인	WorkStart 이후 처리 시간 반영 X	고정 간격 기준으로 실행
+
+🔍 추가 팁
+EncodeDateTime과 MinuteOf(...) div 2 * 2을 사용하면 2분 단위 정시 시각(예: 12:00, 12:02, 12:04…)으로 정확히 정렬할 수 있습니다.
+
+Sleep(100)을 너무 짧게 하면 CPU를 잡아먹을 수 있으므로, Sleep(200~500) 정도로 충분합니다.
+
+필요하시면 Dm.CycleInterval을 반영한 일반화 버전으로도 제공 가능합니다.
+
+
+
+
+
+
+
+
+나의 말:
+ 2분 단위 정시 시각에 실시하는 방식으로 변경하고자 합니다
+
+
+ChatGPT의 말:
+좋습니다. 주기를 **“2분 단위 정시 시각(예: 12:00, 12:02, 12:04...)”**에 정확히 실행하도록 TTh_Manager.Execute 코드를 수정해드리겠습니다.
+
+✅ 변경 목적
+현재는 실행 시간이 누적되며 점점 밀리는 현상이 발생함.
+
+이를 방지하고자, 매 사이클을 "2분 단위 정시 시각" 기준으로 정렬하여 실행.
+
+✅ 수정된 Execute 메서드
+delphi
+복사
+편집
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd: TDateTime;
+  DurationMin: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  // 최초 기준 시각: 가장 가까운 2분 단위 시각으로 설정
+  StartTime := Now;
+  StartTime := EncodeDateTime(
+    YearOf(StartTime),
+    MonthOf(StartTime),
+    DayOf(StartTime),
+    HourOf(StartTime),
+    (MinuteOf(StartTime) div 2) * 2, // 가장 가까운 이전 2분 시각
+    0, 0
+  );
+
+  // 다음 정시 사이클 시각
+  NextCycleTime := IncMinute(StartTime, 2);
+
+  while not Terminated and not FStopFlag do
+  begin
+    // 다음 주기 시작 시각까지 대기
+    while (Now < NextCycleTime) and not Terminated and not FStopFlag do
+      Sleep(200); // 안정적인 대기
+
+    WorkStart := Now;
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    // 로그 및 UI 업데이트
+    LogInfo(FLogProc, 'Manager', '주기완료:' +
+      FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+      '다음주기:' + FormatDateTime('hh:nn:ss', NextCycleTime + 2 / 1440) + ' (대기 중...)', '');
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateCycleSummary(0.0, WorkEnd, DurationMin, NextCycleTime + 2 / 1440, '대기 중...');
+    end);
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateEventTable;
+    end);
+
+    // 다음 2분 단위 정시 시각으로 갱신
+    NextCycleTime := NextCycleTime + (2 / 1440); // 2분 = 2 / 1440일
+  end;
+end;
+🔍 설명
+항목	내용
+EncodeDateTime	현재 시간을 기반으로 가장 가까운 이전 2분 정시 시각으로 보정
+NextCycleTime := ...	주기를 2분 단위로 정확히 고정
+while Now < NextCycleTime	정확히 2분 단위 시각까지 대기
++ (2 / 1440)	2분은 2 / 1440일 → TDateTime 연산에서 분 단위로 사용 가능
+
+⏱ 실행 예시
+현재 시간 (Now)	정렬된 StartTime	실행될 NextCycleTime
+12:01:05	12:00:00	12:02:00
+12:02:01	12:02:00	12:04:00
+12:59:50	12:58:00	13:00:00
+
+필요하시면 Dm.CycleInterval에 따라 동적으로 간격(예: 5분, 10분, 30분) 적용되도록 일반화된 버전도 제공해드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+1분 단위 정시시각으로 동작하는 방법은 없나요?
+
+
+ChatGPT의 말:
+물론 있습니다. 1분 단위 정시 시각(예: 12:00, 12:01, 12:02, ...) 에 정확히 실행되도록 하는 방법도 가능합니다.
+
+✅ 핵심 아이디어
+현재 시간을 기준으로 가장 가까운 이전 1분 단위 시각을 계산하고,
+
+이후에는 정확히 1분 간격으로 NextCycleTime을 증가시키며 반복합니다.
+
+✅ 1분 단위 정시 시각 기반 Execute 코드 예제
+delphi
+복사
+편집
+procedure TTh_Manager.Execute;
+var
+  RetryLevel: Integer;
+  WorkStart, WorkEnd: TDateTime;
+  DurationMin: Double;
+begin
+  FOfflineCycleCount := 0;
+  RetryLevel := 0;
+
+  // 현재 시간을 기준으로 가장 가까운 1분 단위 시각 계산
+  StartTime := Now;
+  StartTime := EncodeDateTime(
+    YearOf(StartTime), MonthOf(StartTime), DayOf(StartTime),
+    HourOf(StartTime), MinuteOf(StartTime), 0, 0
+  );
+
+  // 다음 주기 시작 시각은 1분 후
+  NextCycleTime := IncMinute(StartTime, 1);
+
+  while not Terminated and not FStopFlag do
+  begin
+    // 다음 정시 주기까지 대기
+    while (Now < NextCycleTime) and not Terminated and not FStopFlag do
+      Sleep(100);
+
+    WorkStart := Now;
+
+    if FOfflineCycleCount < 2 then
+    begin
+      TTask.Run(procedure
+      begin
+        RunNormalCycle(RetryLevel);
+      end).Wait;
+    end
+    else
+      EnterRecoveryMode(RetryLevel);
+
+    WorkEnd := Now;
+    DurationMin := MinuteSpan(WorkEnd, WorkStart);
+
+    // 로그 및 요약 갱신
+    LogInfo(FLogProc, 'Manager', '주기완료:' +
+      FormatDateTime('hh:nn:ss', WorkEnd) + ' (' + FormatFloat('0.00', DurationMin) + ' 분 소요), ' +
+      '다음주기:' + FormatDateTime('hh:nn:ss', NextCycleTime + 1 / 1440) + ' (대기 중...)', '');
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateCycleSummary(0.0, WorkEnd, DurationMin, NextCycleTime + 1 / 1440, '대기 중...');
+    end);
+
+    TThread.Queue(nil,
+    procedure
+    begin
+      MainF.UpdateEventTable;
+    end);
+
+    // 다음 정시 시각으로 갱신 (1분 후)
+    NextCycleTime := NextCycleTime + (1 / 1440); // 1분 = 1 / 1440일
+  end;
+end;
+📌 포인트 요약
+항목	설명
+EncodeDateTime(..., ..., MinuteOf(...), 0, 0)	현재 시간을 00초 정시 기준으로 보정
+NextCycleTime := ... + (1 / 1440)	정확히 1분 단위 반복
+Sleep(100) 루프	실행 시점을 정시 기준에 맞추기 위한 대기
+
+⏱ 실행 예시
+현재 시간 (Now)	StartTime	NextCycleTime	실행 시간
+12:01:15	12:01:00	12:02:00	12:02:00
+12:07:58	12:07:00	12:08:00	12:08:00
+
+필요 시 위 구조는 Dm.CycleInterval 값을 기반으로 동적 간격(1분, 2분, 5분 등)으로 일반화할 수도 있습니다. 요청하시면 해당 버전도 제공해 드리겠습니다.
+
+
+
+
+
+
+
+
+
+

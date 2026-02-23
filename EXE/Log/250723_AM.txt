@@ -1,0 +1,264 @@
+﻿2025-07-23 07:12:11 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-23 07:12:15 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 07:12:15 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 07:12:15 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:14:59 [ERROR] MainF: Application Exception:  - Cannot perform this operation on a closed dataset
+2025-07-23 08:15:00 [DATA] EDataF: Electric Query Data Updated!!
+2025-07-23 08:15:01 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:15:09 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:15:09 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:15:09 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:16:25 [ERROR] MainF: Application Exception:  - Cannot perform this operation on a closed dataset
+2025-07-23 08:16:26 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:16:31 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:16:31 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:16:31 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:17:55 [ERROR] MainF: Application Exception:  - Cannot perform this operation on a closed dataset
+2025-07-23 08:17:56 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:18:13 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:18:13 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:18:14 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:19:07 [ERROR] MainF: Application Exception:  - Cannot perform this operation on a closed dataset
+2025-07-23 08:19:52 [ERROR] MainF: Application Exception:  - Cannot perform this operation on a closed dataset
+2025-07-23 08:20:51 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:20:51 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:20:51 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:21:08 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 08:21:11 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:21:13 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:21:13 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:21:14 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:21:26 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 08:22:26 [ERROR] MainF: Application Exception:  - Argument out of range
+2025-07-23 08:23:57 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:23:59 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:24:07 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:24:07 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:24:07 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:25:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:25:52 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:26:00 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:26:00 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:26:00 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:28:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:28:52 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:29:03 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:29:03 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:29:03 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:45:22 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:45:29 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:45:36 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:45:36 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:45:37 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:52:13 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:52:14 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:52:31 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:52:31 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:52:31 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:53:03 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:53:39 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:53:48 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:53:48 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:53:48 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:54:28 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:54:30 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:54:47 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:54:47 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:54:47 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:56:01 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:56:02 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:56:14 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:56:14 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:56:14 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 08:56:53 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 08:56:54 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 08:57:14 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 08:57:14 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 08:57:14 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:06:58 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:06:59 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:07:36 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:07:36 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:07:36 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:19:06 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:19:07 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:19:35 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:19:35 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:19:35 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:21:41 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:21:42 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:21:53 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:21:53 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:21:54 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:26:15 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:26:16 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:26:23 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:26:23 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:26:23 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:38:49 [ERROR] MainF: Application Exception:  - #42000Query was empty
+2025-07-23 09:38:51 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:38:53 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:38:53 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:38:53 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:41:20 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:41:21 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:41:34 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:41:34 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:41:34 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:42:13 [ERROR] MainF: Application Exception:  - #42000Query was empty
+2025-07-23 09:42:15 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:42:22 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:42:22 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:42:22 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:48:53 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:48:54 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:49:03 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:49:03 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:49:04 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 09:49:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 09:49:23 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 09:49:25 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 09:49:25 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 09:49:25 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:21:14 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:21:15 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:16 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 10:21:25 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:21:27 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:21:29 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:29 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:31 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:31 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:32 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:33 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:21:41 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:21:41 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:21:41 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:24:13 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:24:13 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:24:14 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 10:24:16 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:24:18 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:25:10 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:25:10 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:25:10 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:25:44 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:25:45 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 10:25:47 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:25:48 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:25:50 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:25:50 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:25:50 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:26:48 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:26:49 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 10:26:58 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:27:09 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:27:11 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:27:11 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:27:11 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:49:58 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:49:59 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:50:01 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 10:50:04 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:50:04 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:50:04 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:52:50 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:52:50 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:52:50 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:52:50 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:52:52 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:52:52 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:52:52 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:53:22 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:53:23 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:53:23 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:53:23 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:53:24 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 10:56:03 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:56:03 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:56:03 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:59:22 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:59:22 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:59:22 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:59:23 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:59:27 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 10:59:27 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 10:59:27 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 10:59:53 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 10:59:53 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 10:59:53 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 10:59:53 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 10:59:55 [DATA] TDataF: Temp/Flow Query Data Updated!!
+2025-07-23 11:00:36 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:00:36 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:00:36 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:01:06 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:01:06 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:01:06 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:01:06 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:01:08 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:01:08 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:01:08 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:16:07 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:16:07 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:16:08 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:16:08 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:16:15 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:16:15 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:16:15 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:16:34 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:16:34 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:16:34 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:16:34 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:16:35 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:16:35 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:16:35 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:23:28 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:23:28 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:23:28 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:23:28 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:23:29 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:23:29 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:23:29 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:30:21 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:30:21 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:30:21 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:30:21 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:30:21 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:30:21 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:30:21 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:30:21 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:30:21 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:30:22 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:30:22 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:30:24 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:30:24 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:30:25 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:55:37 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:55:37 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:55:37 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:55:37 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:55:37 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:55:37 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:55:37 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:55:37 [WARNING] MainF: All DataQueues are empty!
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:57:35 [REPORT] EDataF: Electric Query Data Load!! - t0102001
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이전LRec - 2025-07-20 19:17:49
+2025-07-23 11:57:35 [REPORT] EDataF: Qry1.Open 오류 - Parameter 'LRec' not found
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:57:35 [REPORT] EDataF: Electric Query Data Load!! - t0102002
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이전LRec - 1899-12-30 00:00:00
+2025-07-23 11:57:35 [REPORT] EDataF: Electric Query Data Load!! - t0102003
+2025-07-23 11:57:35 [DEBUG] EDataF: Loaddata 이후LRec - 2025-07-20 19:17:49
+2025-07-23 11:57:37 [WARNING] MainF: All DataQueues Checking...
+2025-07-23 11:57:37 [WARNING] MainF: Wait For all DataQueues Being Empty!
+2025-07-23 11:57:37 [WARNING] MainF: All DataQueues are empty!

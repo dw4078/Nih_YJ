@@ -1,0 +1,38 @@
+[2025-07-21]
+   >> 여주 현장 점검 
+   * V1.06 : 006_2507211.zip :
+     - ElecData, TempData : BtnCSV 기능 부활,  TotActEng 외 표시형식 변경
+     - 히트펌프, 열풍기 센서명 교체     
+
+
+
+
+settings.pas 수정 (panel Enable 등)
+  - procedure TSetF.LbA1DblClick(Sender: TObject);  // 동작 불능 처리
+    begin
+       Exit;    추가
+
+  - Pn1 >> BtnAdd,  BtnEdt, BtnDel (enabled -> False) 
+  - Ts3 >> Gbox2, BtnClear, CbDelBk (enabled -> False) 
+
+  - PnUsr  (enabled -> False)
+  - TabSheet3  (enabled -> False)
+
+
+DtMdl
+  - Arr_MenuPI[7].Visible :=  false; //'관리자';  추가
+  - ConnL, ConnLOk 삭제
+  - 삭제
+        property Conn1: TUniConnection read ConnL;
+
+  - Th_Manager, Th_WorkElec, Th_WorkTemp, Th_WorkEcPh   Remove
+  - Th_WriteElec, Th_WriteTemp, Th_WriteFlow  Remove
+  - Th_RWriteElec, Th_RWriteTemp, Th_RWriteFlow  Remove
+
+
+  - TMainF.Event2Db 삭제
+  - TMainF.LogEvent_Direct
+  - TMainF.LogEvent(
+TMainF.BtnStartClick
+ 
+  -   ConnL.Server := '14.42.209.171'; // 'localhost'; 수정

@@ -1,0 +1,2 @@
+﻿2025-07-11 09:05:45 [ERROR] MainF: Menu Build Error: Cannot open file "C:\Users\Administrator\Desktop\Image\ArrowU.png". 지정된 경로를 찾을 수 없습니다
+2025-07-11 11:11:49 [ERROR] MainF: Menu Build Error: Cannot open file "C:\Users\Administrator\Desktop\Image\ArrowU.png". 지정된 경로를 찾을 수 없습니다

@@ -1,0 +1,412 @@
+unit Th_WriteTemp;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, CommonTypes, SyncObjs, DBAccess,
+  CommonLog, Uni, Data.DB, MemDS, UniProvider, MySQLUniProvider,
+  Generics.Collections, DtMdl, Math, DateUtils;
+
+type
+  TTh_WriteTemp = class(TThread)
+  private
+    WConnL, WConnR: TUniConnection;
+    FEventQry: TUniQuery;
+    WQry: TUniQuery;  // [개선] Execute에서 매번 생성하던 것을 고정 멤버로 변경
+    CQry, RQry: TUniQuery;  // Heat, Cop 계산용
+
+    FLogProc: TLogProc;
+    FStopEvent: TEvent;  // [개선] 종료 동기화를 위한 TEvent 도입
+    FPreparedTable: string;
+
+    procedure WriteToDatabase(const Data: TTPTemp);
+    procedure PrepareQueryIfNeeded(const TblName: string);  // [개선] 테이블 변경 시 SQL 갱신
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(ALogProc: TLogProc);
+    destructor Destroy; override;
+    procedure TerminateThread;
+    procedure CalcHeatAndCOP;
+  end;
+
+implementation
+
+{ TTh_WriteTemp }
+
+constructor TTh_WriteTemp.Create(ALogProc: TLogProc);
+begin
+  inherited Create(False);
+  FreeOnTerminate := False;
+  FLogProc := ALogProc;
+
+  FStopEvent := TEvent.Create(nil, True, False, ''); // [개선] 명시적 종료 동기화용
+  FPreparedTable := ''; // [개선] PrepareQueryIfNeeded 비교용 초기화
+
+  WConnL := TUniConnection.Create(nil);
+  with WConnL do
+  begin
+    ProviderName := 'MySQL';
+    Server := 'localhost';
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'WriteTemp', 'InitConn: 로컬 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  WQry := TUniQuery.Create(nil);      // [개선] 스레드당 1회 생성
+  WQry.Connection := WConnL;
+
+  CQry := TUniQuery.Create(nil);      // [개선] 스레드당 1회 생성
+  CQry.Connection := WConnL;
+
+  WConnR := TUniConnection.Create(nil);
+  with WConnR do
+  begin
+    ProviderName := 'MySQL';
+    Server := RDb_IP;
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'RWriteTemp', 'InitConn: 백업 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  RQry := TUniQuery.Create(nil);      // [개선] 스레드당 1회 생성
+  RQry.Connection := WConnR;
+
+  FEventQry := TUniQuery.Create(nil);
+end;
+
+destructor TTh_WriteTemp.Destroy;
+begin
+  FStopEvent.SetEvent;  // [개선] 종료 명령 알림
+
+  FreeAndNil(RQry);     // [개선] 안전한 순서로 해제
+  FreeAndNil(CQry);     // [개선] 안전한 순서로 해제
+  FreeAndNil(WQry);     // [개선] 안전한 순서로 해제
+  FreeAndNil(FEventQry);
+  FreeAndNil(WConnL);
+  FreeAndNil(WConnR);
+  inherited;
+end;
+
+procedure TTh_WriteTemp.TerminateThread;
+begin
+  FStopEvent.SetEvent;  // [개선] 명시적 종료 처리
+  Terminate;
+end;
+
+procedure TTh_WriteTemp.Execute;
+var
+  Data: TTPTemp;
+begin
+  while not Terminated do
+  begin
+    if Assigned(Dm) and (Dm.LQueTemp[0].QueueSize > 0) then
+    begin
+      // [개선] 큐 적재량 과다 감시
+      if Dm.LQueTemp[0].QueueSize > 1000 then
+        SendLog(FLogProc, etWarning, 'WriteTemp', '큐 적재량 과다', IntToStr(Dm.LQueTemp[0].QueueSize));
+
+      if Dm.LQueTemp[0].PopItem(Data) = wrSignaled then
+        try
+          WriteToDatabase(Data);
+        except
+          on E: Exception do
+            SendLog(FLogProc, etError, 'WriteTemp', '로컬 DB 저장 오류', E.Message);
+        end;
+    end
+    else
+      Sleep(10); // 큐가 비어있으면 짧게 대기
+
+    if FStopEvent.WaitFor(100) = wrSignaled then  // [개선] 안전한 종료 대기
+      Break;
+  end;
+end;
+
+function TTPTempToString(const AData: TTPTemp): string;
+begin
+  Result := Format(
+    'TblName=%s, Rec=%s, TEMP1=%.2f, TEMP2=%.2f, TEMP3=%.2f, TEMP4=%.2f, TEMP5=%.2f, ' +
+    'TEMP6=%.2f, TEMP7=%.2f, TEMP8=%.2f, TEMP9=%.2f, TEMP10=%.2f',
+    [AData.TblName,
+     FormatDateTime('yyyy-mm-dd hh:nn:ss', AData.Rec),
+     AData.TEMP1, AData.TEMP2, AData.TEMP3, AData.TEMP4, AData.TEMP5,
+     AData.TEMP6, AData.TEMP7, AData.TEMP8, AData.TEMP9, AData.TEMP10]);
+end;
+
+procedure TTh_WriteTemp.WriteToDatabase(const Data: TTPTemp);
+var
+  STime, ETime: TDateTime;
+  S1 : String;
+begin
+  if not Assigned(WConnL) or not Assigned(WQry) then
+  begin
+    SendLog(FLogProc, etError, 'WriteTemp', 'WriteToDatabase 실패', 'WConnL 또는 WQry is nil');
+    Exit;
+  end;
+
+  if not WConnL.Connected then
+  begin
+    try
+      WConnL.Connect;
+    except
+      on E: Exception do
+      begin
+        SendLog(FLogProc, etError, 'WriteTemp', 'WConnL 재연결 실패', E.Message);
+        Exit;
+      end;
+    end;
+  end;
+
+  if Trim(Data.TblName) = '' then
+  begin
+    SendLog(FLogProc, etError, 'WriteTemp', '잘못된 테이블명', 'TblName is empty');
+    Exit;
+  end;
+
+  S1 := TTPTempToString(Data);
+  SendLog(FLogProc, etReport, 'WriteTemp', 'TPTemp :' + S1, '');
+
+  STime := Now;  // [개선] DB 저장 시간 측정 시작
+
+  try
+    PrepareQueryIfNeeded(Data.TblName);  // [개선] 테이블 바뀌면 SQL 변경
+
+    with WQry do
+    begin
+      ParamByName('Rec').AsDateTime := Data.Rec;
+      if not IsNan(Data.TEMP1) then ParamByName('TEMP1').AsFloat := Data.TEMP1 else ParamByName('TEMP1').Clear;
+      if not IsNan(Data.TEMP2) then ParamByName('TEMP2').AsFloat := Data.TEMP2 else ParamByName('TEMP2').Clear;
+      if not IsNan(Data.TEMP3) then ParamByName('TEMP3').AsFloat := Data.TEMP3 else ParamByName('TEMP3').Clear;
+      if not IsNan(Data.TEMP4) then ParamByName('TEMP4').AsFloat := Data.TEMP4 else ParamByName('TEMP4').Clear;
+      if not IsNan(Data.TEMP5) then ParamByName('TEMP5').AsFloat := Data.TEMP5 else ParamByName('TEMP5').Clear;
+      if not IsNan(Data.TEMP6) then ParamByName('TEMP6').AsFloat := Data.TEMP6 else ParamByName('TEMP6').Clear;
+      if not IsNan(Data.TEMP7) then ParamByName('TEMP7').AsFloat := Data.TEMP7 else ParamByName('TEMP7').Clear;
+      if not IsNan(Data.TEMP8) then ParamByName('TEMP8').AsFloat := Data.TEMP8 else ParamByName('TEMP8').Clear;
+      if not IsNan(Data.TEMP9) then ParamByName('TEMP9').AsFloat := Data.TEMP9 else ParamByName('TEMP9').Clear;
+      if not IsNan(Data.TEMP10) then ParamByName('TEMP10').AsFloat := Data.TEMP10 else ParamByName('TEMP10').Clear;
+    end;
+
+    WQry.Execute;
+
+    ETime := Now;
+    if MilliSecondsBetween(ETime, STime) > 3000 then
+      // [개선] DB 저장 지연 경고 로그
+      SendLog(FLogProc, etWarning, 'WriteTemp', 'DB 저장 지연',
+        FormatFloat('0.0', MilliSecondsBetween(ETime, STime) / 1000) + '초');
+  except
+    on E: Exception do
+      SendLog(FLogProc, etError, 'WriteTemp', 'Local Temp Data Save Error : ' + Data.TblName, E.Message);
+  end;
+
+  CalcHeatAndCOP;
+
+end;
+
+procedure TTh_WriteTemp.PrepareQueryIfNeeded(const TblName: string);
+var
+  SQL: string;
+begin
+  if FPreparedTable = TblName then Exit; // [개선] 동일 테이블이면 건너뜀
+
+  SQL := Format(
+    'INSERT INTO %s (Rec, TEMP1, TEMP2, TEMP3, TEMP4, TEMP5, TEMP6, TEMP7, TEMP8, TEMP9, TEMP10) ' +
+    'VALUES (:Rec, :TEMP1, :TEMP2, :TEMP3, :TEMP4, :TEMP5, :TEMP6, :TEMP7, :TEMP8, :TEMP9, :TEMP10)',
+    [TblName]);
+
+  WQry.Close;
+  WQry.SQL.Text := SQL;
+  WQry.Prepare;  // [개선] SQL 변경 시 Prepare
+
+  FPreparedTable := TblName;
+end;
+
+
+procedure TTh_WriteTemp.CalcHeatAndCOP;
+var
+  Recs: array[0..1] of TDateTime;  // 0: Now, 1: Prev
+  TEMP1_now, TEMP2_now: Double;
+  AFLOW_now, AFLOW_prev: Double;
+  ENG_now, ENG_prev: Double;
+  DeltaFlow, DeltaEng, HeatKcal, COP: Double;
+begin
+
+  try
+    CQry.Connection := Dm.ConnL;
+    CQry.Close;
+    CQry.Sql.Clear;
+
+    // 1. 가장 최근 Rec 2개만 추출
+    CQry.SQL.Text :=
+      'SELECT A.Rec ' +
+      'FROM t0102003 A ' +
+      'JOIN t0188001 B ON A.Rec = B.Rec ' +
+      'JOIN t0188002 C ON A.Rec = C.Rec ' +
+      'WHERE B.Scal IS NULL ' +  // 계산 안 된 것만
+      'ORDER BY A.Rec DESC ' +
+      'LIMIT 2';
+    CQry.Open;
+
+    if CQry.RecordCount < 2 then
+    begin
+      SendLog(FLogProc, etWarning, 'COP', 'Rec가 2개 미만이라 계산 불가', '');
+      Exit;
+    end;
+
+    Recs[0] := CQry.Fields[0].AsDateTime; CQry.Next;
+    Recs[1] := CQry.Fields[0].AsDateTime;
+    CQry.Close;
+
+    // 2. 데이터 로드
+
+    // TEMP1, TEMP2 (현재)
+    with CQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('SELECT TEMP1, TEMP2 FROM t0188001 WHERE Rec = :rec');
+      ParamByName('rec').AsDateTime := Recs[0];
+      Open;
+    end;
+    TEMP1_now := CQry.FieldByName('TEMP1').AsFloat;
+    TEMP2_now := CQry.FieldByName('TEMP2').AsFloat;
+
+    // AFLOW1 (now / prev)
+    with CQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('SELECT AFLOW1 FROM t0188002 WHERE Rec = :rec');
+      ParamByName('rec').AsDateTime := Recs[0];
+      Open;
+    end;
+
+    AFLOW_now := CQry.Fields[0].AsFloat;
+
+    with CQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('SELECT AFLOW1 FROM t0188002 WHERE Rec = :rec');
+      ParamByName('rec').AsDateTime := Recs[1];
+      Open;
+    end;
+
+    AFLOW_prev := CQry.Fields[0].AsFloat;
+
+    // TotActEng (now / prev)
+    with CQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('SELECT TotActEng FROM t0102003 WHERE Rec = :rec');
+      ParamByName('rec').AsDateTime := Recs[0];
+      Open;
+    end;
+
+    ENG_now := CQry.Fields[0].AsFloat;
+
+    with CQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('SELECT TotActEng FROM t0102003 WHERE Rec = :rec');
+      ParamByName('rec').AsDateTime := Recs[1];
+      Open;
+    end;
+
+    ENG_prev := CQry.Fields[0].AsFloat;
+
+    // 3. 계산
+    DeltaFlow := AFLOW_now - AFLOW_prev;
+    DeltaEng := ENG_now - ENG_prev;
+
+    if (DeltaFlow <= 0) or (DeltaEng <= 0) then
+    begin
+      SendLog(FLogProc, etWarning, 'COP',
+        Format('ΔFlow=%.2f, ΔEng=%.2f → 계산 생략', [DeltaFlow, DeltaEng]), '');
+      Exit;
+    end;
+
+    HeatKcal := (TEMP1_now - TEMP2_now) * DeltaFlow;
+    COP := (HeatKcal / 860) / DeltaEng;
+
+    // 4. 저장 (t0188001 해당 Rec에 UPDATE)
+    with CQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('INSERT INTO scop values(:rec, :heat, :cop ');
+      ParamByName('rec').AsDateTime := Recs[0];
+      ParamByName('heat').AsFloat := HeatKcal;
+      ParamByName('cop').AsFloat := COP;
+      ExecSQL;
+    end;
+
+    SendLog(FLogProc, etReport, 'COP',
+      Format('Rec: %s, Scal=%.1f kcal, COP=%.2f',
+        [FormatDateTime('yyyy-mm-dd hh:nn:ss', Recs[0]), HeatKcal, COP]), '');
+
+  except
+    on E: Exception do
+    begin
+      SendLog(FLogProc, etError, 'WriteTemp', 'Local DB COP 연산/저장 오류', E.Message);
+      Exit;
+    end;
+  end;
+{
+  if not WConnR.Connected then
+  begin
+    try
+      WConnR.Connect;
+    except
+      on E: Exception do
+      begin
+        SendLog(FLogProc, etError, 'WriteTemp', 'WConnR 재연결 실패', E.Message);
+        Exit;
+      end;
+    end;
+  end;
+
+  try
+    with RQry do
+    begin
+      Close;
+      Sql.Clear;
+      SQL.Add('INSERT INTO scop values(:rec, :heat, :cop ');
+      ParamByName('rec').AsDateTime := Recs[0];
+      ParamByName('heat').AsFloat := HeatKcal;
+      ParamByName('cop').AsFloat := COP;
+      ExecSQL;
+    end;
+
+    SendLog(FLogProc, etReport, 'Remote COP',
+      Format('Rec: %s, Scal=%.1f kcal, COP=%.2f',
+        [FormatDateTime('yyyy-mm-dd hh:nn:ss', Recs[0]), HeatKcal, COP]), '');
+  except
+    on E: Exception do
+    begin
+      SendLog(FLogProc, etError, 'WriteTemp', 'Backup DB COP 연산/저장 오류', E.Message);
+      Exit;
+    end;
+  end;
+ }
+end;
+
+end.
+

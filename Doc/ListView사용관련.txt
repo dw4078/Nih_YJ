@@ -1,0 +1,1576 @@
+unit Th_WriteFlow;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, CommonTypes, SyncObjs, DBAccess,
+  CommonLog, Uni, Data.DB, MemDS, UniProvider, MySQLUniProvider,
+  Generics.Collections, DtMdl, Math;
+
+type
+  TTh_WriteFlow = class(TThread)
+  private
+    WConnL: TUniConnection;
+    WConnR: TUniConnection;
+    FEventQry: TUniQuery;
+    WQry : TUniQuery;
+
+    FQueue: TThreadedQueue<TTPFlow>;
+    FLogProc: TLogProc;
+    FStopEvent: TEvent;
+    FPreparedTable: string;
+
+    procedure WriteToDatabase(const Data: TTPFlow);
+//    procedure SendLog(EventType: TLogEventType; const Msg, Data: string);
+    procedure PrepareQueryIfNeeded(const TblName: string);
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(ALogProc: TLogProc);
+    destructor Destroy; override;
+    procedure TerminateThread;
+  end;
+
+implementation
+
+{ TTh_WriteFlow }
+
+constructor TTh_WriteFlow.Create(ALogProc: TLogProc);
+begin
+  inherited Create(False); // 바로 실행
+  FreeOnTerminate := False;
+  FLogProc := ALogProc;
+
+  FStopEvent := TEvent.Create(nil, True, False, '');
+  FPreparedTable := ''; // 반드시 초기화
+
+  WConnL := TUniConnection.Create(nil);
+  with WConnL do
+  begin
+    ProviderName := 'MySQL';
+    Server := 'localhost';
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'WriteFlow', 'InitConn: 로컬 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  WConnR := TUniConnection.Create(nil);
+  with WConnR do
+  begin
+    ProviderName := 'MySQL';
+    Server := RDb_IP; // ← 외부에서 주입하거나 상수
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'WriteFlow', 'InitConn: 백업 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  FEventQry := TUniQuery.Create(nil);
+
+end;
+
+destructor TTh_WriteFlow.Destroy;
+begin
+  WQry.Free;
+  WConnL.Free;
+  WConnR.Free;
+
+  FEventQry.Free;
+  inherited;
+end;
+
+procedure TTh_WriteFlow.TerminateThread;
+begin
+  FStopEvent.SetEvent;
+  Terminate;
+end;
+
+procedure TTh_WriteFlow.Execute;
+var
+  Data: TTPFlow;
+begin
+
+  try
+    WQry := TUniQuery.Create(nil);
+    WQry.Connection := WConnL;
+  Except
+    on E: Exception do
+    begin
+      SendLog(FLogProc, etError, 'WriteFlow', 'DB 연결 오류', E.Message);
+      Exit;
+    end;
+  end;
+
+  while not Terminated do
+  begin
+    if Assigned(Dm) and (Dm.LQueFlow[0].QueueSize > 0) then
+    begin
+      if Dm.LQueFlow[0].PopItem(Data) = wrSignaled then
+        try
+          WriteToDatabase(Data);
+        except
+          on E: Exception do
+            SendAndLog(FLogProc, etError, 'WriteFlow', 'Local DB 저장 오류', E.Message, FEventQry, WConnL, WConnR);
+        end;
+    end
+    else
+      Sleep(10);
+
+    if FStopEvent.WaitFor(100) = wrSignaled then
+      Break;
+  end;
+
+end;
+
+function TTPFlowToString(const AData: TTPFlow): string;
+begin
+  Result := Format(
+    'TblName=%s, Rec=%s, FLOW1=%.2f, FLOW2=%.2f, FLOW3=%.2f, FLOW4=%.2f, FLOW5=%.2f, ' +
+    'AFLOW1=%.2f, AFLOW2=%.2f, AFLOW3=%.2f, AFLOW4=%.2f, AFLOW5=%.2f',
+    [AData.TblName,
+     FormatDateTime('yyyy-mm-dd hh:nn:ss', AData.Rec),
+     AData.FLOW1, AData.FLOW2, AData.FLOW3, AData.FLOW4, AData.FLOW5,
+     AData.AFLOW1, AData.AFLOW2, AData.AFLOW3, AData.AFLOW4, AData.AFLOW5]);
+end;
+
+
+procedure TTh_WriteFlow.WriteToDatabase(const Data: TTPFlow);
+var
+  SQL: string;
+  S1: string;
+begin
+  if not Assigned(WConnL) or not Assigned(WQry) then
+  begin
+    SendAndLog(FLogProc, etError, 'WriteFlow', 'WriteToDatabase 실패', 'WConn 또는 WQry is nil', FEventQry, WConnL, WConnR);
+    Exit;
+  end;
+
+  if not WConnL.Connected then
+  begin
+    try
+      WConnL.Connect;
+    except
+      on E: Exception do
+      begin
+        SendAndLog(FLogProc, etError, 'WriteFlow', 'WConn 재연결 실패', E.Message, FEventQry, WConnL, WConnR);
+        Exit;
+      end;
+    end;
+  end;
+
+  if Trim(Data.TblName) = '' then
+  begin
+    SendAndLog(FLogProc, etError, 'WriteFlow', '잘못된 테이블명', 'TblName is empty', FEventQry, WConnL, WConnR);
+    Exit;
+  end;
+
+
+  try
+    WQry.Connection := WConnL;
+    PrepareQueryIfNeeded(Data.TblName);
+
+//    WQry.Connection := WConn;
+
+//    SQL := Format(
+//      'INSERT INTO %s (Rec, Flow1, Flow2, Flow3, Flow4, Flow5, AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, Ec, Ph) ' +
+//      'VALUES (:Rec, :Flow1, :Flow2, :Flow3, :Flow4, :Flow5, :AFlow1, :AFlow2, :AFlow3, :AFlow4, :AFlow5, :Ec, :Ph)',
+//      [Data.TblName]);
+
+//    WQry.SQL.Text := SQL;
+    //WQry.Prepared := True;
+
+{    WQry.ParamByName('Rec').AsDateTime := Data.Rec;
+
+    WQry.ParamByName('FLOW1').AsFloat := Data.FLOW1;
+    WQry.ParamByName('FLOW2').AsFloat := Data.FLOW2;
+    WQry.ParamByName('FLOW3').AsFloat := Data.FLOW3;
+    WQry.ParamByName('FLOW4').AsFloat := Data.FLOW4;
+    WQry.ParamByName('FLOW5').AsFloat := Data.FLOW5;
+    WQry.ParamByName('AFLOW1').AsFloat:= Data.AFLOW1;
+    WQry.ParamByName('AFLOW2').AsFloat:= Data.AFLOW2;
+    WQry.ParamByName('AFLOW3').AsFloat:= Data.AFLOW3;
+    WQry.ParamByName('AFLOW4').AsFloat:= Data.AFLOW4;
+    WQry.ParamByName('AFLOW5').AsFloat:= Data.AFLOW5;
+    WQry.ParamByName('EC').AsFloat := Data.EC;
+    WQry.ParamByName('PH').AsFloat := Data.PH;
+}
+
+    s1 := TTPFlowToString(Data);
+    SendAndLog(FLogProc, etInfo, 'WriteFlow', 'TPFlow :' + S1, '', FEventQry, WConnL, WConnR);
+
+    with WQry do
+    begin
+      ParamByName('Rec').AsDateTime := Data.Rec;
+
+      if not IsNan(Data.FLOW1) then ParamByName('FLOW1').AsFloat := Data.FLOW1
+      else ParamByName('FLOW1').Clear;
+
+      if not IsNan(Data.FLOW2) then ParamByName('FLOW2').AsFloat := Data.FLOW2
+      else ParamByName('FLOW2').Clear;
+
+      if not IsNan(Data.FLOW3) then ParamByName('FLOW3').AsFloat := Data.FLOW3
+      else ParamByName('FLOW3').Clear;
+
+      if not IsNan(Data.FLOW4) then ParamByName('FLOW4').AsFloat := Data.FLOW4
+      else ParamByName('FLOW4').Clear;
+
+      if not IsNan(Data.FLOW5) then ParamByName('FLOW5').AsFloat := Data.FLOW5
+      else ParamByName('FLOW5').Clear;
+
+      if not IsNan(Data.AFLOW1) then ParamByName('AFLOW1').AsFloat:= Data.AFLOW1
+      else ParamByName('AFLOW1').Clear;
+
+      if not IsNan(Data.AFLOW2) then ParamByName('AFLOW2').AsFloat:= Data.AFLOW2
+      else ParamByName('AFLOW2').Clear;
+
+      if not IsNan(Data.AFLOW3) then ParamByName('AFLOW3').AsFloat:= Data.AFLOW3
+      else ParamByName('AFLOW3').Clear;
+
+      if not IsNan(Data.AFLOW4) then ParamByName('AFLOW4').AsFloat:= Data.AFLOW4
+      else ParamByName('AFLOW4').Clear;
+
+      if not IsNan(Data.AFLOW5) then ParamByName('AFLOW5').AsFloat:= Data.AFLOW5
+      else ParamByName('AFLOW5').Clear;
+
+      if not IsNan(Data.EC) then ParamByName('EC').AsFloat:= Data.EC
+      else ParamByName('EC').Clear;
+
+      if not IsNan(Data.PH) then ParamByName('PH').AsFloat:= Data.PH
+      else ParamByName('PH').Clear;
+
+    end;
+
+    WQry.Execute;
+  except
+    on E: Exception do
+      SendAndLog(FLogProc, etError,
+          'WriteFlow', 'Local Flow Data Save Error : ' + Data.TblName,
+          E.Message, FEventQry, WConnL, WConnR);
+
+  end;
+
+  SendAndLog(FLogProc, etInfo, 'WriteFlow', 'DB 저장 성공',
+      Data.TblName, FEventQry, WConnL, WConnR);
+
+  SendAndLog(FLogProc, etReport, 'WriteFlow',
+      Format('LQueFlow size %d',[Dm.LQueFlow[0].QueueSize]), '',
+      FEventQry, WConnL, WConnR);
+
+end;
+
+procedure TTh_WriteFlow.PrepareQueryIfNeeded(const TblName: string);
+var
+  SQL: string;
+begin
+  if FPreparedTable = TblName then Exit;
+
+  SQL := Format(
+    'INSERT INTO %s (Rec, Flow1, Flow2, Flow3, Flow4, Flow5, AFlow1, AFlow2, AFlow3, AFlow4, AFlow5, Ec, Ph) ' +
+    'VALUES (:Rec, :Flow1, :Flow2, :Flow3, :Flow4, :Flow5, :AFlow1, :AFlow2, :AFlow3, :AFlow4, :AFlow5, :Ec, :Ph)',
+    [TblName]);
+
+  WQry.Close;
+  WQry.SQL.Text := SQL;
+  WQry.Prepare;
+
+  FPreparedTable := TblName;
+end;
+
+{
+procedure TTh_WriteFlow.SendLog(EventType: TLogEventType; const Msg, Data: string);
+begin
+  if Assigned(FLogProc) then
+    FLogProc(TLogEvent.Create(EventType, 'WriteFlow', Msg, Data));
+end;
+}
+
+end.
+
+ㅇ위의 코드에서 FPreparedTable := ''; 처럼 FPreparedTable 을 반드시 초기화 하는 이유는 무엇인가요?
+
+
+
+ChatGPT의 말:
+FPreparedTable := ''; 처럼 FPreparedTable을 명시적으로 초기화하는 이유는 다음과 같습니다:
+
+🔍 역할 요약
+FPreparedTable은 TTh_WriteFlow 클래스 내에서 현재 준비된 SQL INSERT 문이 어떤 테이블을 대상으로 하는지를 기억하기 위해 사용됩니다. 이는 다음 메서드에서 사용됩니다:
+
+delphi
+복사
+편집
+procedure TTh_WriteFlow.PrepareQueryIfNeeded(const TblName: string);
+이 메서드는 현재 쿼리가 이미 해당 테이블용으로 준비되어 있는지 확인하고, 다르면 새로 Prepare합니다:
+
+delphi
+복사
+편집
+if FPreparedTable = TblName then Exit;
+🧠 이유 정리
+쿼리 중복 준비 방지 (성능 최적화)
+FPreparedTable이 정확히 초기화되지 않으면, PrepareQueryIfNeeded에서 FPreparedTable = TblName 비교가 항상 False가 될 수 있습니다.
+그 결과, 매번 SQL을 다시 준비(Prepare)하고 재할당하는 불필요한 작업이 반복될 수 있습니다.
+
+의도된 로직 보장
+생성 직후 아직 어떤 테이블도 준비되지 않았기 때문에 FPreparedTable이 빈 문자열이라면, PrepareQueryIfNeeded는 반드시 Prepare를 수행하게 됩니다. 이건 의도된 첫 Prepare 동작을 보장합니다.
+
+잠재적 쓰레기 값 방지
+Delphi 객체 필드는 암시적으로 초기화되지만, 로직적으로 중요한 역할을 하는 필드는 명시적으로 초기화하는 것이 코드 안정성과 가독성 측면에서 좋습니다.
+
+✅ 결론
+FPreparedTable := '';를 반드시 초기화하는 이유는:
+
+PrepareQueryIfNeeded의 조건 분기를 정확히 작동시키기 위해 (필수)
+
+SQL 재준비를 최소화하여 성능을 확보하기 위해 (최적화)
+
+명시적 초기화를 통해 코드 명확성을 높이기 위해 (가독성, 안정성)
+
+즉, 최초 실행 시 무조건 Prepare 되도록 하기 위한 중요한 플래그 변수입니다.
+
+
+
+
+
+
+
+
+나의 말:
+대체로 위와 같은 스레드 9개가 main unit의 함수를 사용하여(sendlog, sendandlog) 메인화면의 tmemo에 메시지를 표시합니다.
+때로 메시지 표시가 집중될대는 화면 이 freezing 현상이 발생하기 도 합니다.
+이러한 현상을 제거 또는 해소하는 방법이 있나요?
+
+
+ChatGPT의 말:
+델파이에서 여러 스레드(예: 9개 쓰레드)가 SendLog, SendAndLog 등을 통해 메인 화면의 TMemo에 로그 메시지를 집중적으로 보내는 경우 UI가 멈추거나 프리징 현상이 발생하는 것은 흔한 문제입니다. 이는 다음과 같은 이유에서 발생합니다:
+
+🔧 원인 분석
+TThread.Queue의 병목 현상
+SendLog는 내부적으로 TThread.Queue(nil, procedure ...) 구조를 사용하고 있습니다. 이 구조는 UI 스레드에서 실행되기 위해 큐에 넣는 작업인데,
+메시지가 급격하게 많아지면 UI 스레드가 처리할 수 있는 속도를 초과하여 큐가 밀리고 프리징처럼 보이는 현상이 발생합니다.
+
+TMemo 처리 비용
+TMemo.Lines.Add(...) 호출은 텍스트 추가 시 전체 문자열을 다시 구성하는 방식이라,
+특히 수천 개의 로그 메시지가 빠르게 추가되면 매우 느려질 수 있습니다.
+
+UI 스레드에서 Sleep, IO, 연산이 있는 경우
+만약 UI 쓰레드가 다른 작업(예: 타이머, 반복 루프, 파일 쓰기 등)에 시간을 소비하면 TThread.Queue 처리도 지연됩니다.
+
+✅ 해결 및 개선 방안
+1. 🔁 TThread.Synchronize 사용 금지 + Queue 쓰레드 전환 고려
+Synchronize는 blocking이고, Queue도 병목이 날 수 있습니다.
+
+전용 UI Dispatcher 쓰레드 또는 Logger 스레드를 만들어 TMemo에 쓰기 전처리를 하게 할 수 있습니다.
+
+2. 🧵 별도의 로그 수집 전용 쓰레드 사용 (추천)
+구조:
+
+각 작업 스레드는 로그 메시지를 TThreadedQueue<TLogEvent>에 넣기만 함
+
+별도의 TTh_LogWriter 스레드가 이 큐에서 로그를 읽어 UI 스레드에 전달 (Queue 또는 메시지 방식 사용)
+
+예시:
+
+delphi
+복사
+편집
+type
+  TTh_LogWriter = class(TThread)
+  private
+    FQueue: TThreadedQueue<TLogEvent>;
+    FMemo: TMemo;
+  protected
+    procedure Execute; override;
+    procedure WriteToMemo(const Msg: string);
+  public
+    constructor Create(AMemo: TMemo; AQueue: TThreadedQueue<TLogEvent>);
+  end;
+
+constructor TTh_LogWriter.Create(AMemo: TMemo; AQueue: TThreadedQueue<TLogEvent>);
+begin
+  inherited Create(False);
+  FreeOnTerminate := False;
+  FMemo := AMemo;
+  FQueue := AQueue;
+end;
+
+procedure TTh_LogWriter.WriteToMemo(const Msg: string);
+begin
+  if Assigned(FMemo) then
+  begin
+    if FMemo.Lines.Count > 5000 then // 제한선 유지
+      FMemo.Lines.Delete(0);
+    FMemo.Lines.Add(Msg);
+  end;
+end;
+
+procedure TTh_LogWriter.Execute;
+var
+  Log: TLogEvent;
+begin
+  while not Terminated do
+  begin
+    if FQueue.PopItem(Log) = wrSignaled then
+    begin
+      TThread.Queue(nil, procedure
+      begin
+        WriteToMemo(Format('[%s] %s - %s', [
+          FormatDateTime('hh:nn:ss', Log.TimeStamp),
+          Log.Source,
+          Log.Msg
+        ]));
+      end);
+    end
+    else
+      Sleep(10);
+  end;
+end;
+그리고 각 스레드는 FLogQueue.PushItem(...)만 하면 됩니다.
+
+3. 🧹 TMemo 최적화
+로그 수가 많아질 경우 라인 수 제한 (예: 5000개 유지)
+
+BeginUpdate / EndUpdate 사용 (가능한 경우)
+
+불필요한 ScrollToCaret 호출 줄이기
+
+delphi
+복사
+편집
+if Memo.Lines.Count > 5000 then
+  Memo.Lines.Delete(0); // 가장 오래된 로그 제거
+4. 📥 TMemo 대신 TListView or 가상 리스트 (고속)
+TMemo는 많은 텍스트를 빠르게 처리하는 데 비효율적
+
+TListView + OwnerData := True 설정 후 로그 목록 처리 시 더 유연
+
+5. 🔕 로그 필터링 및 우선순위 적용
+너무 잦은 Info 로그는 생략하거나 디버그 모드에서만 출력
+
+에러 또는 중요한 로그만 실시간 표시, 나머지는 파일로 저장
+
+✅ 결론
+방법	효과	설명
+로그 큐 + Writer 쓰레드	🔥 매우 효과적	메인 쓰레드 부하 분산, Queue 병목 제거
+TMemo 줄 수 제한	👍 기본 필수	5000~10000줄 유지
+로그 중요도 필터링	👍 필터링	불필요한 Info 로그는 버퍼링 또는 생략
+TMemo → TListView	🔁 대안	대량 로그시 성능 개선
+파일 로그 병행	🔐 백업	로그 유실 방지 및 화면 출력 최소화
+
+필요하시면 TTh_LogWriter 전체 구조와 TLogEvent를 기반으로 한 중앙 로깅 큐 예제도 제공해 드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+다음은 main unit에서 memo에 메시지를 표시하는 함수입니다.
+
+LogEvent_Direct 는 메인 유닛에서 LogEvent를 사용하는 경우이며,
+DB에 내용을 저장하는 함수가 포함 되어 있습니다.
+LogEvent는 파일저장 및 tmemo 에 메시지를 표시하는 기능을 담당하고 있습니다.
+
+procedure TMainF.LogEvent_Direct(EvtType: TLogEventType; const Source, Msg, Data1: string);
+var
+  LogEvt: TLogEvent;
+begin
+  LogEvt := TLogEvent.Create(EvtType, Source, Msg, Data1);
+  LogEvent(LogEvt);
+  Event2Db(LogEvt);
+end;
+
+procedure TMainF.LogEvent(const LogEvent: TLogEvent);
+var
+  LogLine: string;
+begin
+  // 로그 메시지 구성
+  LogLine := FormatDateTime('yyyy-mm-dd hh:nn:ss', LogEvent.Timestamp) + ' ';
+  case LogEvent.EventType of
+    etInfo:    LogLine := LogLine + '[INFO] ';
+    etWarning: LogLine := LogLine + '[WARNING] ';
+    etError:   LogLine := LogLine + '[ERROR] ';
+    etData:    LogLine := LogLine + '[DATA] ';
+    etReport:  LogLine := LogLine + '[REPORT] ';
+  end;
+
+  LogLine := LogLine + Format('%s: %s', [LogEvent.Source, LogEvent.Message]);
+  if LogEvent.Data <> '' then
+    LogLine := LogLine + ' - ' + LogEvent.Data;
+
+  // 화면 로그는 필터에 포함될 때만 출력
+  if LogEvent.EventType in GlobalLogFilter then
+  begin
+    while MemoLog.Lines.Count >= MAX_LOG_LINES do  // 라인 수 제한
+      MemoLog.Lines.Delete(0);                     // 가장 오래된 로그 제거
+
+    MemoLog.Lines.Add(LogLine);
+  end;
+
+  // 파일 로그는 항상 출력
+  Dm.FileLogger.WriteLog(LogEvent);
+
+end;
+
+다음은 위의 함수를 스레드에 전달하는 부분입니다. 
+
+procedure TMainF.BtnStartClick(Sender: TObject);
+begin
+//  WaitUntilNextCycle(Dm.CycleInterval div (60 * 1000));
+
+  FIsManuallyStopped := False; // 스레드 시작: 자동 복구 가능 상태로 전환
+
+  BtnStart.Enabled := False;
+  BtnStop.Enabled  := True;
+
+  if not Assigned(FTh_Manager) then
+  begin
+    FTh_Manager := TTh_Manager.Create(Self, LogEvent, 60000); // 1분 간격
+    FTh_Manager.Start;
+    LogEvent_Direct(etInfo, 'MainF', '스레드 매니저 시작됨', '');
+  end;
+end;
+
+
+다음은 thread manager 에서 각 스레드들을 start하는 부분입니다.
+
+constructor TTh_Manager.Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer);
+var
+  idx: integer;
+  IP: string;
+  Info: TIpStatusInfo;
+  TempIndex: Integer;
+begin
+  inherited Create(True);   // ← 반드시 True (Suspended)
+  FreeOnTerminate := True;
+  FStopFlag := False;
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FCycleIntervalSec := AInterval div 1000 ; // milliseconds to seconds
+
+  for IP in Dm.FIpMap.Keys do
+  begin
+    if not Dm.FIpMap.TryGetValue(IP, Info) then
+      Continue;
+
+    if Info.RetryCount = -1 then
+      Continue; // 미사용
+
+    if not Info.IsAvailable then
+      Continue;
+
+    if info.IPCLS = '전력센서' then
+    begin
+      PowerThread := TTh_ElecWorker.Create(FMainForm, IP, FLogProc);
+      PowerThread.Start;
+    end
+    else if info.IPCLS = 'EC/PH센서' then
+    begin
+      EcPhThread := TTh_EcPhWorker.Create(FMainForm, IP, FLogProc);
+      EcPhThread.Start;
+    end
+    else if Dm.TempIpIndexMap.ContainsKey(IP) then
+    begin
+      idx := Dm.TempIpIndexMap[IP];
+      TempThreads[idx] := TTh_TempWorker.Create(FMainForm, IP, FLogProc);
+      TempThreads[idx].Start;
+    end;
+
+  end;
+
+  WriteElecThread := TTh_WriteElec.Create(FLogProc);
+  WriteTempThread := TTh_WriteTemp.Create(FLogProc);
+  WriteFlowThread := TTh_WriteFlow.Create(FLogProc);
+
+  RWriteElecThread := TTh_RWriteElec.Create(FLogProc);
+  RWriteTempThread := TTh_RWriteTemp.Create(FLogProc);
+  RWriteFlowThread := TTh_RWriteFlow.Create(FLogProc);
+
+end;
+
+
+다음은 EcPhThread 의 전체 내용입니다. 9개 스레드의 대체적인 구조는 비슷합니다.
+목적은 센서 데이터 읽기 3개, Db 저장용 3개, 백업서버 저장용 3개 입니다 
+unit Th_WorkEcPh;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, IdTCPClient, IdGlobal, CommonTypes, CommonLog,
+  System.Generics.Collections, Vcl.Forms, SyncObjs, IdException, IdStack, Math,
+  Uni, Data.DB, MemDS, DBAccess, UniProvider, MySQLUniProvider;
+
+type
+  PSensorInfo = ^TSensorInfo;
+
+  TTh_EcPhWorker = class(TThread)
+  private
+    WConnL: TUniConnection;
+    WConnR: TUniConnection;
+    FEventQry: TUniQuery;
+
+    FMainForm: TForm;
+    FIP: string;
+    FLogProc: TLogProc;
+    FCycleTimestamp: TDateTime;
+    FCompleteEvent: TEvent;
+    FWorkSensors: TArray<PSensorInfo>;
+    FStopCycle: Boolean;
+
+    procedure DoCycle(ACycleTime: TDateTime);
+//    procedure SendLog(EventType: TLogEventType; const Source, Msg, Data: string);
+    function ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+      StartReg, Count: Integer; var Data: array of Word; const WkTtl: string): Boolean;
+    procedure MapEcPhData(Sensor: PSensorInfo; const RecTime: TDateTime; const Ec, Ph: Single);
+
+    procedure BuildWorkSensors;
+    function  ProcessEcPhSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+    function  ConnectSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+//    procedure Event2Db_Local(const LogEvent: TLogEvent);
+
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AMainForm: TForm; const AIP: string; ALogProc: TLogProc);reintroduce;
+    destructor Destroy; override;
+    property IP: string read FIP; // FIP에 대한 읽기 전용 속성 추가
+
+    function GetCompleteEvent: TEvent;
+    procedure ResetCompleteEvent;
+    procedure TriggerCycle(ACycleTime: TDateTime);
+    property CompleteEvent: TEvent read FCompleteEvent;
+    procedure StopCycle;
+  end;
+
+implementation
+
+uses
+  DtMdl, Yj_006u, ModbusUtils, Th_Manager;
+
+constructor TTh_EcPhWorker.Create(AMainForm: TForm; const AIP: string; ALogProc: TLogProc);
+begin
+  inherited Create(True);
+  FreeOnTerminate := False;
+  FCompleteEvent := TEvent.Create(nil, True, False, ''); // 수동 리셋, 비신호 상태
+  FMainForm := AMainForm;
+  FStopCycle := False;
+
+  FIP := AIP;
+  FLogProc := ALogProc;
+
+  FCompleteEvent := TEvent.Create(nil, True, False, '');
+  BuildWorkSensors;
+
+  WConnL := TUniConnection.Create(nil);
+  with WConnL do
+  begin
+    ProviderName := 'MySQL';
+    Server := 'localhost';
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'EcPhWorker', 'InitConn: 로컬 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  WConnR := TUniConnection.Create(nil);
+  with WConnR do
+  begin
+    ProviderName := 'MySQL';
+    Server := RDb_IP; // ← 외부에서 주입하거나 상수
+    Database := 'yj2503';
+    Username := 'yj2503';
+    Password := '*yj2503';
+    Port := MySQL_PORT;
+    LoginPrompt := False;
+    try
+      Connect;
+    except
+      on E: Exception do
+        SendLog(FLogProc, etError, 'EcPhWorker', 'InitConn: 백업 DB 연결 실패', E.Message);
+    end;
+  end;
+
+  FEventQry := TUniQuery.Create(nil);
+end;
+
+destructor TTh_EcPhWorker.Destroy;
+begin
+  FEventQry.Free;
+  WConnL.Free;
+  WConnR.Free;
+
+  FCompleteEvent.Free;
+  inherited;
+end;
+
+procedure TTh_EcPhWorker.StopCycle;
+begin
+  FStopCycle := True;
+end;
+
+procedure TTh_EcPhWorker.BuildWorkSensors;
+var
+  i: Integer;
+  EcPhList: TList<PSensorInfo>;
+begin
+  EcPhList := TList<PSensorInfo>.Create;
+  try
+    for i := 0 to High(Dm.Sensors) do
+      if Dm.Sensors[i].IPADDR = FIP then
+        EcPhList.Add(@Dm.Sensors[i]);
+    FWorkSensors := EcPhList.ToArray;
+  finally
+    EcPhList.Free;
+  end;
+end;
+
+procedure TTh_EcPhWorker.Execute;
+begin
+  while not Terminated do
+    Sleep(1000);
+end;
+
+procedure TTh_EcPhWorker.TriggerCycle(ACycleTime: TDateTime);
+var
+  Info: TIpStatusInfo;
+begin
+  if not Dm.FIpMap.TryGetValue(FIP, Info) then Exit;
+
+  if not (Info.IsAvailable or (Info.RetryCount > 0)) then
+  begin
+    SendAndLog(FLogProc, etWarning, 'EcPhWorker',
+      Format('수집 스킵됨: IP=%s, IsAvailable=False, RetryCount=%d', [FIP, Info.RetryCount]), '',
+        FEventQry, WConnL, WConnR);
+    Exit;
+  end;
+
+  FStopCycle := False;
+  FCompleteEvent.ResetEvent;
+
+  TThread.Queue(nil,
+    procedure
+    begin
+      if not Terminated then
+        DoCycle(ACycleTime);
+    end);
+end;
+
+procedure TTh_EcPhWorker.DoCycle(ACycleTime: TDateTime);
+var
+  i: Integer;
+  Sensor: PSensorInfo;
+  SuccessNet, SuccessData: Boolean;
+  Info: TIpStatusInfo;
+  AnySuccess: Boolean;
+  Client: TIdTCPClient;
+begin
+  try
+    try
+      FCycleTimestamp := ACycleTime;
+      SendAndLog(FLogProc,etData, 'EcPhWorker', 'Cycle started', FormatDateTime('hh:nn:ss', ACycleTime),
+          FEventQry, WConnL, WConnR);
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+        Info.IsAvailable := False;
+
+      Client := TIdTCPClient.Create(nil);
+      try
+        for i := 0 to High(FWorkSensors) do
+        begin
+          if Terminated or FStopCycle then
+          begin
+            SendAndLog(FLogProc, etWarning, 'EcPhWorker', 'Cycle stopped by termination or timeout', '',
+              FEventQry, WConnL, WConnR);
+            Break;
+          end;
+
+          Sensor := FWorkSensors[i];
+          SuccessNet := ConnectSensor(Sensor, Client);
+
+          if not SuccessNet then
+          begin
+            Sensor^.NetError := True;
+            Inc(Sensor^.ERRCNT);
+            SendAndLog(FLogProc, etError, 'EcPhWorker', Format('Sensor [%s] connection failed', [Sensor^.TAG_NAME]), '',
+              FEventQry, WConnL, WConnR);
+            Continue;
+          end;
+
+          Sensor^.NetError := False;
+          SendAndLog(FLogProc, etInfo, 'EcPhWorker', Format('Sensor [%s] connected', [Sensor^.TAG_NAME]), '',
+            FEventQry, WConnL, WConnR);
+
+          SuccessData := ProcessEcPhSensor(Sensor, Client);
+
+          if SuccessData then
+          begin
+            Sensor^.ERRCNT := 0;
+            Sensor^.NetError := False;
+          end
+          else
+            Inc(Sensor^.ERRCNT);
+
+          SendAndLog(FLogProc, etInfo, 'EcPhWorker',
+            Format('After processing [%s][ID=%d][ErrCnt=%d]', [Sensor^.IPADDR, Sensor^.TAG_ID, Sensor^.ERRCNT]), '',
+              FEventQry, WConnL, WConnR);
+
+          if Client.Connected then
+            Client.Disconnect;
+        end;
+      finally
+        Client.Free;
+      end;
+
+      // IP 상태 갱신
+      AnySuccess := False;
+      for i := 0 to High(FWorkSensors) do
+        if FWorkSensors[i]^.ERRCNT = 0 then
+        begin
+          AnySuccess := True;
+          Break;
+        end;
+
+      if Dm.FIpMap.TryGetValue(FIP, Info) then
+      begin
+        Info.LastChecked := Now;
+        if AnySuccess then
+        begin
+          Info.IsAvailable := True;
+          Info.RetryCount := 0;
+          SendAndLog(FLogProc, etReport, 'EcPhWorker', Format('[%s] Network marked as available', [FIP]), '',
+            FEventQry, WConnL, WConnR);
+        end
+        else
+        begin
+          Inc(Info.RetryCount);
+          Info.LastFailedTime := Now;
+          Info.IsAvailable := False;
+          SendAndLog(FLogProc, etError, 'EcPhWorker', Format('[%s] Network marked as unavailable [Retry=%d]',
+            [FIP, Info.RetryCount]), '', FEventQry, WConnL, WConnR);
+        end;
+        Dm.FIpMap[FIP] := Info;
+      end;
+
+    except
+      on E: Exception do
+        SendAndLog(FLogProc, etError, 'EcPhWorker', 'Unhandled exception in DoCycle', E.Message,
+          FEventQry, WConnL, WConnR);
+    end;
+  finally
+    FCompleteEvent.SetEvent;
+  end;
+end;
+
+function TTh_EcPhWorker.ConnectSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+const
+  MAX_CONNECT_RETRIES = 2;
+  CONNECT_TIMEOUT_MS = 3000;
+  RETRY_DELAY_MS = 500;
+var
+  RetryCount: Integer;
+  WkTtl: string;
+begin
+  Result := False;
+  WkTtl := Format('Sensor [%s]', [Sensor^.TAG_NAME]);
+
+  Client.Host := Sensor^.IPADDR;
+  Client.Port := Sensor^.TAG_PORT;
+  Client.ConnectTimeout := CONNECT_TIMEOUT_MS;
+  Client.ReadTimeout := CONNECT_TIMEOUT_MS;
+
+  RetryCount := 0;
+  while (RetryCount < MAX_CONNECT_RETRIES) and (not FStopCycle) and (not Terminated) do
+  begin
+    try
+      if Client.Connected then
+        Client.Disconnect(True);
+
+      Client.Connect;
+      Result := True;
+      Exit;
+    except
+      on E: Exception do
+      begin
+        Inc(RetryCount);
+        SendAndLog(FLogProc, etWarning, 'EcPhWorker',
+          Format('%s Connect failed [%d/%d]', [WkTtl, RetryCount, MAX_CONNECT_RETRIES]),
+          E.Message, FEventQry, WConnL, WConnR);
+
+        if RetryCount >= MAX_CONNECT_RETRIES then
+        begin
+          SendAndLog(FLogProc, etError, 'EcPhWorker',
+            Format('%s connection failed after %d retries', [WkTtl, MAX_CONNECT_RETRIES]), '',
+              FEventQry, WConnL, WConnR);
+          Exit(False);
+        end;
+
+        Sleep(RETRY_DELAY_MS);
+      end;
+    end;
+  end;
+end;
+
+function TTh_EcPhWorker.ProcessEcPhSensor(Sensor: PSensorInfo; Client: TIdTCPClient): Boolean;
+var
+  Data1: array[0..1] of Word;
+  Success: Boolean;
+  RetryCount, ConnectErr: Integer;
+  Info: TIpStatusInfo;
+  ElecData: TTPElec;
+  WkTtl: string;
+  Ec1, Ph1 : Single;
+begin
+  Result := False;
+  WkTtl := Sensor^.TAG_NAME + ' (' + Sensor^.IPADDR + ')';
+
+  RetryCount := 0;
+
+  while (RetryCount < MAX_TOTAL_RETRIES) and (not Terminated) and (not FStopCycle) do
+  begin
+
+    Success := ReadRegisters(Client, Sensor^.TAG_ID, 1, 2, Data1, WkTtl);
+    sleep(100);
+
+    if Success then
+    begin
+      Ec1 := Data1[0];
+      Ph1 := Data1[1] / 100;
+
+//      if (Ec1 > MeaRange.EcMin) or (Ec1 < MeaRange.EcMax) then
+//        Ec1 := MeaRange.EcMin;
+
+//      if (Ph1 > MeaRange.PhMin) or (Ph1 < MeaRange.PhMax) then
+//        Ph1 := MeaRange.PhMin;
+
+      Sensor^.ERRCNT := 0;
+      MapEcPhData(Sensor, FCycleTimestamp, Ec1, Ph1);
+
+      SendAndLog(FLogProc, etData, 'EcPhWorker', Format('%s Data Read Success >> Ec: %.0f, Ph :%.2f ',[WkTtl, Ec1, Ph1]),
+        '', FEventQry, WConnL, WConnR);
+      Result := True;
+      Break;
+    end
+    else
+    begin
+      Ec1 := NaN;
+      Ph1 := Nan;
+      SendAndLog(FLogProc, etWarning, 'TempWorker', Format('%s  Read Failed (Retry %d)', [WkTtl, RetryCount + 1]),
+        '', FEventQry, WConnL, WConnR);
+    end;
+
+    Inc(RetryCount);
+    Sleep(DELAY_MS);
+
+  end;
+
+  // 성공 여부와 관계없이 MapTempData는 항상 호출
+  MapEcPhData(Sensor, FCycleTimestamp, Ec1, Ph1);
+end;
+
+procedure TTh_EcPhWorker.MapEcPhData(Sensor: PSensorInfo; const RecTime: TDateTime; const Ec, Ph: Single);
+begin
+  GFlowData.TblName := Sensor^.TBL_NAME;
+  GFlowData.Rec := RecTime;
+
+  GFlowData.EC := Ec;
+  GFlowData.PH := Ph;
+end;
+
+
+function TTh_EcPhWorker.ReadRegisters(Client: TIdTCPClient; SlaveID: Byte;
+  StartReg, Count: Integer; var Data: array of Word; const WkTtl: string): Boolean;
+var
+  Request, Response: TIdBytes;
+  i, ByteCount: Integer;
+  CRCReceived, CRCCalc: Word;
+  RetryCount: Integer;
+begin
+  Result := False;
+  RetryCount := 0;
+
+  while (RetryCount < MAX_TOTAL_RETRIES) and (not FStopCycle) and (not Terminated) do
+  begin
+    try
+      Request := BuildModbusRequest(READ_INPUT, SlaveID, StartReg, Count);
+      Client.IOHandler.InputBuffer.Clear;
+      Client.IOHandler.Write(Request);
+
+      SetLength(Response, 3);
+      Client.IOHandler.ReadBytes(Response, 3, False);
+      ByteCount := Response[2];
+      Client.IOHandler.ReadBytes(Response, ByteCount + 2, True);
+
+      CRCCalc := ModbusCRC16(Copy(Response, 0, Length(Response) - 2));
+      CRCReceived := Response[Length(Response) - 2] + (Response[Length(Response) - 1] shl 8);
+
+      if CRCCalc <> CRCReceived then
+        Exit;
+
+      for i := 0 to Count - 1 do
+        Data[i] := (Response[3 + i * 2] shl 8) + Response[4 + i * 2];
+
+      Result := True;
+      Exit;
+    except
+      on E: EIdSocketError do
+      begin
+        Inc(RetryCount);
+        SendAndLog(FLogProc, etError, 'ElecWorker',
+          Format('%s: SocketError - %s (Retry %d)', [WkTtl, E.Message, RetryCount + 1]), '',
+            FEventQry, WConnL, WConnR);
+
+        try
+          if Client.Connected then
+            Client.Disconnect;
+        except
+          on E2: Exception do
+            SendAndLog(FLogProc, etWarning, 'TempWorker', WkTtl + ' Disconnect Error', E2.Message,
+              FEventQry, WConnL, WConnR);
+        end;
+      end;
+
+      on E: EIdException do
+      begin
+        Inc(RetryCount);
+        SendAndLog(FLogProc, etError, 'ElecWorker', WkTtl + ' Indy Exception: ', E.Message,
+          FEventQry, WConnL, WConnR);
+        Sleep(DELAY_MS);
+      end;
+
+      on E: Exception do
+      begin
+        Inc(RetryCount);
+//        SendAndLog(etError, 'ElecWorker', Format('ReadRegisters Exception %s: %s (Retry %d)', [WkTtl, E.Message, RetryCount]),'');
+        SendAndLog(FLogProc, etError, 'ElecWorker',
+                         Format('%s: ReadRegisters(Sensor) Exception (Retry %d)', [WkTtl, RetryCount]), E.Message,
+                           FEventQry, WConnL, WConnR);
+        Sleep(DELAY_MS);
+      end;
+    end;
+  end;
+end;
+
+function TTh_EcPhWorker.GetCompleteEvent: TEvent;
+begin
+  Result := FCompleteEvent;
+end;
+
+procedure TTh_EcPhWorker.ResetCompleteEvent;
+begin
+  FCompleteEvent.ResetEvent;
+end;
+
+end.
+
+메인 유닛의 Tmemo는 2500 라인만 표시합니다. 그 이후 부터는 처음의 내용을 지워 나갑니다.
+
+위의 코드를 바탕으로
+1. listview는 tmemo 와 어떻게 다르며 장점은 무엇인지, 사용법도 다른지?
+2. 앞서 제시한 개선 방안을 어떻게 적용하면 좋을지
+알려 주실수 있나요?
+
+
+ChatGPT의 말:
+아주 잘 구성된 멀티스레드 구조입니다. 질문 주신 내용을 바탕으로, 다음과 같이 정리해서 답변드릴 수 있습니다:
+
+✅ 1. TMemo vs TListView 차이 및 장점
+항목	TMemo	TListView (vsReport 스타일 기준)
+목적	긴 텍스트 편집, 로그 출력	다중 열 기반 항목 리스트 (로그/테이블 UI 적합)
+기본 구조	단일 라인 목록 (Strings)	다중 항목(TListItem) + 열(TColumns)
+성능	많은 줄이 있을 경우 느려짐
+특히 Lines.Add/Delete 반복시	수천 개 항목도 비교적 빠름, 가상 모드까지 지원
+장점	간단한 텍스트 출력에 적합	열 구성, 정렬, 컬러 지정, 상태 표시 등 확장성 우수
+가상 모드 (OwnerData)	없음	가능 (수십만 항목에도 빠름)
+사용법	Memo.Lines.Add(...)	ListView.Items.Add.Caption := ... 또는 ListView.Items.BeginUpdate/EndUpdate 사용
+
+🟦 결론:
+TMemo는 간단한 로그 창에는 좋지만, 다량의 로그 또는 실시간 고속 출력에는 부적합
+
+TListView는 속도 + 확장성 + 필터링/정렬 측면에서 우수
+
+다만 TListView는 약간의 구조와 설정이 더 필요합니다
+
+✅ 2. 개선 방안 적용 (Freeze 현상 제거 및 성능 최적화)
+🔧 구조 요약
+현재 구조는:
+
+각 센서/DB 스레드 → SendLog(Proc) → TThread.Queue(nil, procedure begin Memo.Lines.Add(...) end);
+
+로그 메시지 집중 발생 시: Queue 병목 + TMemo 부하 → UI 멈춤
+
+🔁 해결 방안 요약
+적용 항목	설명
+(1) 로그 전용 쓰레드 추가	9개 센서/DB 쓰레드는 로그 큐에만 Push → UI 반영은 LogWriterThread가 Queue에서 꺼내서 처리
+(2) TMemo 제한 유지	기존처럼 2500줄 유지, 삭제 속도도 빠르게 처리
+(3) TMemo → TListView 교체 고려	많은 로그에서 속도 향상. 메시지 타입별 색상/정렬 등 확장성 있음
+(4) 가상 OwnerData 리스트뷰로 확장	필요시 수십만 개 로그도 처리 가능
+(5) 로그 필터/레벨 제한 추가	Info/Report를 생략하거나 줄일 수 있음 (체크박스 필터 등)
+
+✅ 3. 실제 적용 예시 (기존 구조에 추가 적용하기)
+🔸(1) TThreadedQueue<TLogEvent> 기반 로그 큐 선언
+delphi
+복사
+편집
+type
+  TMainF = class(TForm)
+  ...
+  private
+    FLogQueue: TThreadedQueue<TLogEvent>;
+    FLogWriter: TTh_LogWriter;  // 아래 정의
+  ...
+  end;
+🔸(2) 로그 쓰레드 생성
+delphi
+복사
+편집
+constructor TMainF.Create(...);
+begin
+  ...
+  FLogQueue := TThreadedQueue<TLogEvent>.Create(1024, 100, 100); // 사이즈 조절
+  FLogWriter := TTh_LogWriter.Create(MemoLog, FLogQueue);
+end;
+🔸(3) 기존 SendLog → 큐에 넣기만
+delphi
+복사
+편집
+procedure SendLog(EventProc: TLogProc; EventType: TLogEventType;
+  const Source, Msg, Data: string);
+var
+  LogEvt: TLogEvent;
+begin
+  if Assigned(EventProc) then
+  begin
+    LogEvt := TLogEvent.Create(EventType, Source, Msg, Data);
+    EventProc(LogEvt); // 그대로 호출됨 → 실제 내부는 LogQueue.PushItem만 수행
+  end;
+end;
+
+procedure TMainF.LogEvent(const LogEvent: TLogEvent);
+begin
+  FLogQueue.PushItem(LogEvent);  // UI 반영은 LogWriter가 처리
+end;
+🔸(4) 로그 UI 쓰레드 (TTh_LogWriter) 작성
+delphi
+복사
+편집
+type
+  TTh_LogWriter = class(TThread)
+  private
+    FMemo: TMemo;
+    FQueue: TThreadedQueue<TLogEvent>;
+  protected
+    procedure Execute; override;
+    procedure WriteLogToMemo(const Msg: string);
+  public
+    constructor Create(AMemo: TMemo; AQueue: TThreadedQueue<TLogEvent>);
+  end;
+
+constructor TTh_LogWriter.Create(AMemo: TMemo; AQueue: TThreadedQueue<TLogEvent>);
+begin
+  inherited Create(False);
+  FreeOnTerminate := False;
+  FMemo := AMemo;
+  FQueue := AQueue;
+end;
+
+procedure TTh_LogWriter.WriteLogToMemo(const Msg: string);
+begin
+  if not Assigned(FMemo) then Exit;
+  if FMemo.Lines.Count >= 2500 then
+    FMemo.Lines.Delete(0);
+  FMemo.Lines.Add(Msg);
+end;
+
+procedure TTh_LogWriter.Execute;
+var
+  LEvt: TLogEvent;
+  LogLine: string;
+begin
+  while not Terminated do
+  begin
+    if FQueue.PopItem(LEvt) = wrSignaled then
+    begin
+      LogLine := FormatDateTime('yyyy-mm-dd hh:nn:ss', LEvt.Timestamp) + ' ';
+      case LEvt.EventType of
+        etInfo:    LogLine := LogLine + '[INFO] ';
+        etWarning: LogLine := LogLine + '[WARNING] ';
+        etError:   LogLine := LogLine + '[ERROR] ';
+        etData:    LogLine := LogLine + '[DATA] ';
+        etReport:  LogLine := LogLine + '[REPORT] ';
+      end;
+      LogLine := LogLine + Format('%s: %s', [LEvt.Source, LEvt.Message]);
+      if LEvt.Data <> '' then
+        LogLine := LogLine + ' - ' + LEvt.Data;
+
+      TThread.Queue(nil, procedure
+      begin
+        WriteLogToMemo(LogLine);
+      end);
+    end
+    else
+      Sleep(10);
+  end;
+end;
+✅ 추가 팁
+🔸 TListView 전환 시 장점
+컬럼(시간, 타입, 출처, 메시지) 분리
+
+색상 지정 가능 (에러는 빨간색, 워닝은 노란색 등)
+
+필터/정렬 기능 구현 가능
+
+가상 모드 사용 시 수만 개 로그도 매우 빠름
+
+🔸 로그 유형별 체크박스 필터 (기존 GlobalLogFilter 유지 활용)
+delphi
+복사
+편집
+if LogEvent.EventType in GlobalLogFilter then
+  FLogQueue.PushItem(LogEvent);
+✅ 결론 및 추천 적용 순서
+단계	할 일	비고
+1	TThreadedQueue<TLogEvent> 기반 로그 큐 생성	센서/DB 스레드에서 Push
+2	TTh_LogWriter 추가	메인 UI 처리 쓰레드 역할
+3	기존 SendLog → 큐에 넣도록 변경	UI 직접 접근 제거
+4	TMemo.Lines.Count 제한 유지	기존 2500줄 유지
+5	필요시 TMemo → TListView 교체	성능/기능 확장 가능
+
+필요하시면 TListView 버전의 로그 화면 예제도 제공해 드릴 수 있습니다.
+
+
+
+
+
+
+
+
+나의 말:
+TListView 버전의 로그 화면 예제가 필요합니다
+
+
+ChatGPT의 말:
+좋습니다. 아래는 TMemo 대신 TListView를 사용하여 로그 메시지를 출력하는 예제입니다. 다음과 같은 기능을 포함합니다:
+
+로그를 TListView에 [시간], [타입], [출처], [메시지], [데이터] 형태로 컬럼별로 출력
+
+TThreadedQueue<TLogEvent>에서 로그 수신 → TThread.Queue(nil, ...)로 UI 쓰레드에서 안전하게 출력
+
+로그 수 2500개 초과 시 오래된 항목 제거
+
+로그 타입에 따라 색상(선택적)을 지정하는 기능 추가 가능
+
+✅ 1. TListView 설정
+디자인 타임에서 TListView를 lvwLog 이름으로 추가하고 다음 속성들을 설정하세요:
+
+ViewStyle = vsReport
+
+OwnerDraw = False (색상 지정 시 True)
+
+컬럼 설정:
+
+시간
+
+타입
+
+출처
+
+메시지
+
+데이터 (선택)
+
+delphi
+복사
+편집
+ListViewLog.Columns.Add.Caption := 'Time';
+ListViewLog.Columns.Add.Caption := 'Type';
+ListViewLog.Columns.Add.Caption := 'Source';
+ListViewLog.Columns.Add.Caption := 'Message';
+ListViewLog.Columns.Add.Caption := 'Data';
+✅ 2. TTh_LogWriter 클래스 구현 (ListView 버전)
+delphi
+복사
+편집
+type
+  TTh_LogWriter = class(TThread)
+  private
+    FListView: TListView;
+    FQueue: TThreadedQueue<TLogEvent>;
+    procedure AddLogToListView(const LogEvent: TLogEvent);
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AListView: TListView; AQueue: TThreadedQueue<TLogEvent>);
+  end;
+생성자 구현:
+delphi
+복사
+편집
+constructor TTh_LogWriter.Create(AListView: TListView; AQueue: TThreadedQueue<TLogEvent>);
+begin
+  inherited Create(False);
+  FreeOnTerminate := False;
+  FListView := AListView;
+  FQueue := AQueue;
+end;
+로그 항목 추가:
+delphi
+복사
+편집
+procedure TTh_LogWriter.AddLogToListView(const LogEvent: TLogEvent);
+var
+  Item: TListItem;
+  LogTypeStr: string;
+begin
+  if not Assigned(FListView) then Exit;
+
+  // 최대 라인 제한 (예: 2500)
+  if FListView.Items.Count > 2500 then
+    FListView.Items.Delete(0);
+
+  case LogEvent.EventType of
+    etInfo:    LogTypeStr := 'INFO';
+    etWarning: LogTypeStr := 'WARNING';
+    etError:   LogTypeStr := 'ERROR';
+    etData:    LogTypeStr := 'DATA';
+    etReport:  LogTypeStr := 'REPORT';
+  else
+    LogTypeStr := 'UNKNOWN';
+  end;
+
+  Item := FListView.Items.Add;
+  Item.Caption := FormatDateTime('yyyy-mm-dd hh:nn:ss', LogEvent.Timestamp);
+  Item.SubItems.Add(LogTypeStr);
+  Item.SubItems.Add(LogEvent.Source);
+  Item.SubItems.Add(LogEvent.Message);
+  Item.SubItems.Add(LogEvent.Data);
+end;
+쓰레드 실행:
+delphi
+복사
+편집
+procedure TTh_LogWriter.Execute;
+var
+  LogEvent: TLogEvent;
+begin
+  while not Terminated do
+  begin
+    if FQueue.PopItem(LogEvent) = wrSignaled then
+    begin
+      TThread.Queue(nil, procedure
+      begin
+        AddLogToListView(LogEvent);
+      end);
+    end
+    else
+      Sleep(10);
+  end;
+end;
+✅ 3. 메인 유닛에서 초기화
+delphi
+복사
+편집
+FLogQueue := TThreadedQueue<TLogEvent>.Create(1024, 100, 100);
+FLogWriter := TTh_LogWriter.Create(ListViewLog, FLogQueue);
+✅ 4. 기존 LogEvent 함수 수정
+delphi
+복사
+편집
+procedure TMainF.LogEvent(const LogEvent: TLogEvent);
+begin
+  if LogEvent.EventType in GlobalLogFilter then
+    FLogQueue.PushItem(LogEvent);
+
+  // 파일 로그는 별도로 처리
+  Dm.FileLogger.WriteLog(LogEvent);
+end;
+✅ 5. (선택) 로그 타입별 색상 적용 (OwnerDraw 필요)
+ListView.OwnerDraw := True
+
+OnCustomDrawItem 이벤트 작성
+
+delphi
+복사
+편집
+procedure TMainF.ListViewLogCustomDrawItem(Sender: TCustomListView;
+  Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
+var
+  LogType: string;
+begin
+  LogType := Item.SubItems[0]; // Type 열
+
+  if LogType = 'ERROR' then
+    Sender.Canvas.Font.Color := clRed
+  else if LogType = 'WARNING' then
+    Sender.Canvas.Font.Color := clOlive
+  else if LogType = 'INFO' then
+    Sender.Canvas.Font.Color := clBlack
+  else if LogType = 'DATA' then
+    Sender.Canvas.Font.Color := clBlue
+  else if LogType = 'REPORT' then
+    Sender.Canvas.Font.Color := clGray;
+end;
+✅ 마무리 요약
+항목	권장 방식
+빠른 출력	TListView + Queue + 전용 쓰레드
+라인 제한	Items.Count > 2500 시 Delete(0)
+색상	OwnerDraw + OnCustomDrawItem
+성능	TListView는 다중 컬럼, 정렬에 유리
+
+필요하시면 가상 모드(OwnerData) 기반 ListView 예제도 제공 가능합니다.
+이 방식은 수만 ~ 수십만 개 로그도 렉 없이 처리 가능합니다.
+
+
+
+
+
+
+
+
+나의 말:
+위의 것만 해도 충분해 보이는데 가상 모드(OwnerData) 기반 ListView 예제가 필요할 도 있나요?
+
+
+ChatGPT의 말:
+아주 좋은 질문입니다. TListView.OwnerData(가상 모드)는 모든 로그를 메모리에 유지하면서도 빠르게 표시할 수 있는 고성능 모드입니다. 다만 대부분의 경우에는 일반 ListView.Items.Add 방식으로도 충분하며, 다음 상황에만 가상 모드를 필요로 고려하면 됩니다:
+
+✅ 가상 모드(OwnerData) 사용이 필요한 경우
+조건	설명
+로그가 수천 개 이상 누적됨	10,000줄 이상 처리해야 하는 경우
+UI 반응속도가 느려진다	일반 ListView에서 Add/Delete 시 UI가 끊기거나 느려짐
+실시간 검색/정렬이 필요하다	전체 로그에 대한 빠른 탐색 구현 시
+로그를 메모리 배열/리스트에 저장하고 싶다	Items가 아닌 별도 배열에서 데이터 관리
+
+✅ 일반 ListView vs OwnerData(가상 모드)
+항목	일반 모드 (Items.Add)	가상 모드 (OwnerData = True)
+사용법	직접 항목 추가 (Add)	항목 수만 지정, 데이터는 OnData 이벤트에서 제공
+성능	수천 개까진 OK, 많으면 느림	수만 개도 부드럽게 동작
+구현 난이도	쉬움	약간 복잡함
+검색/정렬	구현해야 함	별도 구조체 정렬 필요
+
+✅ 결론
+❗ 지금 상태에서는 가상 모드까지는 필요 없어 보입니다.
+당신의 시스템은:
+
+2500개 로그 제한 유지 중
+
+큐 기반 LogWriter로 UI 부하도 분리
+
+실시간 탐색이나 정렬은 요구되지 않음
+
+✅ 따라서:
+현재는 일반 ListView 모드 + 제한된 줄 수 관리로 충분히 효율적이고 안정적입니다.
+
+🟦 필요해지는 상황 예시
+delphi
+복사
+편집
+- ListView에 10,000줄 이상 누적하려고 한다
+- 특정 단어/센서/이벤트를 실시간 필터링/검색하고 싶다
+- 메모리 절약을 위해 View만 보여주고 싶다
+- CSV 저장/불러오기 등 로그 구조가 외부와 연동되어야 한다
+이 경우 TListView.OwnerData := True를 설정하고 로그를 TList<TLogEvent>로 저장한 뒤, OnData 이벤트에서 보여주게 됩니다.
+
+필요해진다면 가상 ListView + 정렬/필터 구현 예제도 제공해드릴 수 있습니다.
+하지만 현재는 일반 ListView 방식만으로도 충분하며, UI 프리징 문제는 큐 + WriterThread 구조로 잘 해결된 상태입니다.
+
+
+
+
+
+
+
+
+나의 말:
+현재는 제공된 예제에 error의 경우 Red 색상만 적용하는 정도면 됩니다 
+
+
+ChatGPT의 말:
+좋습니다! 현재 요구하신 조건이라면 TListView에서 etError 로그에만 빨간색으로 표시하는 간단한 방법을 적용하면 충분합니다.
+
+✅ 구현 방법 요약
+TListView.OwnerDraw 속성: True로 설정
+
+OnCustomDrawItem 이벤트 구현
+
+로그 타입이 'ERROR'인 경우 글자색을 clRed로 설정
+
+✅ 적용 단계
+🔹 1. 디자인 타임 설정
+ListViewLog 선택
+
+Object Inspector에서:
+
+ViewStyle → vsReport
+
+OwnerDraw → True
+
+🔹 2. OnCustomDrawItem 이벤트 코드
+delphi
+복사
+편집
+procedure TMainF.ListViewLogCustomDrawItem(Sender: TCustomListView;
+  Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
+var
+  LogType: string;
+begin
+  // LogType은 두 번째 컬럼 (SubItem[0])
+  LogType := '';
+  if Item.SubItems.Count > 0 then
+    LogType := Item.SubItems[0];
+
+  if LogType = 'ERROR' then
+    Sender.Canvas.Font.Color := clRed
+  else
+    Sender.Canvas.Font.Color := clBlack;
+
+  DefaultDraw := True; // 기본 항목 그리기 허용
+end;
+✅ 로그 타입 설정 확인
+로그 항목을 추가할 때 SubItems[0]에 "ERROR"가 들어가야 위 조건이 작동합니다.
+
+AddLogToListView 함수 내에서 잘 설정되었는지 확인하세요:
+
+delphi
+복사
+편집
+case LogEvent.EventType of
+  etError: LogTypeStr := 'ERROR';
+  ...
+end;
+
+Item.SubItems.Add(LogTypeStr); // SubItem[0] 에 Type 들어감
+✅ 결과 예시
+시간	타입	출처	메시지	색상
+2025-07-12 07:10:15	INFO	TempWorker	센서 연결 성공	검정
+2025-07-12 07:10:16	ERROR	ElecWorker	CRC 오류 발생	빨강
+2025-07-12 07:10:17	REPORT	WriteFlow	저장 완료	검정
+
+✅ 마무리
+이 설정만으로 ERROR 타입 로그가 빨간색으로 명확히 강조되고, UI 성능에도 전혀 부담을 주지 않습니다.
+필요시 추후에 etWarning → 노란색, etData → 파랑 등으로 확장도 가능합니다.
+
+원하시면 이 색상들을 Config에서 지정하는 방식으로도 발전시킬 수 있습니다.vi

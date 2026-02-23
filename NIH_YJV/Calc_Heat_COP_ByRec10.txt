@@ -1,0 +1,180 @@
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByRec10;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByRec10`(IN Rec1 DATETIME)
+proc_block: BEGIN
+
+-- ==============================
+-- 10분(윈도우) 단일 시점 계산
+-- ==============================
+
+  -- 시각
+  DECLARE v_Rec_now        DATETIME;
+  DECLARE v_Rec_now_used   DATETIME;
+  DECLARE v_Rec_base       DATETIME;   -- 이론적 10분 전 시각
+  DECLARE v_Rec_base_used  DATETIME;   -- 실제로 선택된 10분 기준 시각(유량 기준)
+
+  -- 온도(평균)
+  DECLARE v_TEMP1_avg DOUBLE;
+  DECLARE v_TEMP2_avg DOUBLE;
+
+  -- 누적유량
+  DECLARE v_AFLOW_now  DOUBLE;
+  DECLARE v_AFLOW_base DOUBLE;
+
+  -- 누적에너지 (kWh 가정: TotActEng)
+  DECLARE v_ENG_now    DOUBLE;
+  DECLARE v_ENG_base   DOUBLE;
+
+  -- 델타/산출
+  DECLARE v_DTime    DOUBLE;  -- 분
+  DECLARE v_DTemp    DOUBLE;
+  DECLARE v_DFlow    DOUBLE;
+  DECLARE v_DEng     DOUBLE;
+
+  DECLARE v_HeatKcal DOUBLE;
+  DECLARE v_COP      DOUBLE;
+
+  -- 단위보정 계수(필요 시 조정)
+  DECLARE v_k DOUBLE DEFAULT 1.0;
+
+  -- 분모 보호 임계값
+  DECLARE v_DEngMin DOUBLE DEFAULT 0.01;
+
+  -- 1) 기준 시각: Rec1 이하에서 세 테이블 모두 존재하는 가장 최근 Rec
+  SELECT A.Rec
+    INTO v_Rec_now
+  FROM t0188001 A
+  JOIN t0188002 B ON B.Rec = A.Rec
+  JOIN t0102003 C ON C.Rec = A.Rec
+  WHERE A.Rec <= Rec1
+  ORDER BY A.Rec DESC
+  LIMIT 1;
+
+  IF v_Rec_now IS NULL THEN
+    LEAVE proc_block;
+  END IF;
+
+  SET v_Rec_base := v_Rec_now - INTERVAL 10 MINUTE;
+
+  -- 2) 10분 구간 평균 온도
+  SELECT AVG(TEMP1), AVG(TEMP2)
+    INTO v_TEMP1_avg, v_TEMP2_avg
+  FROM t0188001
+  WHERE Rec BETWEEN v_Rec_base AND v_Rec_now;
+
+  -- 3) 누적유량(now) 보정: 현재값이 NULL/0이면 이전에서 >0인 가장 최근값
+  SELECT B.Rec, B.AFLOW1
+    INTO v_Rec_now_used, v_AFLOW_now
+  FROM t0188002 B
+  WHERE B.Rec = v_Rec_now;
+
+  IF v_AFLOW_now IS NULL OR v_AFLOW_now = 0 THEN
+    SELECT B.Rec, B.AFLOW1
+      INTO v_Rec_now_used, v_AFLOW_now
+    FROM t0188002 B
+    WHERE B.Rec <= v_Rec_now AND B.AFLOW1 > 0
+    ORDER BY B.Rec DESC
+    LIMIT 1;
+  END IF;
+
+  -- 4) 누적유량(base) 보정: [v_Rec_base, v_Rec_now_used]에서 >0인 가장 이른값
+  IF v_Rec_now_used IS NOT NULL THEN
+    SELECT B.Rec, B.AFLOW1
+      INTO v_Rec_base_used, v_AFLOW_base
+    FROM t0188002 B
+    WHERE B.Rec >= v_Rec_base AND B.Rec <= v_Rec_now_used AND B.AFLOW1 > 0
+    ORDER BY B.Rec ASC
+    LIMIT 1;
+  END IF;
+
+  -- 5) 누적에너지(now) 보정
+  IF v_Rec_now_used IS NOT NULL THEN
+    SELECT C.TotActEng
+      INTO v_ENG_now
+    FROM t0102003 C
+    WHERE C.Rec = v_Rec_now_used;
+  ELSE
+    SET v_ENG_now := NULL;
+  END IF;
+
+  IF v_ENG_now IS NULL OR v_ENG_now = 0 THEN
+    SELECT C.TotActEng, C.Rec
+      INTO v_ENG_now, v_Rec_now_used
+    FROM t0102003 C
+    WHERE C.Rec <= v_Rec_now AND C.TotActEng > 0
+    ORDER BY C.Rec DESC
+    LIMIT 1;
+  END IF;
+
+  -- 6) 누적에너지(base) 보정: [v_Rec_base, v_Rec_now_used]에서 >0인 가장 이른값
+  IF v_Rec_now_used IS NOT NULL THEN
+    SELECT C.TotActEng
+      INTO v_ENG_base
+    FROM t0102003 C
+    WHERE C.Rec >= v_Rec_base AND C.Rec <= v_Rec_now_used AND C.TotActEng > 0
+    ORDER BY C.Rec ASC
+    LIMIT 1;
+  END IF;
+
+  -- 7) 유효 기준점 확인
+  IF v_Rec_now_used IS NULL OR v_Rec_base_used IS NULL THEN
+    SET v_DTime    := NULL;
+    SET v_DTemp    := IFNULL(v_TEMP2_avg, NULL) - IFNULL(v_TEMP1_avg, NULL);
+    SET v_DFlow    := NULL;
+    SET v_DEng     := NULL;
+    SET v_HeatKcal := NULL;
+    SET v_COP      := 0;
+
+    UPDATE t0188001
+    SET DTime = v_DTime,
+        DTemp = v_DTemp,
+        DFlow = v_DFlow,
+        DEng  = v_DEng,
+        Scal  = v_HeatKcal,
+        Cop   = v_COP
+    WHERE Rec = v_Rec_now;
+
+    LEAVE proc_block;
+  END IF;
+
+  -- 8) 델타 계산
+  SET v_DTime := TIMESTAMPDIFF(SECOND, v_Rec_base_used, v_Rec_now_used) / 60.0;
+  SET v_DTemp := v_TEMP2_avg - v_TEMP1_avg;      -- 출수 - 입수 (부호 허용)
+  SET v_DFlow := v_AFLOW_now  - v_AFLOW_base;
+  SET v_DEng  := v_ENG_now    - v_ENG_base;
+
+  -- 9) 열량/ COP 계산 (부호 허용, 최종 COP는 -10~+10으로 제한)
+  IF v_DFlow > 0 AND v_DEng > 0 AND v_DTemp IS NOT NULL THEN
+    SET v_HeatKcal := v_k * v_DTemp * v_DFlow;           -- 부호 포함 (냉방시 음수 가능)
+
+    IF v_DEng < v_DEngMin THEN
+      SET v_COP := 0;                                    -- 분모 보호
+    ELSE
+      SET v_COP := (v_HeatKcal / 860.0) / v_DEng;        -- 1 kWh ≈ 860 kcal
+
+      -- 현장 정책: COP ∈ [-10, +10]
+      IF v_COP < -10 THEN SET v_COP := -10; END IF;
+      IF v_COP >  10 THEN SET v_COP :=  10; END IF;
+    END IF;
+  ELSE
+    SET v_HeatKcal := NULL;
+    SET v_COP := 0;
+  END IF;
+
+  -- 10) 결과 기록
+  UPDATE t0188001
+  SET
+    DTime = v_DTime,
+    DTemp = v_DTemp,
+    DFlow = v_DFlow,
+    DEng  = v_DEng,
+    Scal  = v_HeatKcal,
+    Cop   = v_COP
+  WHERE Rec = v_Rec_now;
+
+END proc_block$$
+
+DELIMITER ;
+
+

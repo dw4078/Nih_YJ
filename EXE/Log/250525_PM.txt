@@ -1,0 +1,1743 @@
+﻿2025-05-25 13:52:02 [INFO] Start Data Gathering Process..
+2025-05-25 13:52:07 [INFO] 스레드 매니저 시작됨
+2025-05-25 13:52:07 [INFO] Cycle started - 13:52:07
+2025-05-25 13:52:07 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 13:52:10 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:52:14 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:52:17 [ERROR] 전체전력 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:52:17 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 13:52:20 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:52:24 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:52:28 [ERROR] 히트펌프 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:52:28 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 13:52:31 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:52:34 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:52:38 [ERROR] 열풍기 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:52:38 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 13:52:38 [INFO] Cycle started - 13:52:07
+2025-05-25 13:52:41 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:52:44 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 13:52:48 [ERROR] Sensor [온도센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 13:52:48 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 13:52:51 [ERROR] Sensor [온도센서4] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:52:55 [ERROR] Sensor [온도센서4] Connect failed [2/3] - Connect timed out.
+2025-05-25 13:52:58 [ERROR] Sensor [온도센서4] Connect failed [3/3] - Connect timed out.
+2025-05-25 13:52:58 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 13:53:01 [ERROR] Sensor [유량센서2] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:53:05 [ERROR] Sensor [유량센서2] Connect failed [2/3] - Connect timed out.
+2025-05-25 13:53:09 [ERROR] 스레드 완료 시간 초과
+2025-05-25 13:53:09 [ERROR] Sensor [유량센서2] Connect failed [3/3] - Connect timed out.
+2025-05-25 13:53:32 [INFO] 스레드 매니저 종료됨
+2025-05-25 13:54:19 [INFO] Start Data Gathering Process..
+2025-05-25 13:54:22 [INFO] 스레드 매니저 시작됨
+2025-05-25 13:54:22 [INFO] Cycle started - 13:54:22
+2025-05-25 13:54:22 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 13:54:25 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:54:29 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:54:32 [ERROR] 전체전력 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:54:32 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 13:54:35 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:54:39 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:54:42 [ERROR] 히트펌프 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:54:42 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 13:54:45 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:54:49 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:54:53 [ERROR] 열풍기 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:54:53 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 13:54:53 [INFO] Cycle started - 13:54:22
+2025-05-25 13:54:56 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:54:59 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 13:55:03 [ERROR] Sensor [온도센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 13:55:03 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 13:55:06 [ERROR] Sensor [온도센서4] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:55:10 [ERROR] Sensor [온도센서4] Connect failed [2/3] - Connect timed out.
+2025-05-25 13:55:13 [ERROR] Sensor [온도센서4] Connect failed [3/3] - Connect timed out.
+2025-05-25 13:55:13 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 13:55:16 [ERROR] Sensor [유량센서2] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:55:20 [ERROR] Sensor [유량센서2] Connect failed [2/3] - Connect timed out.
+2025-05-25 13:55:23 [ERROR] 스레드 완료 시간 초과
+2025-05-25 13:55:24 [ERROR] Sensor [유량센서2] Connect failed [3/3] - Connect timed out.
+2025-05-25 13:55:24 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 13:55:24 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 13:55:24 [INFO] Cycle started - 13:54:22
+2025-05-25 13:55:27 [ERROR] Sensor [온도센서5] Connect failed [1/3] - Connect timed out.
+2025-05-25 13:55:27 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 13:55:27 Cycle stopped due to timeout or termination
+2025-05-25 13:56:53 [INFO] 스레드 매니저 종료됨
+2025-05-25 13:57:41 [INFO] Start Data Gathering Process..
+2025-05-25 13:57:46 [INFO] 스레드 매니저 시작됨
+2025-05-25 13:57:46 [INFO] Cycle started - 13:57:46
+2025-05-25 13:57:46 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 13:57:49 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:57:53 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:57:56 [ERROR] 전체전력 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:57:56 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 13:58:00 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:58:03 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:58:07 [ERROR] 히트펌프 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:58:07 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 13:58:10 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 13:58:13 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 13:58:17 [ERROR] 열풍기 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 13:58:17 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 13:58:17 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 1 회
+2025-05-25 13:58:46 [INFO] Cycle started - 13:58:46
+2025-05-25 13:58:46 [INFO] Before [192.168.0.157][ID=31][ErrCnt=1]
+2025-05-25 13:58:47 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 13:58:47 [INFO] Before [192.168.0.157][ID=32][ErrCnt=1]
+2025-05-25 13:58:48 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 13:58:48 [INFO] Before [192.168.0.157][ID=33][ErrCnt=1]
+2025-05-25 13:58:48 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 13:58:48 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 13:58:47 [INFO] DB 저장 성공 - t0102001
+2025-05-25 13:58:48 [INFO] LocalQueElec size 2
+2025-05-25 13:58:48 [INFO] Target Table : 
+2025-05-25 13:58:48 [INFO] Target Table : 
+2025-05-25 13:58:48 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 13:58:48 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 13:58:48 [INFO] DB 저장 성공 - t0102002
+2025-05-25 13:58:48 [INFO] LocalQueElec size 1
+2025-05-25 13:58:49 [INFO] DB 저장 성공 - t0102003
+2025-05-25 13:58:49 [INFO] LocalQueElec size 0
+2025-05-25 13:59:46 [INFO] Cycle started - 13:59:46
+2025-05-25 13:59:46 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 13:59:47 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 13:59:47 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 13:59:48 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 13:59:48 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 13:59:48 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 13:59:48 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 13:59:47 [INFO] DB 저장 성공 - t0102001
+2025-05-25 13:59:48 [INFO] Target Table : 
+2025-05-25 13:59:48 [INFO] LocalQueElec size 2
+2025-05-25 13:59:48 [INFO] Target Table : 
+2025-05-25 13:59:48 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 13:59:48 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 13:59:48 [INFO] DB 저장 성공 - t0102002
+2025-05-25 13:59:49 [INFO] LocalQueElec size 1
+2025-05-25 13:59:49 [INFO] DB 저장 성공 - t0102003
+2025-05-25 13:59:49 [INFO] LocalQueElec size 0
+2025-05-25 13:59:55 [INFO] 스레드 매니저 종료됨
+2025-05-25 14:00:43 [INFO] Start Data Gathering Process..
+2025-05-25 14:00:46 [INFO] 스레드 매니저 시작됨
+2025-05-25 14:00:46 [INFO] Cycle started - 14:00:46
+2025-05-25 14:00:47 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.50 
+2025-05-25 14:00:47 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 23.70 
+2025-05-25 14:00:47 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 14:00:47 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 14:00:47 [INFO] Cycle started - 14:00:46
+2025-05-25 14:00:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-25 14:00:48 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.70 
+2025-05-25 14:00:48 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:00:48 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:00:48 [INFO] Target Table : t0188002
+2025-05-25 14:00:48 [INFO] Target Table : t0188001
+2025-05-25 14:00:48 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:00:48 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:00:48 [INFO] LocalQueFlow size 0
+2025-05-25 14:00:48 [INFO] LocalQueTemp size 0
+2025-05-25 14:01:46 [INFO] Cycle started - 14:01:46
+2025-05-25 14:01:50 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:01:53 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:01:57 [ERROR] Sensor [온도센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:01:57 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 14:02:00 [ERROR] Sensor [온도센서4] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:02:04 [ERROR] Sensor [온도센서4] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:02:08 [ERROR] Sensor [온도센서4] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:02:08 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:02:11 [ERROR] Sensor [유량센서2] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:02:15 [ERROR] Sensor [유량센서2] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:02:18 [ERROR] Sensor [유량센서2] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:02:18 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:02:18 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:02:19 [INFO] Cycle started - 14:01:46
+2025-05-25 14:02:22 [ERROR] Sensor [온도센서5] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:02:25 [ERROR] Sensor [온도센서5] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:02:29 [ERROR] Sensor [온도센서5] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:02:29 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 14:02:32 [ERROR] Sensor [온도센서6] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:02:36 [ERROR] Sensor [온도센서6] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:02:40 [ERROR] Sensor [온도센서6] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:02:40 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 14:02:43 [ERROR] Sensor [유량센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:02:47 [ERROR] 스레드 완료 시간 초과
+2025-05-25 14:02:47 IP [192.168.0.152] 타임아웃으로 오프라인 처리
+2025-05-25 14:02:47 IP [192.168.0.153] 타임아웃으로 오프라인 처리
+2025-05-25 14:02:47 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 1 회
+2025-05-25 14:02:47 [INFO] Cycle started - 14:02:46
+2025-05-25 14:02:50 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:02:54 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:02:57 [ERROR] Sensor [온도센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:02:57 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 14:03:00 [ERROR] Sensor [온도센서4] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:03:04 [ERROR] Sensor [온도센서4] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:03:08 [ERROR] Sensor [온도센서4] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:03:08 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:03:11 [ERROR] Sensor [유량센서2] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:03:15 [ERROR] Sensor [유량센서2] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:03:19 [ERROR] Sensor [유량센서2] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:03:19 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:03:19 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:03:19 [INFO] Cycle started - 14:02:46
+2025-05-25 14:03:22 [ERROR] Sensor [온도센서5] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:03:26 [ERROR] Sensor [온도센서5] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:03:29 [ERROR] Sensor [온도센서5] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:03:29 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 14:03:33 [ERROR] Sensor [온도센서6] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:03:36 [ERROR] Sensor [온도센서6] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:03:40 [ERROR] Sensor [온도센서6] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:03:40 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 14:03:43 [ERROR] Sensor [유량센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:03:47 [ERROR] 스레드 완료 시간 초과
+2025-05-25 14:03:47 IP [192.168.0.152] 타임아웃으로 오프라인 처리
+2025-05-25 14:03:47 IP [192.168.0.153] 타임아웃으로 오프라인 처리
+2025-05-25 14:03:47 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 2 회
+2025-05-25 14:03:47 네트워크 복구 모드 진입 - 센서 수집 중단 후 연결 확인 모드
+2025-05-25 14:03:47 [INFO] 복구 재시도 대기 중 - 3분 후 연결 확인 시도 (단일 IP)
+2025-05-25 14:03:47 [ERROR] Sensor [유량센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:03:48 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 14:03:48 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 14:03:48 [ERROR] Sensor [유량센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:03:48 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 14:03:48 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 14:06:48 [INFO] 네트워크 복구됨 - IP [192.168.0.152] 정상 모드 복귀 및 즉시 수집
+2025-05-25 14:06:48 [INFO] Cycle started - 14:06:48
+2025-05-25 14:06:51 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 1)
+2025-05-25 14:06:55 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 2)
+2025-05-25 14:06:58 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 3)
+2025-05-25 14:07:02 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 1)
+2025-05-25 14:07:05 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 2)
+2025-05-25 14:07:08 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 3)
+2025-05-25 14:07:10 [ERROR] 온도센서3 (192.168.0.152): Socket Error # 10054
+Connection reset by peer. (Retry 1)
+2025-05-25 14:07:10 [ERROR] 온도센서3 (192.168.0.152): Socket Error # 10054
+Connection reset by peer. (Retry 2)
+2025-05-25 14:07:10 [ERROR] 온도센서3 (192.168.0.152): Socket Error # 10054
+Connection reset by peer. (Retry 3)
+2025-05-25 14:07:48 [ERROR] 스레드 완료 시간 초과
+2025-05-25 14:07:48 IP [192.168.0.152] 타임아웃으로 오프라인 처리
+2025-05-25 14:07:48 IP [192.168.0.153] 타임아웃으로 오프라인 처리
+2025-05-25 14:07:48 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 1 회
+2025-05-25 14:07:48 [INFO] Cycle started - 14:07:48
+2025-05-25 14:07:48 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:07:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:07:49 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:07:49 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:07:49 [INFO] Cycle started - 14:07:48
+2025-05-25 14:07:49 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-25 14:07:49 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.50 
+2025-05-25 14:07:49 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:07:49 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:07:49 [INFO] Target Table : t0188002
+2025-05-25 14:07:49 [INFO] Target Table : t0188001
+2025-05-25 14:07:49 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:07:49 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:07:49 [INFO] LocalQueFlow size 0
+2025-05-25 14:07:49 [INFO] LocalQueTemp size 0
+2025-05-25 14:08:48 [INFO] Cycle started - 14:08:48
+2025-05-25 14:08:48 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:08:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:08:48 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:08:49 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:08:49 [INFO] Cycle started - 14:08:48
+2025-05-25 14:08:49 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-25 14:08:49 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.50 
+2025-05-25 14:08:49 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:08:49 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:08:49 [INFO] Target Table : t0188002
+2025-05-25 14:08:49 [INFO] Target Table : t0188001
+2025-05-25 14:08:49 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:08:49 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:08:49 [INFO] LocalQueFlow size 0
+2025-05-25 14:08:49 [INFO] LocalQueTemp size 0
+2025-05-25 14:09:48 [INFO] Cycle started - 14:09:48
+2025-05-25 14:09:51 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:09:55 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:09:57 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:09:57 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:09:57 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:09:57 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:09:57 [INFO] Cycle started - 14:09:48
+2025-05-25 14:10:00 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:10:01 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.50 
+2025-05-25 14:10:01 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:10:01 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:10:01 [INFO] Target Table : t0188001
+2025-05-25 14:10:01 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:10:01 [INFO] LocalQueTemp size 0
+2025-05-25 14:10:01 [INFO] Target Table : t0188002
+2025-05-25 14:10:01 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:10:01 [INFO] LocalQueFlow size 0
+2025-05-25 14:10:48 [INFO] Cycle started - 14:10:48
+2025-05-25 14:10:49 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:10:49 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:10:49 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:10:49 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:10:49 [INFO] Cycle started - 14:10:48
+2025-05-25 14:10:49 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:10:49 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.40 
+2025-05-25 14:10:49 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:10:49 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:10:49 [INFO] Target Table : t0188002
+2025-05-25 14:10:49 [INFO] Target Table : t0188001
+2025-05-25 14:10:49 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:10:49 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:10:49 [INFO] LocalQueFlow size 0
+2025-05-25 14:10:49 [INFO] LocalQueTemp size 0
+2025-05-25 14:11:48 [INFO] Cycle started - 14:11:48
+2025-05-25 14:11:49 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:11:49 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:11:49 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:11:49 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:11:49 [INFO] Cycle started - 14:11:48
+2025-05-25 14:11:49 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:11:49 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.40 
+2025-05-25 14:11:49 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:11:49 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:11:49 [INFO] Target Table : t0188001
+2025-05-25 14:11:49 [INFO] Target Table : t0188002
+2025-05-25 14:11:49 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:11:49 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:11:49 [INFO] LocalQueTemp size 0
+2025-05-25 14:11:49 [INFO] LocalQueFlow size 0
+2025-05-25 14:12:48 [INFO] Cycle started - 14:12:48
+2025-05-25 14:12:52 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:12:55 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:12:57 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:12:57 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:12:57 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:12:57 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:12:57 [INFO] Cycle started - 14:12:48
+2025-05-25 14:12:57 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:12:57 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.30 
+2025-05-25 14:12:58 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:12:58 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:12:58 [INFO] Target Table : t0188001
+2025-05-25 14:12:58 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:12:58 [INFO] Target Table : t0188002
+2025-05-25 14:12:58 [INFO] LocalQueTemp size 0
+2025-05-25 14:12:58 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:12:58 [INFO] LocalQueFlow size 0
+2025-05-25 14:13:40 [INFO] Cycle started - 14:06:48
+2025-05-25 14:13:40 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:13:40 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.30 
+2025-05-25 14:13:40 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:13:40 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:13:40 [INFO] Cycle started - 14:06:48
+2025-05-25 14:13:41 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:13:41 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:13:41 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:13:41 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:13:41 [INFO] Cycle started - 14:06:48
+2025-05-25 14:13:41 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:13:41 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.30 
+2025-05-25 14:13:41 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:13:41 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:13:48 [INFO] Cycle started - 14:13:48
+2025-05-25 14:13:49 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 14:13:49 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:13:49 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:13:49 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:13:49 [INFO] Cycle started - 14:13:48
+2025-05-25 14:13:49 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-25 14:13:49 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.30 
+2025-05-25 14:13:49 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:13:49 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:13:49 [INFO] Target Table : t0188001
+2025-05-25 14:13:49 [INFO] Target Table : t0188002
+2025-05-25 14:13:49 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:13:49 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:13:49 [INFO] LocalQueTemp size 0
+2025-05-25 14:13:49 [INFO] LocalQueFlow size 0
+2025-05-25 14:13:56 [INFO] 스레드 매니저 종료됨
+2025-05-25 14:15:22 [INFO] Start Data Gathering Process..
+2025-05-25 14:15:28 [INFO] 스레드 매니저 시작됨
+2025-05-25 14:15:28 [INFO] Cycle started - 14:15:28
+2025-05-25 14:15:28 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 14:15:29 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 14:15:29 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 14:15:29 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 14:15:29 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 14:15:30 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 14:15:30 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 14:15:30 [INFO] Cycle started - 14:15:28
+2025-05-25 14:15:30 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.30 
+2025-05-25 14:15:30 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 23.30 
+2025-05-25 14:15:31 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 14:15:31 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 14:15:31 [INFO] Cycle started - 14:15:28
+2025-05-25 14:15:31 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.80 
+2025-05-25 14:15:31 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.30 
+2025-05-25 14:15:32 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:15:32 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:15:32 [INFO] Cycle started - 14:15:28
+2025-05-25 14:15:32 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 14:15:32 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 14:15:29 [INFO] DB 저장 성공 - t0102001
+2025-05-25 14:15:32 [INFO] LocalQueElec size 2
+2025-05-25 14:15:32 [INFO] Target Table : t0188002
+2025-05-25 14:15:32 [INFO] Target Table : t0188001
+2025-05-25 14:15:32 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:15:32 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:15:32 [INFO] LocalQueFlow size 0
+2025-05-25 14:15:32 [INFO] LocalQueTemp size 0
+2025-05-25 14:15:32 [INFO] DB 저장 성공 - t0102002
+2025-05-25 14:15:32 [INFO] LocalQueElec size 1
+2025-05-25 14:15:32 [INFO] DB 저장 성공 - t0102003
+2025-05-25 14:15:32 [INFO] LocalQueElec size 0
+2025-05-25 14:18:48 [INFO] Cycle started - 14:18:48
+2025-05-25 14:18:48 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 14:18:51 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 14:18:55 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 14:18:59 [ERROR] 전체전력 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 14:18:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 14:19:02 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 14:19:06 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 14:19:09 [ERROR] 히트펌프 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 14:19:09 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 14:19:13 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 14:19:16 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 14:19:20 [ERROR] 열풍기 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 14:19:20 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 14:19:20 [INFO] Cycle started - 14:18:48
+2025-05-25 14:19:23 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:19:27 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:19:31 [ERROR] Sensor [온도센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:19:31 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 14:19:34 [ERROR] Sensor [온도센서4] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:19:38 [ERROR] Sensor [온도센서4] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:19:42 [ERROR] Sensor [온도센서4] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:19:42 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:19:45 [ERROR] Sensor [유량센서2] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:19:49 [ERROR] Sensor [유량센서2] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:19:52 [ERROR] Sensor [유량센서2] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:19:52 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:19:52 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:19:52 [INFO] Cycle started - 14:18:48
+2025-05-25 14:19:55 [ERROR] Sensor [온도센서5] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:19:59 [ERROR] Sensor [온도센서5] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:20:03 [ERROR] Sensor [온도센서5] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:20:03 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 14:20:06 [ERROR] Sensor [온도센서6] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:20:10 [ERROR] Sensor [온도센서6] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:20:14 [ERROR] Sensor [온도센서6] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:20:14 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 14:20:17 [ERROR] Sensor [유량센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:20:20 [ERROR] Sensor [유량센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:20:24 [ERROR] Sensor [유량센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:20:24 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 14:20:24 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 14:20:24 [INFO] Cycle started - 14:18:48
+2025-05-25 14:20:27 [ERROR] Sensor [EC/PH센서] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:20:31 [ERROR] Sensor [EC/PH센서] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:20:35 [ERROR] Sensor [EC/PH센서] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:20:35 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 14:20:35 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 14:20:35 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 1 회
+2025-05-25 14:22:08 [INFO] Cycle started - 14:22:08
+2025-05-25 14:22:08 [INFO] Before [192.168.0.157][ID=31][ErrCnt=1]
+2025-05-25 14:22:11 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 14:22:15 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 14:22:19 [ERROR] 전체전력 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 14:22:19 [INFO] Before [192.168.0.157][ID=32][ErrCnt=1]
+2025-05-25 14:22:22 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 14:22:26 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 14:22:29 [ERROR] 히트펌프 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 14:22:30 [INFO] Before [192.168.0.157][ID=33][ErrCnt=1]
+2025-05-25 14:22:33 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-25 14:22:36 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-25 14:22:40 [ERROR] 열풍기 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-25 14:22:40 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 14:22:40 [INFO] Cycle started - 14:22:08
+2025-05-25 14:22:43 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:22:47 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:22:51 [ERROR] Sensor [온도센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:22:51 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 14:22:54 [ERROR] Sensor [온도센서4] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:22:58 [ERROR] Sensor [온도센서4] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:23:02 [ERROR] Sensor [온도센서4] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:23:02 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 14:23:05 [ERROR] Sensor [유량센서2] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:23:08 [ERROR] Sensor [유량센서2] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:23:12 [ERROR] Sensor [유량센서2] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:23:12 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 14:23:12 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 14:23:12 [INFO] Cycle started - 14:22:08
+2025-05-25 14:23:16 [ERROR] Sensor [온도센서5] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:23:19 [ERROR] Sensor [온도센서5] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:23:23 [ERROR] Sensor [온도센서5] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:23:23 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 14:23:26 [ERROR] Sensor [온도센서6] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:23:30 [ERROR] Sensor [온도센서6] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:23:34 [ERROR] Sensor [온도센서6] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:23:34 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 14:23:37 [ERROR] Sensor [유량센서3] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:23:41 [ERROR] Sensor [유량센서3] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:23:44 [ERROR] Sensor [유량센서3] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:23:44 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 14:23:44 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 14:23:44 [INFO] Cycle started - 14:22:08
+2025-05-25 14:23:48 [ERROR] Sensor [EC/PH센서] Connect failed [1/3] - Connect timed out.
+2025-05-25 14:23:51 [ERROR] Sensor [EC/PH센서] Connect failed [2/3] - Connect timed out.
+2025-05-25 14:23:55 [ERROR] Sensor [EC/PH센서] Connect failed [3/3] - Connect timed out.
+2025-05-25 14:23:55 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 14:23:55 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 14:23:55 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 2 회
+2025-05-25 14:23:55 네트워크 복구 모드 진입 - 센서 수집 중단 후 연결 확인 모드
+2025-05-25 14:25:28 [INFO] 복구 재시도 대기 중 - 3분 후 연결 확인 시도 (단일 IP)
+2025-05-25 14:28:30 [INFO] 네트워크 복구됨 - IP [192.168.0.157] 정상 모드 복귀 및 즉시 수집
+2025-05-25 14:28:30 [INFO] Cycle started - 14:28:30
+2025-05-25 14:28:30 [INFO] Before [192.168.0.157][ID=31][ErrCnt=2]
+2025-05-25 14:28:31 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 14:28:31 [INFO] Before [192.168.0.157][ID=32][ErrCnt=2]
+2025-05-25 14:28:32 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 14:28:32 [INFO] Before [192.168.0.157][ID=33][ErrCnt=2]
+2025-05-25 14:28:32 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 14:28:32 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 14:28:32 [INFO] Cycle started - 14:28:30
+2025-05-25 14:28:33 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.30 
+2025-05-25 14:28:33 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-25 14:28:33 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 14:28:33 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 14:28:33 [INFO] Cycle started - 14:28:30
+2025-05-25 14:28:33 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.80 
+2025-05-25 14:28:34 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.40 
+2025-05-25 14:28:34 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:28:34 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:28:34 [INFO] Cycle started - 14:28:30
+2025-05-25 14:28:34 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 14:28:34 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 14:28:31 [INFO] DB 저장 성공 - t0102001
+2025-05-25 14:28:34 [INFO] LocalQueElec size 2
+2025-05-25 14:28:34 [INFO] DB 저장 성공 - t0102002
+2025-05-25 14:28:34 [INFO] LocalQueElec size 1
+2025-05-25 14:28:35 [INFO] DB 저장 성공 - t0102003
+2025-05-25 14:28:35 [INFO] LocalQueElec size 0
+2025-05-25 14:28:48 [INFO] Cycle started - 14:28:48
+2025-05-25 14:28:48 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 14:28:49 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 14:28:49 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 14:28:50 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 14:28:50 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 14:28:50 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 14:28:50 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 14:28:50 [INFO] Cycle started - 14:28:48
+2025-05-25 14:28:51 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.40 
+2025-05-25 14:28:51 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 23.40 
+2025-05-25 14:28:51 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 14:28:51 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 14:28:51 [INFO] Cycle started - 14:28:48
+2025-05-25 14:28:51 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.80 
+2025-05-25 14:28:52 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 24.40 
+2025-05-25 14:28:52 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 14:28:52 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 14:28:52 [INFO] Cycle started - 14:28:48
+2025-05-25 14:28:52 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 14:28:52 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 14:28:49 [INFO] DB 저장 성공 - t0102001
+2025-05-25 14:28:52 [INFO] LocalQueElec size 2
+2025-05-25 14:28:52 [INFO] Target Table : t0188002
+2025-05-25 14:28:52 [INFO] DB 저장 성공 - t0188002
+2025-05-25 14:28:52 [INFO] Target Table : t0188001
+2025-05-25 14:28:52 [INFO] LocalQueFlow size 0
+2025-05-25 14:28:53 [INFO] DB 저장 성공 - t0188001
+2025-05-25 14:28:53 [INFO] DB 저장 성공 - t0102002
+2025-05-25 14:28:53 [INFO] LocalQueTemp size 0
+2025-05-25 14:28:53 [INFO] LocalQueElec size 1
+2025-05-25 14:28:53 [INFO] DB 저장 성공 - t0102003
+2025-05-25 14:28:53 [INFO] LocalQueElec size 0
+2025-05-25 14:30:05 [INFO] 스레드 매니저 종료됨
+2025-05-25 19:53:54 [INFO] Start Data Gathering Process..
+2025-05-25 19:53:58 [INFO] 스레드 매니저 시작됨
+2025-05-25 19:53:58 [INFO] Cycle started - 19:53:58
+2025-05-25 19:53:58 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 19:53:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 19:53:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 19:53:59 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 19:53:59 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 19:54:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 19:54:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 19:54:00 [INFO] Cycle started - 19:53:58
+2025-05-25 19:54:00 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.60 
+2025-05-25 19:54:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.70 
+2025-05-25 19:54:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 19:54:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 19:54:01 [INFO] Cycle started - 19:53:58
+2025-05-25 19:54:01 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.90 
+2025-05-25 19:54:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.50 
+2025-05-25 19:54:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 19:54:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 19:54:02 [INFO] Cycle started - 19:53:58
+2025-05-25 19:54:02 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 19:54:02 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 19:53:59 [INFO] DB 저장 성공 - t0102001
+2025-05-25 19:54:02 [INFO] LocalQueElec size 2
+2025-05-25 19:54:02 [INFO] Target Table : t0188002
+2025-05-25 19:54:02 [INFO] Target Table : t0188001
+2025-05-25 19:54:02 [INFO] DB 저장 성공 - t0188002
+2025-05-25 19:54:02 [INFO] DB 저장 성공 - t0188001
+2025-05-25 19:54:02 [INFO] LocalQueFlow size 0
+2025-05-25 19:54:02 [INFO] DB 저장 성공 - t0102002
+2025-05-25 19:54:02 [INFO] LocalQueTemp size 0
+2025-05-25 19:54:02 [INFO] LocalQueElec size 1
+2025-05-25 19:54:03 [INFO] DB 저장 성공 - t0102003
+2025-05-25 19:54:03 [INFO] LocalQueElec size 0
+2025-05-25 19:54:12 [INFO] 스레드 매니저 종료됨
+2025-05-25 19:54:14 [INFO] 스레드 매니저 시작됨
+2025-05-25 19:54:14 [INFO] Cycle started - 19:54:14
+2025-05-25 19:54:14 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 19:54:16 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:19 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:19 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 19:54:21 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:23 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:23 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 19:54:25 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:28 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:28 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 19:54:28 [INFO] Cycle started - 19:54:14
+2025-05-25 19:54:30 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:33 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:33 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 19:54:35 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:37 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:37 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 19:54:39 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:42 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:42 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 19:54:42 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 19:54:42 [INFO] Cycle started - 19:54:14
+2025-05-25 19:54:44 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:47 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:47 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 19:54:49 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:51 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:51 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 19:54:53 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:54:56 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:54:56 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 19:54:56 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 19:54:56 [INFO] Cycle started - 19:54:14
+2025-05-25 19:54:58 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:55:01 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:55:01 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 19:55:01 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 19:55:01 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 1 회
+2025-05-25 19:57:21 [INFO] 스레드 매니저 종료됨
+2025-05-25 19:58:12 [INFO] Start Data Gathering Process..
+2025-05-25 19:58:17 [INFO] 스레드 매니저 시작됨
+2025-05-25 19:58:17 [INFO] Cycle started - 19:58:17
+2025-05-25 19:58:17 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 19:58:19 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:22 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:22 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 19:58:24 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:27 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:27 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 19:58:29 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:31 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:31 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 19:58:31 [INFO] Cycle started - 19:58:17
+2025-05-25 19:58:34 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:36 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:36 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 19:58:38 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:41 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:41 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 19:58:43 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:46 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:46 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 19:58:46 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 19:58:46 [INFO] Cycle started - 19:58:17
+2025-05-25 19:58:48 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:51 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:51 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 19:58:53 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:58:55 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:58:55 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 19:58:58 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:59:00 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:59:00 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 19:59:00 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 19:59:00 [INFO] Cycle started - 19:58:17
+2025-05-25 19:59:02 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 19:59:05 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 19:59:05 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 19:59:05 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 19:59:05 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 1 회
+2025-05-25 20:00:17 [INFO] Cycle started - 20:00:17
+2025-05-25 20:00:17 [INFO] Before [192.168.0.157][ID=31][ErrCnt=1]
+2025-05-25 20:00:19 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:22 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:22 [INFO] Before [192.168.0.157][ID=32][ErrCnt=1]
+2025-05-25 20:00:24 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:27 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:27 [INFO] Before [192.168.0.157][ID=33][ErrCnt=1]
+2025-05-25 20:00:29 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:32 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:32 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 20:00:32 [INFO] Cycle started - 20:00:17
+2025-05-25 20:00:34 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:36 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:36 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 20:00:39 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:41 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:41 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:00:43 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:46 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:46 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:00:46 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:00:46 [INFO] Cycle started - 20:00:17
+2025-05-25 20:00:48 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:51 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:51 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 20:00:53 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:00:56 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:00:56 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:00:58 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:01:01 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:01:01 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:01:01 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:01:01 [INFO] Cycle started - 20:00:17
+2025-05-25 20:01:03 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:01:05 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:01:05 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 20:01:06 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:01:06 일시적 네트워크 오류: 수집 재시도 중 - 연속 실패 2 회
+2025-05-25 20:01:06 네트워크 복구 모드 진입 - 센서 수집 중단 후 연결 확인 모드
+2025-05-25 20:02:17 [INFO] 복구 재시도 대기 중 - 3분 후 연결 확인 시도 (단일 IP)
+2025-05-25 20:05:19 [INFO] 네트워크 복구됨 - IP [192.168.0.157] 정상 모드 복귀 및 즉시 수집
+2025-05-25 20:05:19 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:19 [INFO] Before [192.168.0.157][ID=31][ErrCnt=2]
+2025-05-25 20:05:19 [INFO] [192.168.0.157][ID=31] 네트워크 복구됨, 데이터 수집 재시도 시작
+2025-05-25 20:05:19 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:05:20 [INFO] Before [192.168.0.157][ID=32][ErrCnt=2]
+2025-05-25 20:05:20 [INFO] [192.168.0.157][ID=32] 네트워크 복구됨, 데이터 수집 재시도 시작
+2025-05-25 20:05:20 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:05:20 [INFO] Before [192.168.0.157][ID=33][ErrCnt=2]
+2025-05-25 20:05:20 [INFO] [192.168.0.157][ID=33] 네트워크 복구됨, 데이터 수집 재시도 시작
+2025-05-25 20:05:21 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:05:21 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:05:21 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:21 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:05:21 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:05:21 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:05:21 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:05:21 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:21 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:05:21 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:05:21 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:05:21 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:05:21 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:21 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:05:21 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:05:22 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:22 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:05:22 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:05:22 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:05:22 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:05:22 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:22 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:05:22 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:05:22 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:05:22 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:05:22 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:22 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:05:22 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:05:20 [INFO] DB 저장 성공 - t0102001
+2025-05-25 20:05:22 [INFO] Target Table : 
+2025-05-25 20:05:22 [INFO] Target Table : 
+2025-05-25 20:05:22 [INFO] LocalQueElec size 2
+2025-05-25 20:05:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:05:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:05:22 [INFO] Cycle started - 20:05:19
+2025-05-25 20:05:22 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:05:23 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:05:23 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:05:24 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:05:24 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:05:24 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:05:24 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:05:22 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:05:24 [INFO] LocalQueElec size 4
+2025-05-25 20:05:24 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:05:24 [INFO] LocalQueElec size 3
+2025-05-25 20:05:25 [ERROR] DB 저장 오류 - #23000Duplicate entry '2025-05-25 20:05:19' for key 'PRIMARY'
+2025-05-25 20:05:25 [ERROR] DB 저장 오류 - #23000Duplicate entry '2025-05-25 20:05:19' for key 'PRIMARY'
+2025-05-25 20:05:25 [ERROR] DB 저장 오류 - #23000Duplicate entry '2025-05-25 20:05:19' for key 'PRIMARY'
+2025-05-25 20:07:19 [INFO] Cycle started - 20:07:19
+2025-05-25 20:07:19 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:07:21 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:07:24 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:07:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:07:24 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:07:24 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:07:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:07:25 [INFO] [192.168.0.157][ID=32] Info.IsAvailable := True
+2025-05-25 20:07:25 [INFO] Cycle started - 20:07:19
+2025-05-25 20:07:25 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:07:25 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:07:25 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:07:25 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:07:25 [INFO] Cycle started - 20:07:19
+2025-05-25 20:07:25 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:07:25 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:07:25 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:07:25 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:07:25 [INFO] Cycle started - 20:07:19
+2025-05-25 20:07:25 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:07:26 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:07:24 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:07:26 [INFO] LocalQueElec size 1
+2025-05-25 20:07:26 [INFO] Target Table : 
+2025-05-25 20:07:26 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:07:26 [INFO] Target Table : 
+2025-05-25 20:07:26 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:07:26 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:07:26 [INFO] LocalQueElec size 0
+2025-05-25 20:09:19 [INFO] Cycle started - 20:09:19
+2025-05-25 20:09:19 [INFO] Before [192.168.0.157][ID=31][ErrCnt=1]
+2025-05-25 20:09:20 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:09:20 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:09:20 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:09:20 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:09:21 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:09:21 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:09:21 [INFO] Cycle started - 20:09:19
+2025-05-25 20:09:21 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:09:21 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:09:21 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:09:21 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:09:21 [INFO] Cycle started - 20:09:19
+2025-05-25 20:09:21 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:09:21 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:09:21 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:09:21 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:09:21 [INFO] Cycle started - 20:09:19
+2025-05-25 20:09:22 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:09:22 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:09:20 [INFO] DB 저장 성공 - t0102001
+2025-05-25 20:09:22 [INFO] Target Table : 
+2025-05-25 20:09:22 [INFO] LocalQueElec size 2
+2025-05-25 20:09:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:09:22 [INFO] Target Table : 
+2025-05-25 20:09:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:09:22 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:09:22 [INFO] LocalQueElec size 1
+2025-05-25 20:09:22 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:09:22 [INFO] LocalQueElec size 0
+2025-05-25 20:11:19 [INFO] Cycle started - 20:11:19
+2025-05-25 20:11:19 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:11:20 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:11:20 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:11:20 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:11:20 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:11:21 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:11:21 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:11:21 [INFO] Cycle started - 20:11:19
+2025-05-25 20:11:21 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:11:21 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:11:21 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:11:21 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:11:21 [INFO] Cycle started - 20:11:19
+2025-05-25 20:11:21 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:11:21 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:11:21 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:11:21 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:11:21 [INFO] Cycle started - 20:11:19
+2025-05-25 20:11:22 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:11:22 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:11:20 [INFO] DB 저장 성공 - t0102001
+2025-05-25 20:11:22 [INFO] Target Table : 
+2025-05-25 20:11:22 [INFO] LocalQueElec size 2
+2025-05-25 20:11:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:11:22 [INFO] Target Table : 
+2025-05-25 20:11:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:11:22 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:11:22 [INFO] LocalQueElec size 1
+2025-05-25 20:11:22 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:11:22 [INFO] LocalQueElec size 0
+2025-05-25 20:13:19 [INFO] Cycle started - 20:13:19
+2025-05-25 20:13:19 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:13:20 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:13:20 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:13:20 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:13:20 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:13:21 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:13:21 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:13:21 [INFO] Cycle started - 20:13:19
+2025-05-25 20:13:21 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:13:21 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:13:21 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:13:21 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:13:21 [INFO] Cycle started - 20:13:19
+2025-05-25 20:13:21 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:13:21 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:13:21 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:13:21 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:13:21 [INFO] Cycle started - 20:13:19
+2025-05-25 20:13:22 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:13:22 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:13:20 [INFO] DB 저장 성공 - t0102001
+2025-05-25 20:13:22 [INFO] LocalQueElec size 2
+2025-05-25 20:13:22 [INFO] Target Table : 
+2025-05-25 20:13:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:13:22 [INFO] Target Table : 
+2025-05-25 20:13:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:13:22 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:13:22 [INFO] LocalQueElec size 1
+2025-05-25 20:13:22 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:13:22 [INFO] LocalQueElec size 0
+2025-05-25 20:15:19 [INFO] Cycle started - 20:15:19
+2025-05-25 20:15:19 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:15:20 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:15:20 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:15:20 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:15:20 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:15:21 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:15:21 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:15:21 [INFO] Cycle started - 20:15:19
+2025-05-25 20:15:21 [192.168.0.152][ID=1] Skipped due to errors
+2025-05-25 20:15:21 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:15:21 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:15:21 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 20:15:21 [INFO] Cycle started - 20:15:19
+2025-05-25 20:15:21 [192.168.0.153][ID=1] Skipped due to errors
+2025-05-25 20:15:21 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:15:21 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:15:21 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 20:15:21 [INFO] Cycle started - 20:15:19
+2025-05-25 20:15:22 [192.168.0.156][ID=21] Skipped due to errors
+2025-05-25 20:15:22 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 20:15:20 [INFO] DB 저장 성공 - t0102001
+2025-05-25 20:15:22 [INFO] LocalQueElec size 2
+2025-05-25 20:15:22 [INFO] Target Table : 
+2025-05-25 20:15:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:15:22 [INFO] Target Table : 
+2025-05-25 20:15:22 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:15:22 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:15:22 [INFO] LocalQueElec size 1
+2025-05-25 20:15:22 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:15:22 [INFO] LocalQueElec size 0
+2025-05-25 20:16:07 [INFO] 스레드 매니저 종료됨
+2025-05-25 20:24:30 [INFO] Start Data Gathering Process..
+2025-05-25 20:24:43 [INFO] 스레드 매니저 시작됨
+2025-05-25 20:24:43 [INFO] Cycle started - 20:24:43
+2025-05-25 20:24:43 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:24:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 20:24:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:24:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 20:24:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:24:45 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 20:24:45 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 20:24:45 [INFO] Cycle started - 20:24:43
+2025-05-25 20:24:45 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-25 20:24:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.40 
+2025-05-25 20:24:46 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 20:24:46 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 20:24:46 [INFO] Cycle started - 20:24:43
+2025-05-25 20:24:46 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.10 
+2025-05-25 20:24:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.30 
+2025-05-25 20:24:47 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 20:24:47 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 20:24:47 [INFO] Cycle started - 20:24:43
+2025-05-25 20:24:47 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 20:24:47 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 20:24:44 [INFO] DB 저장 성공 - t0102001
+2025-05-25 20:24:47 [INFO] LocalQueElec size 2
+2025-05-25 20:24:47 [INFO] Target Table : t0188001
+2025-05-25 20:24:47 [INFO] Target Table : t0188002
+2025-05-25 20:24:47 [INFO] DB 저장 성공 - t0188001
+2025-05-25 20:24:47 [INFO] DB 저장 성공 - t0188002
+2025-05-25 20:24:47 [INFO] DB 저장 성공 - t0102002
+2025-05-25 20:24:47 [INFO] LocalQueTemp size 0
+2025-05-25 20:24:47 [INFO] LocalQueFlow size 0
+2025-05-25 20:24:47 [INFO] LocalQueElec size 1
+2025-05-25 20:24:48 [INFO] DB 저장 성공 - t0102003
+2025-05-25 20:24:48 [INFO] LocalQueElec size 0
+2025-05-25 20:26:43 [INFO] Cycle started - 20:26:43
+2025-05-25 20:26:43 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 20:26:46 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:26:48 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:26:48 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 20:26:50 [ERROR] 히트펌프 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:26:53 [ERROR] 히트펌프 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:26:53 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 20:26:55 [ERROR] 열풍기 (192.168.0.157) Connect failed [1/2] - Connect timed out.
+2025-05-25 20:26:58 [ERROR] 열풍기 (192.168.0.157) Connect failed [2/2] - Connect timed out.
+2025-05-25 20:26:58 [INFO] [192.168.0.157][ID=33] Info.IsAvailable := False
+2025-05-25 20:26:58 [INFO] Cycle started - 20:26:43
+2025-05-25 20:27:00 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:03 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:03 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 20:27:05 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:08 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:08 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:27:10 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:12 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:12 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:27:12 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 20:27:12 [INFO] Cycle started - 20:26:43
+2025-05-25 20:27:14 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:17 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:17 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 20:27:19 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:22 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:22 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:27:24 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:27 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:27 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:27:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 20:27:27 [INFO] Cycle started - 20:26:43
+2025-05-25 20:27:29 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:27:31 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:27:31 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 20:27:31 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 20:27:31 [INFO] Target Table : 
+2025-05-25 20:27:31 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:27:31 [INFO] Target Table : 
+2025-05-25 20:27:31 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:28:42 [INFO] 스레드 매니저 종료됨
+2025-05-25 20:57:05 [INFO] 스레드 매니저 시작됨
+2025-05-25 20:57:05 [INFO] Cycle started - 20:57:05
+2025-05-25 20:57:07 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:10 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:10 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 20:57:12 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:15 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:15 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 20:57:17 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:20 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:20 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 20:57:20 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 20:57:20 [INFO] Cycle started - 20:57:05
+2025-05-25 20:57:22 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:24 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:24 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 20:57:27 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:29 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:29 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 20:57:31 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:34 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:34 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 20:57:34 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 20:57:34 [INFO] Cycle started - 20:57:05
+2025-05-25 20:57:36 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 20:57:39 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 20:57:39 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 20:57:39 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 20:57:39 [INFO] Target Table : 
+2025-05-25 20:57:39 [INFO] Target Table : 
+2025-05-25 20:57:39 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:57:39 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 20:58:42 [INFO] 스레드 매니저 종료됨
+2025-05-25 21:35:49 [INFO] Start Data Gathering Process..
+2025-05-25 21:36:10 [INFO] 스레드 매니저 시작됨
+2025-05-25 21:36:10 [INFO] Cycle started - 21:36:10
+2025-05-25 21:36:12 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:36:15 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:36:15 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 21:36:17 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:36:19 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:36:19 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:36:19 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:36:20 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:36:20 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:36:20 [INFO] Cycle started - 21:36:10
+2025-05-25 21:36:20 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.20 
+2025-05-25 21:36:20 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.30 
+2025-05-25 21:36:21 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:36:21 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:36:21 [INFO] Cycle started - 21:36:10
+2025-05-25 21:36:21 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.80 
+2025-05-25 21:36:21 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-25 21:36:21 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:36:21 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:36:22 [INFO] Cycle started - 21:36:10
+2025-05-25 21:36:22 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:36:22 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:36:19 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:36:22 [INFO] LocalQueElec size 1
+2025-05-25 21:36:22 [INFO] Target Table : t0188001
+2025-05-25 21:36:22 [INFO] Target Table : t0188002
+2025-05-25 21:36:22 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:36:22 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:36:22 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:36:22 [INFO] LocalQueTemp size 0
+2025-05-25 21:36:22 [INFO] LocalQueFlow size 0
+2025-05-25 21:36:22 [INFO] LocalQueElec size 0
+2025-05-25 21:37:02 [INFO] 스레드 매니저 종료됨
+2025-05-25 21:37:09 [INFO] Start Data Gathering Process..
+2025-05-25 21:37:23 [INFO] 스레드 매니저 시작됨
+2025-05-25 21:37:23 [INFO] Cycle started - 21:37:23
+2025-05-25 21:37:25 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:28 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:28 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 21:37:30 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:33 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:33 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 21:37:35 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:37 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:37 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 21:37:37 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:37:37 [INFO] Cycle started - 21:37:23
+2025-05-25 21:37:40 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:42 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:42 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 21:37:44 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:47 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:47 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 21:37:49 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:52 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:52 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 21:37:52 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 21:37:52 [INFO] Cycle started - 21:37:23
+2025-05-25 21:37:54 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:37:56 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:37:56 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 21:37:59 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:38:01 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:38:01 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 21:38:03 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:38:06 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:38:06 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 21:38:06 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 21:38:06 [INFO] Cycle started - 21:37:23
+2025-05-25 21:38:08 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:38:11 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:38:11 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 21:38:11 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 21:38:11 [INFO] Target Table : 
+2025-05-25 21:38:11 [INFO] Target Table : 
+2025-05-25 21:38:11 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:38:11 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:39:23 [INFO] Cycle started - 21:39:23
+2025-05-25 21:39:23 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:39:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:39:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:39:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:39:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:39:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:39:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:39:25 [INFO] Cycle started - 21:39:23
+2025-05-25 21:39:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.30 
+2025-05-25 21:39:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.40 
+2025-05-25 21:39:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:39:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:39:26 [INFO] Cycle started - 21:39:23
+2025-05-25 21:39:26 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.90 
+2025-05-25 21:39:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.10 
+2025-05-25 21:39:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:39:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:39:27 [INFO] Cycle started - 21:39:23
+2025-05-25 21:39:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:39:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:39:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:39:27 [INFO] LocalQueElec size 2
+2025-05-25 21:39:27 [INFO] Target Table : t0188001
+2025-05-25 21:39:27 [INFO] Target Table : t0188002
+2025-05-25 21:39:27 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:39:27 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:39:27 [INFO] LocalQueTemp size 0
+2025-05-25 21:39:27 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:39:27 [INFO] LocalQueFlow size 0
+2025-05-25 21:39:27 [INFO] LocalQueElec size 1
+2025-05-25 21:39:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:39:28 [INFO] LocalQueElec size 0
+2025-05-25 21:41:23 [INFO] Cycle started - 21:41:23
+2025-05-25 21:41:23 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:41:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:41:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:41:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:41:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:41:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:41:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:41:25 [INFO] Cycle started - 21:41:23
+2025-05-25 21:41:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.30 
+2025-05-25 21:41:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.30 
+2025-05-25 21:41:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:41:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:41:26 [INFO] Cycle started - 21:41:23
+2025-05-25 21:41:26 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.70 
+2025-05-25 21:41:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-25 21:41:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:41:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:41:27 [INFO] Cycle started - 21:41:23
+2025-05-25 21:41:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:41:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:41:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:41:27 [INFO] LocalQueElec size 2
+2025-05-25 21:41:27 [INFO] Target Table : t0188002
+2025-05-25 21:41:27 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:41:27 [INFO] LocalQueFlow size 0
+2025-05-25 21:41:27 [INFO] Target Table : t0188001
+2025-05-25 21:41:27 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:41:27 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:41:27 [INFO] LocalQueTemp size 0
+2025-05-25 21:41:27 [INFO] LocalQueElec size 1
+2025-05-25 21:41:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:41:28 [INFO] LocalQueElec size 0
+2025-05-25 21:43:23 [INFO] Cycle started - 21:43:23
+2025-05-25 21:43:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:43:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:43:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:43:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:43:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:43:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:43:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:43:25 [INFO] Cycle started - 21:43:23
+2025-05-25 21:43:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.20 
+2025-05-25 21:43:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.30 
+2025-05-25 21:43:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:43:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:43:26 [INFO] Cycle started - 21:43:23
+2025-05-25 21:43:26 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.70 
+2025-05-25 21:43:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-25 21:43:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:43:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:43:27 [INFO] Cycle started - 21:43:23
+2025-05-25 21:43:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:43:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:43:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:43:27 [INFO] Target Table : t0188001
+2025-05-25 21:43:27 [INFO] LocalQueElec size 2
+2025-05-25 21:43:27 [INFO] Target Table : t0188002
+2025-05-25 21:43:27 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:43:27 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:43:27 [INFO] LocalQueTemp size 0
+2025-05-25 21:43:27 [INFO] LocalQueFlow size 0
+2025-05-25 21:43:27 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:43:28 [INFO] LocalQueElec size 1
+2025-05-25 21:43:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:43:28 [INFO] LocalQueElec size 0
+2025-05-25 21:45:23 [INFO] Cycle started - 21:45:23
+2025-05-25 21:45:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:45:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:45:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:45:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:45:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:45:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:45:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:45:25 [INFO] Cycle started - 21:45:23
+2025-05-25 21:45:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.20 
+2025-05-25 21:45:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.30 
+2025-05-25 21:45:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:45:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:45:26 [INFO] Cycle started - 21:45:23
+2025-05-25 21:45:27 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.70 
+2025-05-25 21:45:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-25 21:45:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:45:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:45:27 [INFO] Cycle started - 21:45:23
+2025-05-25 21:45:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:45:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:45:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:45:27 [INFO] Target Table : t0188002
+2025-05-25 21:45:27 [INFO] LocalQueElec size 2
+2025-05-25 21:45:27 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:45:27 [INFO] LocalQueFlow size 0
+2025-05-25 21:45:27 [INFO] Target Table : t0188001
+2025-05-25 21:45:27 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:45:28 [INFO] LocalQueTemp size 0
+2025-05-25 21:45:28 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:45:28 [INFO] LocalQueElec size 1
+2025-05-25 21:45:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:45:28 [INFO] LocalQueElec size 0
+2025-05-25 21:47:24 [INFO] Cycle started - 21:47:24
+2025-05-25 21:47:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:47:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:47:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:47:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:47:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:47:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:47:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:47:25 [INFO] Cycle started - 21:47:24
+2025-05-25 21:47:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.30 
+2025-05-25 21:47:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.20 
+2025-05-25 21:47:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:47:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:47:26 [INFO] Cycle started - 21:47:24
+2025-05-25 21:47:27 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.80 
+2025-05-25 21:47:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.90 
+2025-05-25 21:47:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:47:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:47:27 [INFO] Cycle started - 21:47:24
+2025-05-25 21:47:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:47:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:47:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:47:28 [INFO] LocalQueElec size 2
+2025-05-25 21:47:28 [INFO] Target Table : t0188001
+2025-05-25 21:47:28 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:47:28 [INFO] Target Table : t0188002
+2025-05-25 21:47:28 [INFO] LocalQueTemp size 0
+2025-05-25 21:47:28 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:47:28 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:47:28 [INFO] LocalQueFlow size 0
+2025-05-25 21:47:28 [INFO] LocalQueElec size 1
+2025-05-25 21:47:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:47:28 [INFO] LocalQueElec size 0
+2025-05-25 21:49:24 [INFO] Cycle started - 21:49:24
+2025-05-25 21:49:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:49:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:49:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:49:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:49:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:49:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:49:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:49:26 [INFO] Cycle started - 21:49:24
+2025-05-25 21:49:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.30 
+2025-05-25 21:49:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.10 
+2025-05-25 21:49:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:49:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:49:26 [INFO] Cycle started - 21:49:24
+2025-05-25 21:49:27 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.90 
+2025-05-25 21:49:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.90 
+2025-05-25 21:49:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:49:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:49:27 [INFO] Cycle started - 21:49:24
+2025-05-25 21:49:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:49:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:49:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:49:27 [INFO] LocalQueElec size 2
+2025-05-25 21:49:27 [INFO] Target Table : t0188001
+2025-05-25 21:49:28 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:49:28 [INFO] Target Table : t0188002
+2025-05-25 21:49:28 [INFO] LocalQueTemp size 0
+2025-05-25 21:49:28 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:49:28 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:49:28 [INFO] LocalQueFlow size 0
+2025-05-25 21:49:28 [INFO] LocalQueElec size 1
+2025-05-25 21:49:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:49:28 [INFO] LocalQueElec size 0
+2025-05-25 21:51:24 [INFO] Cycle started - 21:51:24
+2025-05-25 21:51:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 21:51:24 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 21:51:24 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 21:51:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 21:51:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 21:51:25 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 21:51:25 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:51:26 [INFO] Cycle started - 21:51:24
+2025-05-25 21:51:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.30 
+2025-05-25 21:51:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.10 
+2025-05-25 21:51:26 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 21:51:26 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 21:51:26 [INFO] Cycle started - 21:51:24
+2025-05-25 21:51:27 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.80 
+2025-05-25 21:51:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.80 
+2025-05-25 21:51:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 21:51:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 21:51:27 [INFO] Cycle started - 21:51:24
+2025-05-25 21:51:27 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 21:51:27 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 21:51:24 [INFO] DB 저장 성공 - t0102001
+2025-05-25 21:51:28 [INFO] LocalQueElec size 2
+2025-05-25 21:51:28 [INFO] Target Table : t0188002
+2025-05-25 21:51:28 [INFO] DB 저장 성공 - t0188002
+2025-05-25 21:51:28 [INFO] Target Table : t0188001
+2025-05-25 21:51:28 [INFO] LocalQueFlow size 0
+2025-05-25 21:51:28 [INFO] DB 저장 성공 - t0102002
+2025-05-25 21:51:28 [INFO] DB 저장 성공 - t0188001
+2025-05-25 21:51:28 [INFO] LocalQueElec size 1
+2025-05-25 21:51:28 [INFO] LocalQueTemp size 0
+2025-05-25 21:51:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 21:51:28 [INFO] LocalQueElec size 0
+2025-05-25 21:53:24 [INFO] Cycle started - 21:53:24
+2025-05-25 21:53:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:28 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:28 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 21:53:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:33 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:33 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 21:53:35 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 21:53:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:53:38 [INFO] Cycle started - 21:53:24
+2025-05-25 21:53:40 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 21:53:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 21:53:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 21:53:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 21:53:53 [INFO] Cycle started - 21:53:24
+2025-05-25 21:53:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:53:58 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:53:58 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 21:54:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:54:02 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:54:02 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 21:54:05 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:54:07 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:54:07 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 21:54:07 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 21:54:07 [INFO] Cycle started - 21:53:24
+2025-05-25 21:54:10 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:54:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:54:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 21:54:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 21:54:12 [INFO] Target Table : 
+2025-05-25 21:54:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:54:12 [INFO] Target Table : 
+2025-05-25 21:54:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:55:24 [INFO] Cycle started - 21:55:24
+2025-05-25 21:55:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:28 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:28 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 21:55:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:33 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:33 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 21:55:36 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 21:55:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:55:38 [INFO] Cycle started - 21:55:24
+2025-05-25 21:55:40 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 21:55:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 21:55:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 21:55:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 21:55:53 [INFO] Cycle started - 21:55:24
+2025-05-25 21:55:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:55:58 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:55:58 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 21:56:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:56:02 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:56:02 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 21:56:05 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:56:07 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:56:07 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 21:56:07 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 21:56:07 [INFO] Cycle started - 21:55:24
+2025-05-25 21:56:09 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:56:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:56:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 21:56:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 21:56:12 [INFO] Target Table : 
+2025-05-25 21:56:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:56:12 [INFO] Target Table : 
+2025-05-25 21:56:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:57:24 [INFO] Cycle started - 21:57:24
+2025-05-25 21:57:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:28 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:28 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 21:57:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:33 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:33 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 21:57:35 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 21:57:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:57:38 [INFO] Cycle started - 21:57:24
+2025-05-25 21:57:40 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 21:57:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 21:57:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 21:57:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 21:57:53 [INFO] Cycle started - 21:57:24
+2025-05-25 21:57:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:57:57 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:57:57 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 21:58:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:58:02 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:58:02 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 21:58:04 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:58:07 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:58:07 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 21:58:07 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 21:58:07 [INFO] Cycle started - 21:57:24
+2025-05-25 21:58:09 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:58:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:58:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 21:58:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 21:58:12 [INFO] Target Table : 
+2025-05-25 21:58:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:58:12 [INFO] Target Table : 
+2025-05-25 21:58:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 21:59:24 [INFO] Cycle started - 21:59:24
+2025-05-25 21:59:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:29 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:29 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 21:59:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:33 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:33 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 21:59:36 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 21:59:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 21:59:38 [INFO] Cycle started - 21:59:24
+2025-05-25 21:59:40 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 21:59:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 21:59:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 21:59:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 21:59:53 [INFO] Cycle started - 21:59:24
+2025-05-25 21:59:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 21:59:58 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 21:59:58 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 22:00:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:00:03 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:00:03 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 22:00:05 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:00:07 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:00:07 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 22:00:07 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 22:00:07 [INFO] Cycle started - 21:59:24
+2025-05-25 22:00:10 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:00:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:00:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 22:00:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 22:00:12 [INFO] Target Table : 
+2025-05-25 22:00:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:00:12 [INFO] Target Table : 
+2025-05-25 22:00:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:01:24 [INFO] Cycle started - 22:01:24
+2025-05-25 22:01:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:29 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:29 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 22:01:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:33 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:33 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 22:01:36 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 22:01:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 22:01:38 [INFO] Cycle started - 22:01:24
+2025-05-25 22:01:40 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 22:01:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 22:01:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 22:01:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 22:01:53 [INFO] Cycle started - 22:01:24
+2025-05-25 22:01:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:01:58 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:01:58 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 22:02:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:02:03 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:02:03 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 22:02:05 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:02:07 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:02:07 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 22:02:07 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 22:02:07 [INFO] Cycle started - 22:01:24
+2025-05-25 22:02:10 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:02:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:02:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 22:02:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 22:02:12 [INFO] Target Table : 
+2025-05-25 22:02:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:02:12 [INFO] Target Table : 
+2025-05-25 22:02:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:03:24 [INFO] Cycle started - 22:03:24
+2025-05-25 22:03:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:29 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:29 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 22:03:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:34 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:34 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 22:03:36 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 22:03:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 22:03:38 [INFO] Cycle started - 22:03:24
+2025-05-25 22:03:41 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 22:03:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 22:03:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 22:03:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 22:03:53 [INFO] Cycle started - 22:03:24
+2025-05-25 22:03:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:03:58 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:03:58 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 22:04:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:04:03 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:04:03 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 22:04:05 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:04:08 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:04:08 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 22:04:08 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 22:04:08 [INFO] Cycle started - 22:03:24
+2025-05-25 22:04:10 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:04:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:04:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 22:04:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 22:04:12 [INFO] Target Table : 
+2025-05-25 22:04:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:04:13 [INFO] Target Table : 
+2025-05-25 22:04:13 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:05:24 [INFO] Cycle started - 22:05:24
+2025-05-25 22:05:26 [ERROR] Sensor [전체전력] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:29 [ERROR] Sensor [전체전력] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:29 [ERROR] Sensor [전체전력] connection failed after retries
+2025-05-25 22:05:31 [ERROR] Sensor [히트펌프] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:34 [ERROR] Sensor [히트펌프] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:34 [ERROR] Sensor [히트펌프] connection failed after retries
+2025-05-25 22:05:36 [ERROR] Sensor [열풍기] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:38 [ERROR] Sensor [열풍기] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:38 [ERROR] Sensor [열풍기] connection failed after retries
+2025-05-25 22:05:38 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 22:05:38 [INFO] Cycle started - 22:05:24
+2025-05-25 22:05:41 [ERROR] Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:43 [ERROR] Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:43 [ERROR] Sensor [온도센서3] connection failed after retries
+2025-05-25 22:05:45 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:48 [ERROR] Sensor [온도센서4] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:48 [ERROR] Sensor [온도센서4] connection failed after retries
+2025-05-25 22:05:50 [ERROR] Sensor [유량센서2] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:53 [ERROR] Sensor [유량센서2] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:53 [ERROR] Sensor [유량센서2] connection failed after retries
+2025-05-25 22:05:53 [INFO] [192.168.0.152][ID=11] Info.IsAvailable := False
+2025-05-25 22:05:53 [INFO] Cycle started - 22:05:24
+2025-05-25 22:05:55 [ERROR] Sensor [온도센서5] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:05:58 [ERROR] Sensor [온도센서5] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:05:58 [ERROR] Sensor [온도센서5] connection failed after retries
+2025-05-25 22:06:00 [ERROR] Sensor [온도센서6] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:06:03 [ERROR] Sensor [온도센서6] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:06:03 [ERROR] Sensor [온도센서6] connection failed after retries
+2025-05-25 22:06:05 [ERROR] Sensor [유량센서3] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:06:07 [ERROR] Sensor [유량센서3] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:06:07 [ERROR] Sensor [유량센서3] connection failed after retries
+2025-05-25 22:06:07 [INFO] [192.168.0.153][ID=11] Info.IsAvailable := False
+2025-05-25 22:06:07 [INFO] Cycle started - 22:05:24
+2025-05-25 22:06:09 [ERROR] Sensor [EC/PH센서] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:06:12 [ERROR] Sensor [EC/PH센서] Connect failed [2/2] - Connect timed out.
+2025-05-25 22:06:12 [ERROR] Sensor [EC/PH센서] connection failed after retries
+2025-05-25 22:06:12 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := False
+2025-05-25 22:06:12 [INFO] Target Table : 
+2025-05-25 22:06:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:06:12 [INFO] Target Table : 
+2025-05-25 22:06:12 [ERROR] Data Tablename is blank, Data saving process fault!!
+2025-05-25 22:07:24 [INFO] Cycle started - 22:07:24
+2025-05-25 22:07:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 22:07:25 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 22:07:25 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 22:07:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 22:07:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 22:07:26 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 22:07:26 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 22:07:26 [INFO] Cycle started - 22:07:24
+2025-05-25 22:07:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-25 22:07:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.70 
+2025-05-25 22:07:27 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 22:07:27 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 22:07:27 [INFO] Cycle started - 22:07:24
+2025-05-25 22:07:27 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.80 
+2025-05-25 22:07:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.30 
+2025-05-25 22:07:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 22:07:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 22:07:27 [INFO] Cycle started - 22:07:24
+2025-05-25 22:07:28 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 22:07:28 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 22:07:25 [INFO] DB 저장 성공 - t0102001
+2025-05-25 22:07:28 [INFO] LocalQueElec size 2
+2025-05-25 22:07:28 [INFO] Target Table : t0188001
+2025-05-25 22:07:28 [INFO] DB 저장 성공 - t0188001
+2025-05-25 22:07:28 [INFO] Target Table : t0188002
+2025-05-25 22:07:28 [INFO] LocalQueTemp size 0
+2025-05-25 22:07:28 [INFO] DB 저장 성공 - t0188002
+2025-05-25 22:07:28 [INFO] LocalQueFlow size 0
+2025-05-25 22:07:28 [INFO] DB 저장 성공 - t0102002
+2025-05-25 22:07:28 [INFO] LocalQueElec size 1
+2025-05-25 22:07:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 22:07:28 [INFO] LocalQueElec size 0
+2025-05-25 22:09:24 [INFO] Cycle started - 22:09:24
+2025-05-25 22:09:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 22:09:25 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 22:09:25 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 22:09:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 22:09:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 22:09:26 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 22:09:26 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 22:09:26 [INFO] Cycle started - 22:09:24
+2025-05-25 22:09:28 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 1)
+2025-05-25 22:09:30 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 2)
+2025-05-25 22:09:33 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 1)
+2025-05-25 22:09:35 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 2)
+2025-05-25 22:09:38 [ERROR] Sensor [온도센서4] Connect failed [1/2] - Connect timed out.
+2025-05-25 22:09:40 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.60 
+2025-05-25 22:09:40 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 22:09:40 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 22:09:40 [INFO] Cycle started - 22:09:24
+2025-05-25 22:09:40 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.80 
+2025-05-25 22:09:41 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.20 
+2025-05-25 22:09:41 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 22:09:41 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 22:09:41 [INFO] Cycle started - 22:09:24
+2025-05-25 22:09:41 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 22:09:41 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 22:09:25 [INFO] DB 저장 성공 - t0102001
+2025-05-25 22:09:41 [INFO] Target Table : t0188002
+2025-05-25 22:09:41 [INFO] LocalQueElec size 2
+2025-05-25 22:09:41 [INFO] DB 저장 성공 - t0188002
+2025-05-25 22:09:41 [INFO] LocalQueFlow size 0
+2025-05-25 22:09:41 [INFO] Target Table : t0188001
+2025-05-25 22:09:41 [INFO] DB 저장 성공 - t0188001
+2025-05-25 22:09:41 [INFO] LocalQueTemp size 0
+2025-05-25 22:09:41 [INFO] DB 저장 성공 - t0102002
+2025-05-25 22:09:41 [INFO] LocalQueElec size 1
+2025-05-25 22:09:42 [INFO] DB 저장 성공 - t0102003
+2025-05-25 22:09:42 [INFO] LocalQueElec size 0
+2025-05-25 22:11:24 [INFO] Cycle started - 22:11:24
+2025-05-25 22:11:24 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-25 22:11:25 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-25 22:11:25 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-25 22:11:25 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-25 22:11:25 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-25 22:11:26 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-25 22:11:26 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-25 22:11:26 [INFO] Cycle started - 22:11:24
+2025-05-25 22:11:26 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-25 22:11:26 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.50 
+2025-05-25 22:11:27 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-25 22:11:27 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-25 22:11:27 [INFO] Cycle started - 22:11:24
+2025-05-25 22:11:27 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.80 
+2025-05-25 22:11:27 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 23.20 
+2025-05-25 22:11:27 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-25 22:11:27 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-25 22:11:27 [INFO] Cycle started - 22:11:24
+2025-05-25 22:11:28 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-25 22:11:28 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-25 22:11:25 [INFO] DB 저장 성공 - t0102001
+2025-05-25 22:11:28 [INFO] LocalQueElec size 2
+2025-05-25 22:11:28 [INFO] Target Table : t0188001
+2025-05-25 22:11:28 [INFO] DB 저장 성공 - t0188001
+2025-05-25 22:11:28 [INFO] LocalQueTemp size 0
+2025-05-25 22:11:28 [INFO] Target Table : t0188002
+2025-05-25 22:11:28 [INFO] DB 저장 성공 - t0188002
+2025-05-25 22:11:28 [INFO] LocalQueFlow size 0
+2025-05-25 22:11:28 [INFO] DB 저장 성공 - t0102002
+2025-05-25 22:11:28 [INFO] LocalQueElec size 1
+2025-05-25 22:11:28 [INFO] DB 저장 성공 - t0102003
+2025-05-25 22:11:28 [INFO] LocalQueElec size 0
+2025-05-25 22:12:09 [INFO] 스레드 매니저 종료됨
+2025-05-25 22:12:36 [INFO] Start Data Gathering Process..

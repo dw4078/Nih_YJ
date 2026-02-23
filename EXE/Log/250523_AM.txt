@@ -1,0 +1,772 @@
+﻿2025-05-23 07:39:25 [INFO] Start Data Gathering Process..
+2025-05-23 07:41:38 [INFO] Start Data Gathering Process..
+2025-05-23 07:41:41 [INFO] 스레드 매니저 시작됨
+2025-05-23 07:41:41 [INFO] Cycle started - 07:41:41
+2025-05-23 07:41:41 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 07:41:42 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 07:41:42 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 07:41:42 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 07:41:42 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 07:41:43 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 07:41:43 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 07:41:43 [INFO] Cycle started - 07:41:41
+2025-05-23 07:41:43 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 07:41:43 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 22.60 
+2025-05-23 07:41:44 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 07:41:44 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.40 
+2025-05-23 07:41:44 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 07:41:44 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 07:41:44 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 07:41:44 수집 스킵됨: IP=192.168.0.153, IsAvailable=False, RetryCount=-1
+2025-05-23 07:42:28 [INFO] TempWorker not created.
+2025-05-23 07:43:19 [INFO] Start Data Gathering Process..
+2025-05-23 07:43:22 [INFO] 스레드 매니저 시작됨
+2025-05-23 07:43:22 [INFO] Cycle started - 07:43:22
+2025-05-23 07:43:22 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 07:43:23 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 07:43:23 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 07:43:24 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 07:43:24 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 07:43:24 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 07:43:24 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 07:43:24 [INFO] Cycle started - 07:43:22
+2025-05-23 07:43:24 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 07:43:25 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 22.70 
+2025-05-23 07:43:25 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 07:43:25 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.50 
+2025-05-23 07:43:25 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 07:43:25 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 07:43:25 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 07:43:25 [INFO] Cycle started - 07:43:22
+2025-05-23 07:43:25 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 07:43:26 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.50 
+2025-05-23 07:43:26 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 07:43:26 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.10 
+2025-05-23 07:43:26 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 07:43:26 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 07:43:26 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 07:44:22 [INFO] Cycle started - 07:44:22
+2025-05-23 07:44:22 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 07:44:23 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 07:44:23 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 07:44:24 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 07:44:24 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 07:44:24 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 07:44:24 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 07:44:24 [INFO] Cycle started - 07:44:22
+2025-05-23 07:44:25 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 07:44:25 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 22.80 
+2025-05-23 07:44:25 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 07:44:25 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.40 
+2025-05-23 07:44:25 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 07:44:25 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 07:44:25 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 07:44:25 [INFO] Cycle started - 07:44:22
+2025-05-23 07:44:26 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 07:44:26 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 21.60 
+2025-05-23 07:44:26 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 07:44:26 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.10 
+2025-05-23 07:44:26 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 07:44:26 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 07:44:26 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 07:44:51 [INFO] 스레드 매니저 종료됨
+2025-05-23 08:21:20 [INFO] Start Data Gathering Process..
+2025-05-23 08:21:24 [INFO] EcPhWorker created successfully.
+2025-05-23 08:21:27 [INFO] Cycle started - 08:21:27
+2025-05-23 08:21:27 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:21:32 [ERROR] 온도센서3 (192.168.0.152): Read timed out. (Retry 1)
+2025-05-23 08:22:32 [INFO] Start Data Gathering Process..
+2025-05-23 08:22:36 [INFO] EcPhWorker created successfully.
+2025-05-23 08:22:37 [INFO] Cycle started - 08:22:37
+2025-05-23 08:23:57 [INFO] Start Data Gathering Process..
+2025-05-23 08:24:00 [INFO] EcPhWorker created successfully.
+2025-05-23 08:24:02 [INFO] Cycle started - 08:24:02
+2025-05-23 08:24:10 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:24:35 [INFO] Start Data Gathering Process..
+2025-05-23 08:24:38 [INFO] EcPhWorker created successfully.
+2025-05-23 08:24:39 [INFO] Cycle started - 08:24:39
+2025-05-23 08:25:11 [INFO] Start Data Gathering Process..
+2025-05-23 08:25:15 [INFO] EcPhWorker created successfully.
+2025-05-23 08:25:16 [INFO] Cycle started - 08:25:16
+2025-05-23 08:25:38 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:26:38 [ERROR] EcPhWorker Start Error - Format '%s Data1 Read Success >> Ec: %d' invalid or incompatible with argument
+2025-05-23 08:26:57 [INFO] Start Data Gathering Process..
+2025-05-23 08:27:01 [INFO] EcPhWorker created successfully.
+2025-05-23 08:27:02 [INFO] Cycle started - 08:27:02
+2025-05-23 08:27:05 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:27:06 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:27:06 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:27:06 [INFO] EcPhWorker initial cycle triggered.
+2025-05-23 08:27:06 [INFO] EcPhWorker cycle started.
+2025-05-23 08:27:31 [INFO] EcPhWorker stopped and freed.
+2025-05-23 08:35:39 [INFO] Start Data Gathering Process..
+2025-05-23 08:35:44 [INFO] 스레드 매니저 시작됨
+2025-05-23 08:35:44 [INFO] Cycle started - 08:35:44
+2025-05-23 08:35:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:35:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:35:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:35:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:35:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:35:45 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:35:45 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:35:45 [INFO] Cycle started - 08:35:44
+2025-05-23 08:35:46 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:35:46 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-23 08:35:46 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:35:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:35:46 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:35:46 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:35:46 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:35:46 [INFO] Cycle started - 08:35:44
+2025-05-23 08:35:47 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:35:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:35:47 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:35:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:35:47 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:35:47 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:35:47 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:35:47 [INFO] Cycle started - 08:35:44
+2025-05-23 08:35:48 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:35:48 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:35:48 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:36:44 [INFO] Cycle started - 08:36:44
+2025-05-23 08:36:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:36:46 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-23 08:36:48 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-23 08:36:51 [ERROR] 전체전력 (192.168.0.157) Connect failed [3/3] - Connect timed out.
+2025-05-23 08:36:51 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:36:52 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:36:52 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:36:53 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:36:53 [INFO] [192.168.0.157][ID=32] Info.IsAvailable := True
+2025-05-23 08:36:53 [INFO] Cycle started - 08:36:44
+2025-05-23 08:36:53 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:36:53 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-23 08:36:54 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:36:54 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:36:54 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:36:54 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:36:54 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:36:54 [INFO] Cycle started - 08:36:44
+2025-05-23 08:36:54 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:36:54 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:36:54 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:36:55 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:36:55 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:36:55 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:36:55 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:36:55 [INFO] Cycle started - 08:36:44
+2025-05-23 08:36:55 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:36:55 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:36:55 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:37:44 [INFO] Cycle started - 08:37:44
+2025-05-23 08:37:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=1]
+2025-05-23 08:37:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:37:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:37:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:37:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:37:46 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:37:46 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:37:46 [INFO] Cycle started - 08:37:44
+2025-05-23 08:37:46 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:37:46 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-23 08:37:46 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:37:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:37:46 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:37:46 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:37:46 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:37:46 [INFO] Cycle started - 08:37:44
+2025-05-23 08:37:47 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:37:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:37:47 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:37:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:37:47 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:37:47 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:37:47 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:37:47 [INFO] Cycle started - 08:37:44
+2025-05-23 08:37:48 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:37:48 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:37:48 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:38:44 [INFO] Cycle started - 08:38:44
+2025-05-23 08:38:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:38:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:38:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:38:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:38:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:38:46 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:38:46 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:38:46 [INFO] Cycle started - 08:38:44
+2025-05-23 08:38:46 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:38:46 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-23 08:38:46 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:38:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:38:46 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:38:47 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:38:47 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:38:47 [INFO] Cycle started - 08:38:44
+2025-05-23 08:38:47 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:38:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.40 
+2025-05-23 08:38:47 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:38:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:38:47 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:38:47 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:38:47 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:38:48 [INFO] Cycle started - 08:38:44
+2025-05-23 08:38:48 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:38:48 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:38:48 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:39:44 [INFO] Cycle started - 08:39:44
+2025-05-23 08:39:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:39:46 [ERROR] 전체전력 (192.168.0.157) Connect failed [1/3] - Connect timed out.
+2025-05-23 08:39:48 [ERROR] 전체전력 (192.168.0.157) Connect failed [2/3] - Connect timed out.
+2025-05-23 08:39:50 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:39:50 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:39:50 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:39:50 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:39:51 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:39:51 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:39:51 [INFO] Cycle started - 08:39:44
+2025-05-23 08:39:51 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:39:51 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-23 08:39:51 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:39:51 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:39:52 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:39:52 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:39:52 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:39:52 [INFO] Cycle started - 08:39:44
+2025-05-23 08:39:52 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:39:52 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.40 
+2025-05-23 08:39:52 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:39:52 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:39:53 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:39:53 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:39:53 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:39:53 [INFO] Cycle started - 08:39:44
+2025-05-23 08:39:53 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:39:53 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:39:53 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:40:44 [INFO] Cycle started - 08:40:44
+2025-05-23 08:40:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:40:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:40:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:40:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:40:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:40:46 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:40:46 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:40:46 [INFO] Cycle started - 08:40:44
+2025-05-23 08:40:46 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:40:46 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.60 
+2025-05-23 08:40:46 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:40:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:40:46 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:40:47 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:40:47 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:40:47 [INFO] Cycle started - 08:40:44
+2025-05-23 08:40:47 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:40:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:40:47 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:40:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:40:47 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:40:47 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:40:47 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:40:48 [INFO] Cycle started - 08:40:44
+2025-05-23 08:40:48 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:40:48 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:40:48 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:41:44 [INFO] Cycle started - 08:41:44
+2025-05-23 08:41:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:41:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:41:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:41:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:41:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:41:46 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:41:46 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:41:46 [INFO] Cycle started - 08:41:44
+2025-05-23 08:41:46 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:41:46 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.60 
+2025-05-23 08:41:46 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:41:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:41:46 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:41:47 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:41:47 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:41:47 [INFO] Cycle started - 08:41:44
+2025-05-23 08:41:47 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:41:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.40 
+2025-05-23 08:41:47 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:41:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:41:47 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:41:48 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:41:48 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:41:48 [INFO] Cycle started - 08:41:44
+2025-05-23 08:41:48 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:41:48 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:41:48 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:42:44 [INFO] Cycle started - 08:42:44
+2025-05-23 08:42:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:42:45 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:42:45 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:42:46 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:42:46 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:42:47 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:42:47 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:42:47 [INFO] Cycle started - 08:42:44
+2025-05-23 08:42:47 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:42:47 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.60 
+2025-05-23 08:42:47 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:42:47 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:42:47 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:42:48 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:42:48 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:42:48 [INFO] Cycle started - 08:42:44
+2025-05-23 08:42:48 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:42:48 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.40 
+2025-05-23 08:42:48 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:42:48 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:42:48 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:42:48 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:42:48 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:42:48 [INFO] Cycle started - 08:42:44
+2025-05-23 08:42:49 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:42:49 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:42:49 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 08:43:44 [INFO] Cycle started - 08:43:44
+2025-05-23 08:43:44 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 08:43:44 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 08:43:44 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 08:43:45 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 08:43:45 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 08:43:46 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 08:43:46 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 08:43:46 [INFO] Cycle started - 08:43:44
+2025-05-23 08:43:46 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 08:43:46 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 23.50 
+2025-05-23 08:43:46 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 08:43:46 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.70 
+2025-05-23 08:43:47 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 08:43:47 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 08:43:47 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 08:43:47 [INFO] Cycle started - 08:43:44
+2025-05-23 08:43:47 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 08:43:47 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.40 
+2025-05-23 08:43:47 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 08:43:47 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.30 
+2025-05-23 08:43:47 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 08:43:48 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 08:43:48 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 08:43:48 [INFO] Cycle started - 08:43:44
+2025-05-23 08:43:48 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 08:43:48 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 08:43:48 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 09:49:05 [INFO] Start Data Gathering Process..
+2025-05-23 09:49:11 [INFO] 스레드 매니저 시작됨
+2025-05-23 09:49:11 [INFO] Cycle started - 09:49:11
+2025-05-23 09:49:11 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 09:49:11 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 09:49:11 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 09:49:12 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 09:49:12 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 09:49:12 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 09:49:12 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 09:49:12 [INFO] Cycle started - 09:49:11
+2025-05-23 09:49:13 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 09:49:13 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.00 
+2025-05-23 09:49:13 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 09:49:13 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.90 
+2025-05-23 09:49:13 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 09:49:13 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 09:49:13 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 09:49:13 [INFO] Cycle started - 09:49:11
+2025-05-23 09:49:14 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 09:49:14 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.80 
+2025-05-23 09:49:14 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 09:49:14 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 09:49:14 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 09:49:14 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 09:49:14 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 09:49:14 [INFO] Cycle started - 09:49:11
+2025-05-23 09:49:16 [ERROR] Sensor [EC/PH센서] Connect failed [1/3] - Connect timed out.
+2025-05-23 09:49:17 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 09:49:19 [ERROR] EC/PH센서 (192.168.0.156): Read timed out. (Retry 1)
+2025-05-23 09:49:19 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 09:49:20 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 09:49:20 [INFO] LocalQueElec size 1
+2025-05-23 09:49:20 [INFO] LocalQueTemp size 1
+2025-05-23 09:49:20 [INFO] LocalQueFlow size 1
+2025-05-23 09:50:11 [INFO] Cycle started - 09:50:11
+2025-05-23 09:50:11 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 09:50:11 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 09:50:11 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 09:50:12 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 09:50:12 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 09:50:13 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 09:50:13 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 09:50:13 [INFO] Cycle started - 09:50:11
+2025-05-23 09:50:13 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 09:50:13 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.00 
+2025-05-23 09:50:13 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 09:50:13 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.90 
+2025-05-23 09:50:13 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 09:50:13 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 09:50:14 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 09:50:14 [INFO] Cycle started - 09:50:11
+2025-05-23 09:50:14 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 09:50:14 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.80 
+2025-05-23 09:50:14 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 09:50:14 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 09:50:14 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 09:50:14 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 09:50:14 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 09:50:14 [INFO] Cycle started - 09:50:11
+2025-05-23 09:50:15 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 09:50:15 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 09:50:15 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 09:50:15 [INFO] LocalQueElec size 1
+2025-05-23 09:50:15 [INFO] LocalQueTemp size 1
+2025-05-23 09:50:15 [INFO] LocalQueFlow size 1
+2025-05-23 09:50:42 [INFO] 스레드 매니저 종료됨
+2025-05-23 10:08:54 [INFO] Start Data Gathering Process..
+2025-05-23 10:08:58 [INFO] 스레드 매니저 시작됨
+2025-05-23 10:08:58 [INFO] Cycle started - 10:08:58
+2025-05-23 10:08:58 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:08:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:08:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:09:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:09:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:09:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:09:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:09:00 [INFO] Cycle started - 10:08:58
+2025-05-23 10:09:00 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:09:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.10 
+2025-05-23 10:09:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:09:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:09:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:09:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:09:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:09:01 [INFO] Cycle started - 10:08:58
+2025-05-23 10:09:01 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:09:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:09:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:09:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 10:09:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:09:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:09:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:09:02 [INFO] Cycle started - 10:08:58
+2025-05-23 10:09:02 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:09:02 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:09:02 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:09:03 [INFO] LocalQueElec size 3
+2025-05-23 10:09:03 [INFO] LocalQueTemp size 1
+2025-05-23 10:09:03 [INFO] LocalQueFlow size 1
+2025-05-23 10:09:58 [INFO] Cycle started - 10:09:58
+2025-05-23 10:09:58 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:09:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:09:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:10:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:10:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:10:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:10:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:10:00 [INFO] Cycle started - 10:09:58
+2025-05-23 10:10:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:10:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.10 
+2025-05-23 10:10:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:10:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.90 
+2025-05-23 10:10:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:10:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:10:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:10:01 [INFO] Cycle started - 10:09:58
+2025-05-23 10:10:01 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:10:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:10:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:10:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 10:10:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:10:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:10:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:10:02 [INFO] Cycle started - 10:09:58
+2025-05-23 10:10:02 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:10:02 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:10:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:10:03 [INFO] LocalQueElec size 6
+2025-05-23 10:10:03 [INFO] LocalQueTemp size 2
+2025-05-23 10:10:03 [INFO] LocalQueFlow size 2
+2025-05-23 10:10:58 [INFO] Cycle started - 10:10:58
+2025-05-23 10:10:58 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:10:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:10:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:11:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:11:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:11:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:11:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:11:00 [INFO] Cycle started - 10:10:58
+2025-05-23 10:11:02 [ERROR] Sensor [온도센서3] Connect failed [1/3] - Connect timed out.
+2025-05-23 10:11:05 [ERROR] Sensor [온도센서3] Connect failed [2/3] - Connect timed out.
+2025-05-23 10:11:06 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:11:07 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.10 
+2025-05-23 10:11:07 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:11:07 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.90 
+2025-05-23 10:11:07 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:11:07 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:11:07 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:11:07 [INFO] Cycle started - 10:10:58
+2025-05-23 10:11:08 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:11:08 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:11:08 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:11:08 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 10:11:08 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:11:08 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:11:08 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:11:08 [INFO] Cycle started - 10:10:58
+2025-05-23 10:11:08 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:11:09 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:11:09 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:11:09 [INFO] LocalQueElec size 9
+2025-05-23 10:11:09 [INFO] LocalQueTemp size 3
+2025-05-23 10:11:09 [INFO] LocalQueFlow size 3
+2025-05-23 10:11:58 [INFO] Cycle started - 10:11:58
+2025-05-23 10:11:58 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:11:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:11:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:12:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:12:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:12:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:12:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:12:00 [INFO] Cycle started - 10:11:58
+2025-05-23 10:12:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:12:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.10 
+2025-05-23 10:12:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:12:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:12:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:12:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:12:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:12:01 [INFO] Cycle started - 10:11:58
+2025-05-23 10:12:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:12:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:12:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:12:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 10:12:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:12:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:12:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:12:02 [INFO] Cycle started - 10:11:58
+2025-05-23 10:12:02 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:12:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:12:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:12:03 [INFO] LocalQueElec size 12
+2025-05-23 10:12:03 [INFO] LocalQueTemp size 4
+2025-05-23 10:12:03 [INFO] LocalQueFlow size 4
+2025-05-23 10:12:59 [INFO] Cycle started - 10:12:59
+2025-05-23 10:12:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:12:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:12:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:13:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:13:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:13:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:13:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:13:00 [INFO] Cycle started - 10:12:59
+2025-05-23 10:13:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:13:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-23 10:13:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:13:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:13:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:13:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:13:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:13:01 [INFO] Cycle started - 10:12:59
+2025-05-23 10:13:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:13:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:13:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:13:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-23 10:13:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:13:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:13:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:13:02 [INFO] Cycle started - 10:12:59
+2025-05-23 10:13:03 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:13:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:13:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:13:03 [INFO] LocalQueElec size 15
+2025-05-23 10:13:03 [INFO] LocalQueTemp size 5
+2025-05-23 10:13:03 [INFO] LocalQueFlow size 5
+2025-05-23 10:13:59 [INFO] Cycle started - 10:13:59
+2025-05-23 10:13:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:13:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:13:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:14:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:14:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:14:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:14:00 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:14:00 [INFO] Cycle started - 10:13:59
+2025-05-23 10:14:02 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:14:02 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-23 10:14:02 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:14:02 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:14:02 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:14:02 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:14:02 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:14:02 [INFO] Cycle started - 10:13:59
+2025-05-23 10:14:03 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:14:03 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:14:03 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:14:03 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 10:14:03 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:14:03 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:14:03 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:14:03 [INFO] Cycle started - 10:13:59
+2025-05-23 10:14:04 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:14:04 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:14:04 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:14:04 [INFO] LocalQueElec size 18
+2025-05-23 10:14:04 [INFO] LocalQueTemp size 6
+2025-05-23 10:14:04 [INFO] LocalQueFlow size 6
+2025-05-23 10:14:59 [INFO] Cycle started - 10:14:59
+2025-05-23 10:14:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:14:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:14:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:15:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:15:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:15:00 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:15:01 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:15:01 [INFO] Cycle started - 10:14:59
+2025-05-23 10:15:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:15:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-23 10:15:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:15:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.90 
+2025-05-23 10:15:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:15:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:15:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:15:01 [INFO] Cycle started - 10:14:59
+2025-05-23 10:15:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:15:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:15:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:15:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.60 
+2025-05-23 10:15:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:15:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:15:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:15:02 [INFO] Cycle started - 10:14:59
+2025-05-23 10:15:03 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:15:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:15:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:15:03 [INFO] LocalQueElec size 21
+2025-05-23 10:15:03 [INFO] LocalQueTemp size 7
+2025-05-23 10:15:03 [INFO] LocalQueFlow size 7
+2025-05-23 10:15:59 [INFO] Cycle started - 10:15:59
+2025-05-23 10:15:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:15:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:15:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:16:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:16:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:16:01 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:16:01 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:16:01 [INFO] Cycle started - 10:15:59
+2025-05-23 10:16:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:16:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-23 10:16:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:16:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:16:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:16:02 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:16:02 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:16:02 [INFO] Cycle started - 10:15:59
+2025-05-23 10:16:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:16:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:16:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:16:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-23 10:16:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:16:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:16:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:16:02 [INFO] Cycle started - 10:15:59
+2025-05-23 10:16:03 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:16:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:16:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:16:03 [INFO] LocalQueElec size 24
+2025-05-23 10:16:03 [INFO] LocalQueTemp size 8
+2025-05-23 10:16:03 [INFO] LocalQueFlow size 8
+2025-05-23 10:16:59 [INFO] Cycle started - 10:16:59
+2025-05-23 10:16:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:16:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:16:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:17:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:17:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:17:01 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:17:01 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:17:01 [INFO] Cycle started - 10:16:59
+2025-05-23 10:17:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:17:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.10 
+2025-05-23 10:17:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:17:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 21.90 
+2025-05-23 10:17:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:17:01 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:17:01 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:17:02 [INFO] Cycle started - 10:16:59
+2025-05-23 10:17:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:17:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 22.90 
+2025-05-23 10:17:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:17:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 4536.00 
+2025-05-23 10:17:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:17:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:17:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:17:02 [INFO] Cycle started - 10:16:59
+2025-05-23 10:17:03 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:17:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:17:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:17:03 [INFO] LocalQueElec size 27
+2025-05-23 10:17:03 [INFO] LocalQueTemp size 9
+2025-05-23 10:17:03 [INFO] LocalQueFlow size 9
+2025-05-23 10:17:59 [INFO] Cycle started - 10:17:59
+2025-05-23 10:17:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:17:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:17:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:18:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:18:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:18:01 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:18:01 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:18:01 [INFO] Cycle started - 10:17:59
+2025-05-23 10:18:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:18:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-23 10:18:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:18:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:18:01 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:18:02 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:18:02 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:18:02 [INFO] Cycle started - 10:17:59
+2025-05-23 10:18:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:18:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:18:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:18:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-23 10:18:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:18:02 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:18:02 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:18:02 [INFO] Cycle started - 10:17:59
+2025-05-23 10:18:03 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:18:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:18:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:18:03 [INFO] LocalQueElec size 30
+2025-05-23 10:18:03 [INFO] LocalQueTemp size 10
+2025-05-23 10:18:03 [INFO] LocalQueFlow size 10
+2025-05-23 10:18:59 [INFO] Cycle started - 10:18:59
+2025-05-23 10:18:59 [INFO] Before [192.168.0.157][ID=31][ErrCnt=0]
+2025-05-23 10:18:59 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-23 10:18:59 [INFO] Before [192.168.0.157][ID=32][ErrCnt=0]
+2025-05-23 10:19:00 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-23 10:19:00 [INFO] Before [192.168.0.157][ID=33][ErrCnt=0]
+2025-05-23 10:19:01 [DATA] 열풍기 (192.168.0.157) Data Read Success
+2025-05-23 10:19:01 [INFO] [192.168.0.157][ID=31] Info.IsAvailable := True
+2025-05-23 10:19:01 [INFO] Cycle started - 10:18:59
+2025-05-23 10:19:01 [INFO] Sensor [온도센서3] connected successfully
+2025-05-23 10:19:01 [DATA] 온도센서3 (192.168.0.152)  Data1 Read Success >> 24.20 
+2025-05-23 10:19:01 [INFO] Sensor [온도센서4] connected successfully
+2025-05-23 10:19:01 [DATA] 온도센서4 (192.168.0.152)  Data1 Read Success >> 22.00 
+2025-05-23 10:19:02 [INFO] Sensor [유량센서2] connected successfully
+2025-05-23 10:19:02 [DATA] 유량센서2 (192.168.0.152)  Data1 Read Success >> 0.00 
+2025-05-23 10:19:02 [INFO] [192.168.0.152][ID=1] Info.IsAvailable := True
+2025-05-23 10:19:02 [INFO] Cycle started - 10:18:59
+2025-05-23 10:19:02 [INFO] Sensor [온도센서5] connected successfully
+2025-05-23 10:19:02 [DATA] 온도센서5 (192.168.0.153)  Data1 Read Success >> 23.00 
+2025-05-23 10:19:02 [INFO] Sensor [온도센서6] connected successfully
+2025-05-23 10:19:02 [DATA] 온도센서6 (192.168.0.153)  Data1 Read Success >> 22.70 
+2025-05-23 10:19:02 [INFO] Sensor [유량센서3] connected successfully
+2025-05-23 10:19:03 [DATA] 유량센서3 (192.168.0.153)  Data1 Read Success >> 0.00 
+2025-05-23 10:19:03 [INFO] [192.168.0.153][ID=1] Info.IsAvailable := True
+2025-05-23 10:19:03 [INFO] Cycle started - 10:18:59
+2025-05-23 10:19:03 [INFO] Sensor [EC/PH센서] connected successfully
+2025-05-23 10:19:03 [DATA] EC/PH센서 (192.168.0.156) Data1 Read Success >> Ec: 0, Ph :3.40 
+2025-05-23 10:19:03 [INFO] [192.168.0.156][ID=21] Info.IsAvailable := True
+2025-05-23 10:19:03 [INFO] LocalQueElec size 33
+2025-05-23 10:19:03 [INFO] LocalQueTemp size 11
+2025-05-23 10:19:03 [INFO] LocalQueFlow size 11
+2025-05-23 10:19:09 [INFO] 스레드 매니저 종료됨

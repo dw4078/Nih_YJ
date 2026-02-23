@@ -1,0 +1,34 @@
+SET SESSION group_concat_max_len = 1000000;
+
+SELECT GROUP_CONCAT(CONCAT(
+         'MAX(`', COLUMN_NAME, '`) AS max_', COLUMN_NAME, ', ',
+         'MIN(`', COLUMN_NAME, '`) AS min_', COLUMN_NAME, ', ',
+         'AVG(`', COLUMN_NAME, '`) AS avg_', COLUMN_NAME
+       ) SEPARATOR ', ')
+INTO @sql
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'yj2503'
+  AND TABLE_NAME = 't0102001'
+  AND DATA_TYPE IN ('float', 'double', 'decimal');
+
+SET @sql = CONCAT('SEL    ECT ', @sql, ' FROM yj2503.t0102001');
+
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SELECT
+  MAX(Act1) AS max_Act1,
+  MIN(Act1) AS min_Act1,
+  AVG(Act1) AS avg_Act1,
+
+  MAX(Act2) AS max_Act2,
+  MIN(Act2) AS min_Act2,
+  AVG(Act2) AS avg_Act2,
+
+  MAX(Act3) AS max_Act3,
+  MIN(Act3) AS min_Act3,
+  AVG(Act3) AS avg_Act3
+
+FROM yj2503.t0102001;
+

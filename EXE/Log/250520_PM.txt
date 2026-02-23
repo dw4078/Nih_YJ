@@ -1,0 +1,12 @@
+﻿2025-05-20 14:38:02 [INFO] Start Data Gathering Process..
+2025-05-20 14:41:56 [INFO] Start Data Gathering Process..
+2025-05-20 14:42:39 [INFO] 센서 수집 주기 동작 시작 - 2025-05-20 14:42:39
+2025-05-20 14:42:39 [INFO] Cycle started - 14:42:39
+2025-05-20 14:43:09 [INFO] Start Data Gathering Process..
+2025-05-20 14:46:30 [INFO] Start Data Gathering Process..
+2025-05-20 14:46:33 [INFO] 스레드 매니저 시작됨
+2025-05-20 14:46:33 [INFO] 센서 수집 주기 동작 시작 - 2025-05-20 14:46:33
+2025-05-20 14:46:33 [INFO] Cycle started - 14:46:33
+2025-05-20 14:46:34 [DATA] 전체전력 (192.168.0.157) Data Read Success
+2025-05-20 14:46:34 [DATA] 히트펌프 (192.168.0.157) Data Read Success
+2025-05-20 14:46:35 [DATA] 열풍기 (192.168.0.157) Data Read Success

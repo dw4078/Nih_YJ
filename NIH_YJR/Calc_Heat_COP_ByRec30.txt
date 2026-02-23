@@ -1,0 +1,396 @@
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByRec;
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByRec`(IN Rec1 DATETIME)
+proc_block: BEGIN
+  DECLARE v_Rec_now DATETIME;
+  DECLARE v_Rec_prev DATETIME;
+
+  DECLARE v_TEMP2_now DOUBLE;
+  DECLARE v_TEMP1_prev DOUBLE;
+  DECLARE v_AFLOW_now DOUBLE;
+  DECLARE v_AFLOW_prev DOUBLE;
+  DECLARE v_ENG_now DOUBLE;
+  DECLARE v_ENG_prev DOUBLE;
+
+  DECLARE v_DeltaFlow DOUBLE;
+  DECLARE v_DeltaEng DOUBLE;
+  DECLARE v_HeatKcal DOUBLE;
+  DECLARE v_COP DOUBLE;
+
+  DECLARE v_DTime DOUBLE;
+  DECLARE v_DTemp DOUBLE;
+  DECLARE v_DFlow DOUBLE;
+  DECLARE v_DEng DOUBLE;
+
+  
+  SELECT Rec INTO v_Rec_now
+  FROM (
+    SELECT A.Rec
+    FROM t0188001 A
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    WHERE A.Rec <= Rec1
+    ORDER BY A.Rec DESC
+    LIMIT 1 OFFSET 0
+  ) AS t1;
+
+  SELECT Rec INTO v_Rec_prev
+  FROM (
+    SELECT A.Rec
+    FROM t0188001 A
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    WHERE A.Rec <= Rec1
+    ORDER BY A.Rec DESC
+    LIMIT 1 OFFSET 1
+  ) AS t2;
+
+  IF v_Rec_now IS NULL OR v_Rec_prev IS NULL THEN
+    LEAVE proc_block;
+  END IF;
+
+  
+  SELECT TEMP2 INTO v_TEMP2_now FROM t0188001 WHERE Rec = v_Rec_now;
+  SELECT TEMP1 INTO v_TEMP1_prev FROM t0188001 WHERE Rec = v_Rec_prev;
+
+  SELECT AFLOW1 INTO v_AFLOW_now FROM t0188002 WHERE Rec = v_Rec_now;
+  SELECT AFLOW1 INTO v_AFLOW_prev FROM t0188002 WHERE Rec = v_Rec_prev;
+
+  SELECT TotActEng INTO v_ENG_now FROM t0102003 WHERE Rec = v_Rec_now;
+  SELECT TotActEng INTO v_ENG_prev FROM t0102003 WHERE Rec = v_Rec_prev;
+
+  
+  SET v_DTime := TIMESTAMPDIFF(SECOND, v_Rec_prev, v_Rec_now) / 60.0;
+  SET v_DTemp := v_TEMP2_now - v_TEMP1_prev;
+  SET v_DFlow := v_AFLOW_now - v_AFLOW_prev;
+  SET v_DEng  := v_ENG_now - v_ENG_prev;
+
+  
+  IF v_DFlow > 0 AND v_DEng > 0 THEN
+    SET v_HeatKcal := v_DTemp * v_DFlow;
+    SET v_COP := (v_HeatKcal / 860.0) / v_DEng;
+  
+    IF v_HeatKcal <= 0 OR v_HeatKcal > 10 THEN
+      SET v_COP := 0;
+    END IF;
+
+  ELSE
+    SET v_HeatKcal := NULL;
+    SET v_COP := 0;
+  END IF;
+
+  
+  UPDATE t0188001
+  SET
+    DTime = v_DTime,
+    DTemp = v_DTemp,
+    DFlow = v_DFlow,
+    DEng  = v_DEng,
+    Scal  = v_HeatKcal,
+    Cop   = v_COP
+  WHERE Rec = v_Rec_now;
+
+END proc_block;
+위의 코드는 특정한 시점의 공급열량과 COP를 계산하는 저장 프로시저입니다.
+여기서 직전 레코드와의 온도차와, 누적 유량의 차이, 누적에너지 차이 를 미리 구해서
+연산을 합니다.
+
+그런데 몇가지 조건을 변경하고자 합니다.
+
+1. 우선은 온도차를 30분간의 입수온도 평균치와 출수온도의 평균치의 차이로 조정하고자 합니다
+2. 누적 유량 차이는 현재와 30분전의 누적 유량의 차이를 계산합니다
+   단 30분전의 누적 유량의 값이 0 또는 null 이면 그 이후 최초로 수집된 누적유량값을 사용합니다.
+   또한 현재의  누적 유량의 값이 0 또는 null 이면가장 최근의 누적유량값을 사용합니다.
+3. 누적 에너지 차이는 현재와 30분전의 누적 에너지와의 차이를 계산합니다
+   단 30분전의 누적 에너지의 값이 0 또는 null 이면 그 이후 최초로 수집된 누적에너지값을 사용합니다.
+   또한 현재의  누적 에너지의 값이 0 또는 null 이면가장 최근의 누적에너지값을 사용합니다.
+
+이러한 조건으로 수정을 하고자 합니다
+
+
+기준 시각 이하에서 가장 최근 레코드(세 테이블 모두 존재)로 정합니다.
+온도차(v_DTemp)는 30분 구간의 TEMP2 평균 − TEMP1 평균으로 계산합니다.
+
+누적유량/누적에너지는 현재의 값에서 30분 전의 값과의 차이를 계산합니다
+시간차는 위에서 실제로 선택된 두 시각의 차이를 분 단위로 계산합니다.
+
+보호 규칙은 기존과 동일하게 유지했습니다: 유량차 > 0 AND 에너지  차 > 0일 때만 계산하고, 
+COP 는 0 ~ 10 사이의 값이외에는 0으로 처리합니다
+
+동시간에 유량 및 저력 데이터가 없으면 Null 처리 됩니다.
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByRec30;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByRec30`(IN Rec1 DATETIME)
+proc_block: BEGIN
+  -- 시각
+  DECLARE v_Rec_now        DATETIME;
+  DECLARE v_Rec_now_used   DATETIME;
+  DECLARE v_Rec_base       DATETIME;   -- 이론적 30분 전 시각
+  DECLARE v_Rec_base_used  DATETIME;   -- 실제로 선택된 30분 기준 시각(유량 기준)
+
+  -- 온도(평균)
+  DECLARE v_TEMP1_avg DOUBLE;
+  DECLARE v_TEMP2_avg DOUBLE;
+
+  -- 누적유량
+  DECLARE v_AFLOW_now  DOUBLE;
+  DECLARE v_AFLOW_base DOUBLE;
+
+  -- 누적에너지 (kWh 가정: TotActEng)
+  DECLARE v_ENG_now    DOUBLE;
+  DECLARE v_ENG_base   DOUBLE;
+
+  -- 델타/산출
+  DECLARE v_DTime    DOUBLE;  -- 분
+  DECLARE v_DTemp    DOUBLE;
+  DECLARE v_DFlow    DOUBLE;
+  DECLARE v_DEng     DOUBLE;
+
+  DECLARE v_HeatKcal DOUBLE;
+  DECLARE v_COP      DOUBLE;
+
+  -- 물리계수(필요 시 단위보정 상수; 기본 1.0)
+  DECLARE v_k DOUBLE DEFAULT 1.0;
+
+  -- 분모 안전장치(아주 작은 에너지 증분 방지)
+  DECLARE v_DEngMin DOUBLE DEFAULT 0.01;
+
+  -- 1) 기준 시각: Rec1 이하에서 세 테이블 모두 존재하는 가장 최근 Rec
+  SELECT A.Rec
+    INTO v_Rec_now
+  FROM t0188001 A
+  JOIN t0188002 B ON B.Rec = A.Rec
+  JOIN t0102003 C ON C.Rec = A.Rec
+  WHERE A.Rec <= Rec1
+  ORDER BY A.Rec DESC
+  LIMIT 1;
+
+  IF v_Rec_now IS NULL THEN
+    LEAVE proc_block;
+  END IF;
+
+  SET v_Rec_base := v_Rec_now - INTERVAL 30 MINUTE;
+
+  -- 2) 30분 구간 평균 온도: TEMP2_avg - TEMP1_avg
+  SELECT AVG(TEMP1), AVG(TEMP2)
+    INTO v_TEMP1_avg, v_TEMP2_avg
+  FROM t0188001
+  WHERE Rec BETWEEN v_Rec_base AND v_Rec_now;
+
+  -- 3) 누적유량(now) 보정 선택
+  --    현재시각 값이 NULL/0이면: 그 이전(<= v_Rec_now)에서 >0인 가장 최근 값 사용
+  SELECT B.Rec, B.AFLOW1
+    INTO v_Rec_now_used, v_AFLOW_now
+  FROM t0188002 B
+  WHERE B.Rec = v_Rec_now;
+
+  IF v_AFLOW_now IS NULL OR v_AFLOW_now = 0 THEN
+    SELECT B.Rec, B.AFLOW1
+      INTO v_Rec_now_used, v_AFLOW_now
+    FROM t0188002 B
+    WHERE B.Rec <= v_Rec_now AND B.AFLOW1 > 0
+    ORDER BY B.Rec DESC
+    LIMIT 1;
+  END IF;
+
+  -- 4) 누적유량(30분 기준) 보정 선택: [v_Rec_base, v_Rec_now_used]에서 >0인 가장 이른 값
+  IF v_Rec_now_used IS NOT NULL THEN
+    SELECT B.Rec, B.AFLOW1
+      INTO v_Rec_base_used, v_AFLOW_base
+    FROM t0188002 B
+    WHERE B.Rec >= v_Rec_base AND B.Rec <= v_Rec_now_used AND B.AFLOW1 > 0
+    ORDER BY B.Rec ASC
+    LIMIT 1;
+  END IF;
+
+  -- 5) 누적에너지(now) 보정 선택
+  --    기본: v_Rec_now_used 시각의 값
+  --    NULL/0이면: 그 이전(<= v_Rec_now)에서 >0인 가장 최근 값
+  IF v_Rec_now_used IS NOT NULL THEN
+    SELECT C.TotActEng
+      INTO v_ENG_now
+    FROM t0102003 C
+    WHERE C.Rec = v_Rec_now_used;
+  ELSE
+    SET v_ENG_now := NULL;
+  END IF;
+
+  IF v_ENG_now IS NULL OR v_ENG_now = 0 THEN
+    SELECT C.TotActEng, C.Rec
+      INTO v_ENG_now, v_Rec_now_used
+    FROM t0102003 C
+    WHERE C.Rec <= v_Rec_now AND C.TotActEng > 0
+    ORDER BY C.Rec DESC
+    LIMIT 1;
+  END IF;
+
+  -- 6) 누적에너지(30분 기준) 보정 선택: [v_Rec_base, v_Rec_now_used]에서 >0인 가장 이른 값
+  IF v_Rec_now_used IS NOT NULL THEN
+    SELECT C.TotActEng
+      INTO v_ENG_base
+    FROM t0102003 C
+    WHERE C.Rec >= v_Rec_base AND C.Rec <= v_Rec_now_used AND C.TotActEng > 0
+    ORDER BY C.Rec ASC
+    LIMIT 1;
+  END IF;
+
+  -- 7) 유효 기준점 확인: 유량 기준 두 시점(현재/기준)이 없으면 계산 중단
+  IF v_Rec_now_used IS NULL OR v_Rec_base_used IS NULL THEN
+    SET v_DTime    := NULL;
+    SET v_DTemp    := IFNULL(v_TEMP2_avg, NULL) - IFNULL(v_TEMP1_avg, NULL);
+    SET v_DFlow    := NULL;
+    SET v_DEng     := NULL;
+    SET v_HeatKcal := NULL;
+    SET v_COP      := 0;
+
+    UPDATE t0188001
+    SET DTime = v_DTime,
+        DTemp = v_DTemp,
+        DFlow = v_DFlow,
+        DEng  = v_DEng,
+        Scal  = v_HeatKcal,
+        Cop   = v_COP
+    WHERE Rec = v_Rec_now;
+
+    LEAVE proc_block;
+  END IF;
+
+  -- 8) 델타 계산
+  SET v_DTime := TIMESTAMPDIFF(SECOND, v_Rec_base_used, v_Rec_now_used) / 60.0;
+  SET v_DTemp := v_TEMP2_avg - v_TEMP1_avg;      -- 출수 - 입수
+  SET v_DFlow := v_AFLOW_now  - v_AFLOW_base;
+  SET v_DEng  := v_ENG_now    - v_ENG_base;
+
+  -- 9) 열량/ COP 계산 (현장 정책: COP 0~10)
+  --    ΔT ≤ 0 → 난방 COP 관점에서 0 처리
+  --    v_DEng 매우 작을 때 숫자 폭주 방지
+  IF v_DFlow > 0 AND v_DEng > 0 AND v_DTemp IS NOT NULL THEN
+    IF v_DTemp <= 0 THEN
+      SET v_HeatKcal := NULL;
+      SET v_COP := 0;
+    ELSE
+      SET v_HeatKcal := v_k * v_DTemp * v_DFlow;
+
+      IF v_DEng < v_DEngMin THEN
+        SET v_COP := 0;
+      ELSE
+        SET v_COP := (v_HeatKcal / 860.0) / v_DEng;
+
+        -- COP는 0~10으로 제한
+        IF v_COP < 0 THEN SET v_COP := 0; END IF;
+        IF v_COP > 10 THEN SET v_COP := 10; END IF;
+      END IF;
+    END IF;
+  ELSE
+    SET v_HeatKcal := NULL;
+    SET v_COP := 0;
+  END IF;
+
+  -- 10) 결과 기록 (기준은 원래 v_Rec_now)
+  UPDATE t0188001
+  SET
+    DTime = v_DTime,
+    DTemp = v_DTemp,
+    DFlow = v_DFlow,
+    DEng  = v_DEng,
+    Scal  = v_HeatKcal,
+    Cop   = v_COP
+  WHERE Rec = v_Rec_now;
+
+END proc_block$$
+
+DELIMITER ;
+
+
+
+Calc_Heat_COP_ByRec30는 한 번 호출 시 하나의 Rec 시점만 처리하지만,
+원하시면 특정 날짜에 포함되는 모든 Rec 값을 순차적으로 불러와서 반복 호출하는 배치용 프로시저를 만들 수 있습니다.
+
+예를 들어, Calc_Heat_COP_ByDate30 이라는 이름으로 다음과 같이 작성할 수 있습니다.
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByDate30;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByDate30`(IN p_date DATE)
+BEGIN
+    DECLARE v_rec DATETIME;
+    DECLARE done INT DEFAULT FALSE;
+
+    -- 커서: 지정한 날짜에 해당하는 Rec 목록
+    DECLARE cur CURSOR FOR
+        SELECT Rec
+        FROM t0188001
+        WHERE DATE(Rec) = p_date
+        ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_rec;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- 기존 단일 시점 계산 프로시저 호출
+        CALL Calc_Heat_COP_ByRec30(v_rec);
+    END LOOP;
+
+    CLOSE cur;
+END$$
+
+DELIMITER ;
+
+-- 2025년 7월 11일 하루치 모든 Rec에 대해 계산 실행
+CALL yj2503.Calc_Heat_COP_ByDate30('2025-07-11');
+
+
+update t0188001 set dtime = null, dtemp = null, dFlow = null, Deng = null, scal = null, cop = null where date(rec) = '2025-07-10'; 
+CALL yj2503.Calc_Heat_COP_ByDate30('2025-07-10'); 
+select * from t0188001 where date(rec) = '2025-07-10' order by rec;
+
+
+>>> 날짜 구간으로 배치 처리
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_Heat_COP_ByRange30;
+DELIMITER $$
+
+CREATE PROCEDURE yj2503.`Calc_Heat_COP_ByRange30`(
+    IN p_start_date DATE,
+    IN p_end_date   DATE
+)
+BEGIN
+    DECLARE v_cur_date DATE;
+
+    -- 시작 날짜 설정
+    SET v_cur_date = p_start_date;
+
+    WHILE v_cur_date <= p_end_date DO
+        -- 지정일의 기존 계산값 초기화
+        UPDATE t0188001
+        SET dtime = NULL,
+            dtemp = NULL,
+            dFlow = NULL,
+            Deng  = NULL,
+            scal  = NULL,
+            cop   = NULL
+        WHERE DATE(rec) = v_cur_date;
+
+        -- 하루치 계산 실행
+        CALL yj2503.Calc_Heat_COP_ByDate30(v_cur_date);
+
+        -- 다음 날짜로 이동
+        SET v_cur_date = DATE_ADD(v_cur_date, INTERVAL 1 DAY);
+    END WHILE;
+END$$
+
+DELIMITER ;
+
+사용 예시
+CALL yj2503.Calc_Heat_COP_ByRange30('2025-07-12', '2025-07-15');
+select * from t0188001 where date(rec) >= '2025-07-12'  and date(rec) <= '2025-07-15' order by rec;
+
+
+

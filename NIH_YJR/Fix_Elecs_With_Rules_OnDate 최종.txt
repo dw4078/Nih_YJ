@@ -1,0 +1,534 @@
+테이블명/날짜/최대 허용 간격(초)을 인자로 받아 해당 날짜의 레코드를 시간 오름차순으로 순회하며 각 레코드를 즉시 UPDATE 합니다.
+(커서는 동적 테이블명에 직접 쓸 수 없으므로, 그날의 Rec만 임시 테이블에 담아 커서로 순회하는 전형적인 5.7 패턴을 사용합니다.)
+
+프로시저: Fix_Elecs_With_Rules_OnDate(p_TblName, p_Date, p_MaxGapSec)
+
+순시치(Instantaneous): V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, App1, App2, App3
+규칙: (이전-현재 간격 ≤ p_MaxGapSec) AND (현재값 IS NULL) → 이전값으로 대체.
+(이전값이 NULL이면 결과도 NULL이 되므로 규칙 2 자연 충족)
+
+누적치(Cumulative): TotActEng, TotRecEng, TotAppEng
+규칙: (간격 ≤ p_MaxGapSec) AND (현재값 IS NULL → 이전값) OR (현재값 < 이전값 → 이전값). 그 외 그대로 유지.
+
+첫 레코드 처리: 당일 첫 레코드라도 Rec < 현재시각 조건으로 이전 날짜의 마지막 레코드를 찾아 사용(없으면 이전값 NULL → 결과 NULL).
+간격 초과: 간격이 p_MaxGapSec를 초과하면 어떤 보정도 하지 않음(현재값 그대로 둠).
+기본 간격: p_MaxGapSec이 NULL/≤0 이면 120초로 보정.
+
+사용 예
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-09', 120);
+
+
+SELECT Rec, V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, App1, App2, App3,
+  TotActEng, TotRecEng, TotAppEng FROM t0102001 where Rec >= '2025-07-11 22:30:00' order by rec limit 20;
+
+
+SELECT Rec, V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, App1, App2, App3,
+  TotActEng, TotRecEng, TotAppEng FROM t0102001
+WHERE V1n  IS NULL OR V2n  IS NULL OR  V3n IS NULL OR  I1  IS NULL OR  I2  IS NULL OR  I3  IS NULL 
+   OR Act1 IS NULL OR Act2 IS NULL OR Act3 IS NULL OR Rec1 IS NULL OR Rec2 IS NULL OR Rec3 IS NULL 
+   OR App1 IS NULL OR App2 IS NULL OR App3 IS NULL 
+   OR TotActEng IS NULL OR TotRecEng IS NULL OR TotAppEng IS NULL 
+ORDER BY Rec;
+
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-11', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-12', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-13', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-14', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-15', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-16', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-17', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-07-19', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-08-04', 600);
+CALL Fix_Elecs_With_Rules_OnDate('t0102001', '2025-08-05', 600);
+
+ 
+
+
+DROP PROCEDURE IF EXISTS Fix_Elecs_With_Rules_OnDate;
+DELIMITER $$
+
+CREATE PROCEDURE `Fix_Elecs_With_Rules_OnDate`(
+    IN p_TblName   VARCHAR(255),
+    IN p_Date      DATE,
+    IN p_MaxGapSec INT
+)
+proc_main:BEGIN
+    -- ===== 공통 변수(외부 블록) =====
+    DECLARE v_prevRec DATETIME;
+    DECLARE v_prV1n, v_prV2n, v_prV3n DOUBLE;
+    DECLARE v_prI1,  v_prI2,  v_prI3  DOUBLE;
+    DECLARE v_prAct1, v_prAct2, v_prAct3 DOUBLE;
+    DECLARE v_prRec1, v_prRec2, v_prRec3 DOUBLE;
+    DECLARE v_prApp1, v_prApp2, v_prApp3 DOUBLE;
+    DECLARE v_prTotActEng, v_prTotRecEng, v_prTotAppEng DOUBLE;
+    DECLARE v_can_use_prev TINYINT(1);
+
+    -- 오류시 롤백 및 정리
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        DROP TEMPORARY TABLE IF EXISTS tmp_fix_elec_recs;
+        RESIGNAL;
+    END;
+
+    -- 파라미터/테이블 검사
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    IF p_MaxGapSec IS NULL OR p_MaxGapSec <= 0 THEN
+        SET p_MaxGapSec := 120;
+    END IF;
+
+    START TRANSACTION;
+
+    -- 당일 Rec 목록을 임시테이블에 적재(커서 데이터 소스)
+    DROP TEMPORARY TABLE IF EXISTS tmp_fix_elec_recs;
+    CREATE TEMPORARY TABLE tmp_fix_elec_recs (
+        Rec DATETIME NOT NULL PRIMARY KEY
+    ) ENGINE=MEMORY;
+
+    SET @sql := CONCAT(
+        'INSERT INTO tmp_fix_elec_recs (Rec) ',
+        'SELECT Rec FROM `', p_TblName, '` ',
+        'WHERE DATE(Rec) = ? ORDER BY Rec'
+    );
+    PREPARE s_fill FROM @sql;
+    SET @p_date := p_Date;
+    EXECUTE s_fill USING @p_date;
+    DEALLOCATE PREPARE s_fill;
+
+    -- ===== 커서/핸들러는 내부 블록 맨 앞에 선언 =====
+    BEGIN
+        DECLARE done INT DEFAULT 0;
+        DECLARE v_rec_now DATETIME;
+
+        DECLARE cur CURSOR FOR
+            SELECT Rec FROM tmp_fix_elec_recs ORDER BY Rec;
+        DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+        OPEN cur;
+        read_loop: LOOP
+            FETCH cur INTO v_rec_now;
+            IF done = 1 THEN
+                LEAVE read_loop;
+            END IF;
+
+            -- 1) 직전 레코드 조회 (Rec < v_rec_now)
+            SET
+              @prRec := NULL,
+              @prV1n := NULL, @prV2n := NULL, @prV3n := NULL,
+              @prI1  := NULL, @prI2  := NULL, @prI3  := NULL,
+              @prAct1:= NULL, @prAct2:= NULL, @prAct3:= NULL,
+              @prRec1:= NULL, @prRec2:= NULL, @prRec3:= NULL,
+              @prApp1:= NULL, @prApp2:= NULL, @prApp3:= NULL,
+              @prTotActEng := NULL, @prTotRecEng := NULL, @prTotAppEng := NULL;
+
+            SET @sql := CONCAT(
+              'SELECT Rec, ',
+                     'V1n, V2n, V3n, ',
+                     'I1, I2, I3, ',
+                     'Act1, Act2, Act3, ',
+                     'Rec1, Rec2, Rec3, ',
+                     'App1, App2, App3, ',
+                     'TotActEng, TotRecEng, TotAppEng ',
+              'INTO @prRec, ',
+                   '@prV1n, @prV2n, @prV3n, ',
+                   '@prI1,  @prI2,  @prI3, ',
+                   '@prAct1,@prAct2,@prAct3, ',
+                   '@prRec1,@prRec2,@prRec3, ',
+                   '@prApp1,@prApp2,@prApp3, ',
+                   '@prTotActEng, @prTotRecEng, @prTotAppEng ',
+              'FROM `', p_TblName, '` ',
+              'WHERE Rec < ? ORDER BY Rec DESC LIMIT 1'
+            );
+            PREPARE s_prev FROM @sql;
+            SET @p_now := v_rec_now;
+            EXECUTE s_prev USING @p_now;
+            DEALLOCATE PREPARE s_prev;
+
+            -- 2) 지역변수로 복사 및 간격판정
+            SET v_prevRec       := @prRec;
+            SET v_prV1n         := @prV1n;        SET v_prV2n        := @prV2n;        SET v_prV3n        := @prV3n;
+            SET v_prI1          := @prI1;         SET v_prI2         := @prI2;         SET v_prI3         := @prI3;
+            SET v_prAct1        := @prAct1;       SET v_prAct2       := @prAct2;       SET v_prAct3       := @prAct3;
+            SET v_prRec1        := @prRec1;       SET v_prRec2       := @prRec2;       SET v_prRec3       := @prRec3;
+            SET v_prApp1        := @prApp1;       SET v_prApp2       := @prApp2;       SET v_prApp3       := @prApp3;
+            SET v_prTotActEng   := @prTotActEng;  SET v_prTotRecEng  := @prTotRecEng;  SET v_prTotAppEng  := @prTotAppEng;
+
+            IF v_prevRec IS NOT NULL
+               AND TIMESTAMPDIFF(SECOND, v_prevRec, v_rec_now) <= p_MaxGapSec
+            THEN
+                SET v_can_use_prev := 1;
+            ELSE
+                SET v_can_use_prev := 0;
+            END IF;
+            SET @can := v_can_use_prev;
+
+            -- 3) 보정 규칙 적용 UPDATE
+            SET @sql := CONCAT(
+              'UPDATE `', p_TblName, '` SET ',
+                'V1n = IF(@can=1 AND V1n IS NULL, @prV1n, V1n), ',
+                'V2n = IF(@can=1 AND V2n IS NULL, @prV2n, V2n), ',
+                'V3n = IF(@can=1 AND V3n IS NULL, @prV3n, V3), ',  -- V3 오타 주의: V3n
+                'I1  = IF(@can=1 AND I1  IS NULL, @prI1 , I1 ), ',
+                'I2  = IF(@can=1 AND I2  IS NULL, @prI2 , I2 ), ',
+                'I3  = IF(@can=1 AND I3  IS NULL, @prI3 , I3 ), ',
+                'Act1= IF(@can=1 AND Act1 IS NULL, @prAct1, Act1), ',
+                'Act2= IF(@can=1 AND Act2 IS NULL, @prAct2, Act2), ',
+                'Act3= IF(@can=1 AND Act3 IS NULL, @prAct3, Act3), ',
+                'Rec1= IF(@can=1 AND Rec1 IS NULL, @prRec1, Rec1), ',
+                'Rec2= IF(@can=1 AND Rec2 IS NULL, @prRec2, Rec2), ',
+                'Rec3= IF(@can=1 AND Rec3 IS NULL, @prRec3, Rec3), ',
+                'App1= IF(@can=1 AND App1 IS NULL, @prApp1, App1), ',
+                'App2= IF(@can=1 AND App2 IS NULL, @prApp2, App2), ',
+                'App3= IF(@can=1 AND App3 IS NULL, @prApp3, App3), ',
+
+                'TotActEng = CASE ',
+                  'WHEN @can=1 AND TotActEng IS NULL THEN @prTotActEng ',
+                  'WHEN @can=1 AND TotActEng IS NOT NULL AND @prTotActEng IS NOT NULL AND TotActEng < @prTotActEng THEN @prTotActEng ',
+                  'ELSE TotActEng END, ',
+                'TotRecEng = CASE ',
+                  'WHEN @can=1 AND TotRecEng IS NULL THEN @prTotRecEng ',
+                  'WHEN @can=1 AND TotRecEng IS NOT NULL AND @prTotRecEng IS NOT NULL AND TotRecEng < @prTotRecEng THEN @prTotRecEng ',
+                  'ELSE TotRecEng END, ',
+                'TotAppEng = CASE ',
+                  'WHEN @can=1 AND TotAppEng IS NULL THEN @prTotAppEng ',
+                  'WHEN @can=1 AND TotAppEng IS NOT NULL AND @prTotAppEng IS NOT NULL AND TotAppEng < @prTotAppEng THEN @prTotAppEng ',
+                  'ELSE TotAppEng END ',
+              'WHERE Rec = ?'
+            );
+            -- 위에서 'V3' 오타 방지용 교정
+            SET @sql := REPLACE(@sql, 'V3),', 'V3n),');
+
+            PREPARE s_upd FROM @sql;
+            SET @p_now2 := v_rec_now;
+            EXECUTE s_upd USING @p_now2;
+            DEALLOCATE PREPARE s_upd;
+
+        END LOOP;
+        CLOSE cur;
+    END; -- 내부 블록 끝 (DECLARE들이 블록 맨 앞에 위치)
+
+    DROP TEMPORARY TABLE IF EXISTS tmp_fix_elec_recs;
+    COMMIT;
+END$$
+
+DELIMITER ;
+
+
+
+
+//=======================================================
+CREATE TABLE `t0102001` (
+  `Rec` timestamp NOT NULL DEFAULT '2025-01-01 00:00:00',
+  `V1n` float DEFAULT NULL,
+  `V2n` float DEFAULT NULL,
+  `V3n` float DEFAULT NULL,
+  `I1` float DEFAULT NULL,
+  `I2` float DEFAULT NULL,
+  `I3` float DEFAULT NULL,
+  `Act1` float DEFAULT NULL,
+  `Act2` float DEFAULT NULL,
+  `Act3` float DEFAULT NULL,
+  `Rec1` float DEFAULT NULL,
+  `Rec2` float DEFAULT NULL,
+  `Rec3` float DEFAULT NULL,
+  `App1` float DEFAULT NULL,
+  `App2` float DEFAULT NULL,
+  `App3` float DEFAULT NULL,
+  `pf1` float DEFAULT NULL,
+  `pf2` float DEFAULT NULL,
+  `pf3` float DEFAULT NULL,
+  `Ang1` float DEFAULT NULL,
+  `Ang2` float DEFAULT NULL,
+  `Ang3` float DEFAULT NULL,
+  `V12` float DEFAULT NULL,
+  `V23` float DEFAULT NULL,
+  `V31` float DEFAULT NULL,
+  `Freq` float DEFAULT NULL,
+  `TotAct` float DEFAULT NULL,
+  `TotRec` float DEFAULT NULL,
+  `TotApp` float DEFAULT NULL,
+  `TotPF` float DEFAULT NULL,
+  `TotAng` float DEFAULT NULL,
+  `SumI` float DEFAULT NULL,
+  `AvgVLN` float DEFAULT NULL,
+  `AvgVLL` float DEFAULT NULL,
+  `AvgI` float DEFAULT NULL,
+  `INeut` float DEFAULT NULL,
+  `ThdV1` float DEFAULT NULL,
+  `ThdV2` float DEFAULT NULL,
+  `ThdV3` float DEFAULT NULL,
+  `ThdI1` float DEFAULT NULL,
+  `ThdI2` float DEFAULT NULL,
+  `ThdI3` float DEFAULT NULL,
+  `ThdVAvg` float DEFAULT NULL,
+  `ThdIAvg` float DEFAULT NULL,
+  `TotActEng` float DEFAULT NULL,
+  `TotRecEng` float DEFAULT NULL,
+  `TotAppEng` float DEFAULT NULL,
+  PRIMARY KEY (`Rec`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+위와 같은 mysql 5.7 테이블에 대해 (동일한 구조의 테이블 t0102002, t0102003 이 더 있습니다)
+
+날짜별로 데이터를 보정 하는 저장 프로시저를 작성하고자 합니다.
+인자로서는  테이블명, 날짜, 시간 간격(초 단위: 직전 데이터의 유효성 판단 목적)  세가지를 받고자 합니다.
+
+보정 대상 컬럼은 V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, App1, App2, App3: Single; 과 
+TotActEng, TotRecEng, TotAppEng: Single; 입니다 
+TotActEng, TotRecEng, TotAppEng: 는 누적값이며, 그외는 모두 순시치입니다.
+
+데이터의 보정 규칙은 다음과 습니다 
+
+1. 현재의 레코드 데이터가 Null 이면 직전의 데이터를 가져옴 
+   (테이블의 첫 레코드는 직전 데이터가 없으므로 직전 레코드의 모든 데이터가 Null 임, 
+    다른 경우에는 이전날의 마지막 데이터를 가져와서 직전 레코드로 사용함)  
+2. 1.의 경우에서 직전의 데이터가 Null 이면 현재의 데이터도 null로 처리함
+3. 누적값의 현재값이 직전 데이터 보다 작으면 직전의 데이터를 가져옵니다.
+4. 직전의 데이터를 가져오는 조건은 직전과 현재의 시간차가 정해진 시간 간격 이내 일때만  (default 는 2분, 즉 120초)처리합니다. 
+   그렇지 않으면 현재의 데이터를 모두 그대로 사용합니다 
+5. 스냅샷은 사용하지 않습니다
+6. 프로시저명은 Fix_Elecs_With_Rules_OnDate 로 하고자 하며
+   사용예는 Fix_Elecs_With_Rules_OnDate('t0102001'. '2025-07-09', 1200); 가 될것 같습니다
+ 
+
+참고로 현재 데이터를 저장하면서 보정하는 저장 프로시져를 소개합니다.
+DROP PROCEDURE IF EXISTS yj2503.SaveElecData;
+CREATE PROCEDURE yj2503.`SaveElecData`(
+    IN p_TblName VARCHAR(255),
+    IN p_Rec DATETIME,
+
+    -- ====== TTPElec 전 컬럼 ======
+    IN p_V1n FLOAT, IN p_V2n FLOAT, IN p_V3n FLOAT,
+    IN p_I1  FLOAT, IN p_I2  FLOAT, IN p_I3  FLOAT,
+    IN p_Act1 FLOAT, IN p_Act2 FLOAT, IN p_Act3 FLOAT,
+    IN p_Rec1 FLOAT, IN p_Rec2 FLOAT, IN p_Rec3 FLOAT,
+    IN p_App1 FLOAT, IN p_App2 FLOAT, IN p_App3 FLOAT,
+    IN p_pf1  FLOAT, IN p_pf2  FLOAT, IN p_pf3  FLOAT,
+    IN p_Ang1 FLOAT, IN p_Ang2 FLOAT, IN p_Ang3 FLOAT,
+    IN p_V12  FLOAT, IN p_V23  FLOAT, IN p_V31  FLOAT,
+    IN p_Freq FLOAT, IN p_TotAct FLOAT, IN p_TotRec FLOAT,
+    IN p_TotApp FLOAT, IN p_TotPF FLOAT, IN p_TotAng FLOAT,
+    IN p_SumI FLOAT, IN p_AvgVLN FLOAT, IN p_AvgVLL FLOAT,
+    IN p_AvgI FLOAT, IN p_INeut FLOAT,
+    IN p_ThdV1 FLOAT, IN p_ThdV2 FLOAT, IN p_ThdV3 FLOAT,
+    IN p_ThdI1 FLOAT, IN p_ThdI2 FLOAT, IN p_ThdI3 FLOAT,
+    IN p_ThdVAvg FLOAT, IN p_ThdIAvg FLOAT,
+    IN p_TotActEng FLOAT, IN p_TotRecEng FLOAT, IN p_TotAppEng FLOAT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    -- 직전 레코드 시각/값
+    DECLARE v_prevRec DATETIME;
+    DECLARE v_prV1n DOUBLE; DECLARE v_prV2n DOUBLE; DECLARE v_prV3n DOUBLE;
+    DECLARE v_prI1  DOUBLE; DECLARE v_prI2  DOUBLE; DECLARE v_prI3  DOUBLE;
+    DECLARE v_prAct1 DOUBLE; DECLARE v_prAct2 DOUBLE; DECLARE v_prAct3 DOUBLE;
+    DECLARE v_prRec1 DOUBLE; DECLARE v_prRec2 DOUBLE; DECLARE v_prRec3 DOUBLE;
+    DECLARE v_prApp1 DOUBLE; DECLARE v_prApp2 DOUBLE; DECLARE v_prApp3 DOUBLE;
+    DECLARE v_prTotActEng DOUBLE; DECLARE v_prTotRecEng DOUBLE; DECLARE v_prTotAppEng DOUBLE;
+
+    -- 보정 결과
+    DECLARE v_newV1n DOUBLE; DECLARE v_newV2n DOUBLE; DECLARE v_newV3n DOUBLE;
+    DECLARE v_newI1  DOUBLE; DECLARE v_newI2  DOUBLE; DECLARE v_newI3  DOUBLE;
+    DECLARE v_newAct1 DOUBLE; DECLARE v_newAct2 DOUBLE; DECLARE v_newAct3 DOUBLE;
+    DECLARE v_newRec1 DOUBLE; DECLARE v_newRec2 DOUBLE; DECLARE v_newRec3 DOUBLE;
+    DECLARE v_newApp1 DOUBLE; DECLARE v_newApp2 DOUBLE; DECLARE v_newApp3 DOUBLE;
+    DECLARE v_newTotActEng DOUBLE; DECLARE v_newTotRecEng DOUBLE; DECLARE v_newTotAppEng DOUBLE;
+
+    -- 보정 적용 가능 여부(직전~현재 2분 이내)
+    DECLARE v_can_use_prev TINYINT(1) DEFAULT 0;
+
+    -- 오류 시 롤백
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    /* 0) 테이블명 검증 */
+    IF p_TblName IS NULL OR p_TblName = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '테이블 이름은 비어 있을 수 없습니다';
+    END IF;
+    IF p_TblName NOT REGEXP '^[0-9A-Za-z_]+$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '허용되지 않는 테이블명 형식';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+        WHERE table_schema = DATABASE() AND table_name = p_TblName
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '지정한 테이블이 존재하지 않습니다';
+    END IF;
+
+    START TRANSACTION;
+
+    /* 1) 직전 레코드 1건 조회 (동적 SQL: 반드시 @sql 사용) */
+    SET
+      @prRec := NULL,
+      @prV1n := NULL, @prV2n := NULL, @prV3n := NULL,
+      @prI1  := NULL, @prI2  := NULL, @prI3  := NULL,
+      @prAct1:= NULL, @prAct2:= NULL, @prAct3:= NULL,
+      @prRec1:= NULL, @prRec2:= NULL, @prRec3:= NULL,
+      @prApp1:= NULL, @prApp2:= NULL, @prApp3:= NULL,
+      @prTotActEng := NULL, @prTotRecEng := NULL, @prTotAppEng := NULL;
+
+    SET @sql := CONCAT(
+      'SELECT Rec, ',
+             'V1n, V2n, V3n, ',
+             'I1, I2, I3, ',
+             'Act1, Act2, Act3, ',
+             'Rec1, Rec2, Rec3, ',
+             'App1, App2, App3, ',
+             'TotActEng, TotRecEng, TotAppEng ',
+      'INTO @prRec, ',
+           '@prV1n, @prV2n, @prV3n, ',
+           '@prI1,  @prI2,  @prI3, ',
+           '@prAct1,@prAct2,@prAct3, ',
+           '@prRec1,@prRec2,@prRec3, ',
+           '@prApp1,@prApp2,@prApp3, ',
+           '@prTotActEng, @prTotRecEng, @prTotAppEng ',
+      'FROM `', p_TblName, '` ',
+      'WHERE Rec < ? ORDER BY Rec DESC LIMIT 1'
+    );
+    PREPARE s_prev FROM @sql;
+    SET @p1 := p_Rec;
+    EXECUTE s_prev USING @p1;
+    DEALLOCATE PREPARE s_prev;
+
+    SET v_prevRec      = @prRec;
+    SET v_prV1n        = @prV1n;        SET v_prV2n        = @prV2n;        SET v_prV3n        = @prV3n;
+    SET v_prI1         = @prI1;         SET v_prI2         = @prI2;         SET v_prI3         = @prI3;
+    SET v_prAct1       = @prAct1;       SET v_prAct2       = @prAct2;       SET v_prAct3       = @prAct3;
+    SET v_prRec1       = @prRec1;       SET v_prRec2       = @prRec2;       SET v_prRec3       = @prRec3;
+    SET v_prApp1       = @prApp1;       SET v_prApp2       = @prApp2;       SET v_prApp3       = @prApp3;
+    SET v_prTotActEng  = @prTotActEng;  SET v_prTotRecEng  = @prTotRecEng;  SET v_prTotAppEng  = @prTotAppEng;
+
+    /* 2) 보정 적용 가능 여부: 직전레코드 존재 + 2분(<=120초) 이내 */
+    IF v_prevRec IS NOT NULL AND TIMESTAMPDIFF(SECOND, v_prevRec, p_Rec) <= 120 THEN
+        SET v_can_use_prev = 1;
+    ELSE
+        SET v_can_use_prev = 0;
+    END IF;
+
+    /* 3) 새 보정 규칙 적용 */
+    -- 3-1) 순시치: (v_can_use_prev=1 AND 현재값 IS NULL) -> 직전값, 그 외 그대로
+    SET v_newV1n = IF(v_can_use_prev=1 AND p_V1n IS NULL, v_prV1n, p_V1n);
+    SET v_newV2n = IF(v_can_use_prev=1 AND p_V2n IS NULL, v_prV2n, p_V2n);
+    SET v_newV3n = IF(v_can_use_prev=1 AND p_V3n IS NULL, v_prV3n, p_V3n);
+
+    SET v_newI1  = IF(v_can_use_prev=1 AND p_I1  IS NULL, v_prI1 , p_I1 );
+    SET v_newI2  = IF(v_can_use_prev=1 AND p_I2  IS NULL, v_prI2 , p_I2 );
+    SET v_newI3  = IF(v_can_use_prev=1 AND p_I3  IS NULL, v_prI3 , p_I3 );
+
+    SET v_newAct1= IF(v_can_use_prev=1 AND p_Act1 IS NULL, v_prAct1, p_Act1);
+    SET v_newAct2= IF(v_can_use_prev=1 AND p_Act2 IS NULL, v_prAct2, p_Act2);
+    SET v_newAct3= IF(v_can_use_prev=1 AND p_Act3 IS NULL, v_prAct3, p_Act3);
+
+    SET v_newRec1= IF(v_can_use_prev=1 AND p_Rec1 IS NULL, v_prRec1, p_Rec1);
+    SET v_newRec2= IF(v_can_use_prev=1 AND p_Rec2 IS NULL, v_prRec2, p_Rec2);
+    SET v_newRec3= IF(v_can_use_prev=1 AND p_Rec3 IS NULL, v_prRec3, p_Rec3);
+
+    SET v_newApp1= IF(v_can_use_prev=1 AND p_App1 IS NULL, v_prApp1, p_App1);
+    SET v_newApp2= IF(v_can_use_prev=1 AND p_App2 IS NULL, v_prApp2, p_App2);
+    SET v_newApp3= IF(v_can_use_prev=1 AND p_App3 IS NULL, v_prApp3, p_App3);
+
+    -- 3-2) 누적치: (v_can_use_prev=1 AND 현재 NULL) -> 직전값
+    --                (v_can_use_prev=1 AND 현재 < 직전) -> 직전값
+    --                그 외 그대로
+    SET v_newTotActEng = CASE
+        WHEN v_can_use_prev=1 AND p_TotActEng IS NULL THEN v_prTotActEng
+        WHEN v_can_use_prev=1 AND p_TotActEng IS NOT NULL AND v_prTotActEng IS NOT NULL AND p_TotActEng < v_prTotActEng THEN v_prTotActEng
+        ELSE p_TotActEng END;
+
+    SET v_newTotRecEng = CASE
+        WHEN v_can_use_prev=1 AND p_TotRecEng IS NULL THEN v_prTotRecEng
+        WHEN v_can_use_prev=1 AND p_TotRecEng IS NOT NULL AND v_prTotRecEng IS NOT NULL AND p_TotRecEng < v_prTotRecEng THEN v_prTotRecEng
+        ELSE p_TotRecEng END;
+
+    SET v_newTotAppEng = CASE
+        WHEN v_can_use_prev=1 AND p_TotAppEng IS NULL THEN v_prTotAppEng
+        WHEN v_can_use_prev=1 AND p_TotAppEng IS NOT NULL AND v_prTotAppEng IS NOT NULL AND p_TotAppEng < v_prTotAppEng THEN v_prTotAppEng
+        ELSE p_TotAppEng END;
+
+    /* 4) INSERT (동적 테이블명, 보정 결과 반영) */
+    SET @sql := CONCAT(
+      'INSERT INTO `', p_TblName, '` (',
+      'Rec, V1n, V2n, V3n, I1, I2, I3, Act1, Act2, Act3, Rec1, Rec2, Rec3, ',
+      'App1, App2, App3, pf1, pf2, pf3, Ang1, Ang2, Ang3, V12, V23, V31, ',
+      'Freq, TotAct, TotRec, TotApp, TotPF, TotAng, SumI, AvgVLN, AvgVLL, ',
+      'AvgI, INeut, ThdV1, ThdV2, ThdV3, ThdI1, ThdI2, ThdI3, ThdVAvg, ThdIAvg, ',
+      'TotActEng, TotRecEng, TotAppEng) ',
+      'VALUES (',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ',
+      '?, ?, ?)',
+      ''  -- no-op, for clean CONCAT ending
+    );
+
+    -- 매핑 변수 설정
+    SET @p_Rec  = p_Rec;
+
+    SET @p_V1n  = v_newV1n;  SET @p_V2n  = v_newV2n;  SET @p_V3n  = v_newV3n;
+    SET @p_I1   = v_newI1;   SET @p_I2   = v_newI2;   SET @p_I3   = v_newI3;
+
+    SET @p_Act1 = v_newAct1; SET @p_Act2 = v_newAct2; SET @p_Act3 = v_newAct3;
+    SET @p_Rec1 = v_newRec1; SET @p_Rec2 = v_newRec2; SET @p_Rec3 = v_newRec3;
+    SET @p_App1 = v_newApp1; SET @p_App2 = v_newApp2; SET @p_App3 = v_newApp3;
+
+    SET @p_pf1  = p_pf1;     SET @p_pf2  = p_pf2;     SET @p_pf3  = p_pf3;
+    SET @p_Ang1 = p_Ang1;    SET @p_Ang2 = p_Ang2;    SET @p_Ang3 = p_Ang3;
+    SET @p_V12  = p_V12;     SET @p_V23  = p_V23;     SET @p_V31  = p_V31;
+
+    SET @p_Freq   = p_Freq;
+    SET @p_TotAct = p_TotAct; SET @p_TotRec = p_TotRec;
+    SET @p_TotApp = p_TotApp; SET @p_TotPF  = p_TotPF; SET @p_TotAng = p_TotAng;
+
+    SET @p_SumI   = p_SumI;
+    SET @p_AvgVLN = p_AvgVLN; SET @p_AvgVLL = p_AvgVLL;
+    SET @p_AvgI   = p_AvgI;   SET @p_INeut  = p_INeut;
+
+    SET @p_ThdV1 = p_ThdV1; SET @p_ThdV2 = p_ThdV2; SET @p_ThdV3 = p_ThdV3;
+    SET @p_ThdI1 = p_ThdI1; SET @p_ThdI2 = p_ThdI2; SET @p_ThdI3 = p_ThdI3;
+    SET @p_ThdVAvg = p_ThdVAvg; SET @p_ThdIAvg = p_ThdIAvg;
+
+    SET @p_TotActEng = v_newTotActEng;
+    SET @p_TotRecEng = v_newTotRecEng;
+    SET @p_TotAppEng = v_newTotAppEng;
+
+    PREPARE stmt FROM @sql;
+    EXECUTE stmt USING
+      @p_Rec,
+      @p_V1n, @p_V2n, @p_V3n,
+      @p_I1, @p_I2, @p_I3,
+      @p_Act1, @p_Act2, @p_Act3,
+      @p_Rec1, @p_Rec2, @p_Rec3,
+      @p_App1, @p_App2, @p_App3,
+      @p_pf1, @p_pf2, @p_pf3,
+      @p_Ang1, @p_Ang2, @p_Ang3,
+      @p_V12, @p_V23, @p_V31,
+      @p_Freq, @p_TotAct, @p_TotRec, @p_TotApp, @p_TotPF, @p_TotAng,
+      @p_SumI, @p_AvgVLN, @p_AvgVLL,
+      @p_AvgI, @p_INeut,
+      @p_ThdV1, @p_ThdV2, @p_ThdV3,
+      @p_ThdI1, @p_ThdI2, @p_ThdI3,
+      @p_ThdVAvg, @p_ThdIAvg,
+      @p_TotActEng, @p_TotRecEng, @p_TotAppEng;
+    DEALLOCATE PREPARE stmt;
+
+    COMMIT;
+END;
+
+
+

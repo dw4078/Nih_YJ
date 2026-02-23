@@ -1,0 +1,89 @@
+
+[Soc_Test1]
+Connected to server
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 1F
+Function: 04
+Data Bytes: 140
+RegPair[0] = 42 2E E0 66 → Float = 43.719139
+RegPair[1] = 00 00 00 00 → Float = 0.000000
+RegPair[2] = 00 00 00 00 → Float = 0.000000
+RegPair[3] = 00 00 00 00 → Float = 0.000000
+RegPair[4] = 00 00 00 00 → Float = 0.000000
+RegPair[5] = 00 00 00 00 → Float = 0.000000
+RegPair[6] = 00 00 00 00 → Float = 0.000000
+RegPair[7] = 00 00 00 00 → Float = 0.000000
+RegPair[8] = 00 00 00 00 → Float = 0.000000
+RegPair[9] = 00 00 00 00 → Float = 0.000000
+RegPair[10] = 00 00 00 00 → Float = 0.000000
+RegPair[11] = 00 00 00 00 → Float = 0.000000
+RegPair[12] = 00 00 00 00 → Float = 0.000000
+RegPair[13] = 00 00 00 00 → Float = 0.000000
+RegPair[14] = 00 00 00 00 → Float = 0.000000
+RegPair[15] = 00 00 00 00 → Float = 0.000000
+RegPair[16] = 00 00 00 00 → Float = 0.000000
+RegPair[17] = 00 00 00 00 → Float = 0.000000
+RegPair[18] = 00 00 00 00 → Float = 0.000000
+RegPair[19] = 00 00 00 00 → Float = 0.000000
+RegPair[20] = 00 00 00 00 → Float = 0.000000
+RegPair[21] = 42 31 D5 7E → Float = 44.458488
+RegPair[22] = 00 00 00 00 → Float = 0.000000
+RegPair[23] = 42 31 AF D4 → Float = 44.421707
+RegPair[24] = 42 6F FB E0 → Float = 59.995972
+RegPair[25] = 00 00 00 00 → Float = 0.000000
+RegPair[26] = 00 00 00 00 → Float = 0.000000
+RegPair[27] = 00 00 00 00 → Float = 0.000000
+RegPair[28] = 00 00 00 00 → Float = 0.000000
+RegPair[29] = 00 00 00 00 → Float = 0.000000
+RegPair[30] = 00 00 00 00 → Float = 0.000000
+RegPair[31] = 00 00 00 00 → Float = 0.000000
+RegPair[32] = 41 EF 22 4F → Float = 29.891752
+RegPair[33] = 00 00 00 00 → Float = 0.000000
+RegPair[34] = 00 00 00 00 → Float = 0.000000
+
+
+[Soc_Test2]
+Connected to server: 192.168.0.152
+
+[ID=1] 01 03 00 01 00 03 54 0B
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 01
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 FC → Word = 252 → Decimal = 25.2
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+[ID=2] 02 03 00 01 00 03 54 38
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 02
+Function: 03
+Data Bytes: 6
+Reg[0] = 00 EB → Word = 235 → Decimal = 23.5
+Reg[1] = F8 31 → Word = 63537 → Decimal = 6353.7
+Reg[2] = 00 00 → Word = 0 → Decimal = 0.0
+
+[ID=11] 0B 03 00 22 00 02 64 AB
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 0B
+Function: 03
+Data Bytes: 4
+RegPair[0] = 00 00 00 00 → CV = 0x00000000 → 0 [리터]
+
+
+[Soc_Test3]
+Connected to server: 192.168.0.156
+
+[ID=21] 15 04 00 01 00 02 23 1F
+Modbus 요청 프레임 전송 완료
+응답 수신 성공:
+Slave ID: 15
+Function: 04
+Data Bytes: 4
+Response:15 04 04 00 00 01 54 AF EA
+EC Raw = 0000 (0)
+PH Raw = 0154 (340) → PH = 3.40

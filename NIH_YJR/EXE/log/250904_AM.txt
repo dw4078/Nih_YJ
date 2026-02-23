@@ -1,0 +1,22 @@
+﻿2025-09-04 07:36:08 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:36:08 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:37:29 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:37:31 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:38:15 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:38:28 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:48:14 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:48:16 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:49:01 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:49:01 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:55:05 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:55:05 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:55:39 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:55:42 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 07:56:54 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 07:56:57 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 08:01:30 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 08:01:32 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 08:03:10 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 08:03:10 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008
+2025-09-04 08:16:02 [ERROR] MainF: 원격 Database 연결 실패: Cannot connect to server on host '14.42.209.171': Connection timed out
+2025-09-04 08:16:33 [ERROR] MainF: Application Exception: : Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008 - Access violation at address 0068EBFF in module 'NYJr04.exe'. Read of address 00000008

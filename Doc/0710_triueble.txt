@@ -1,0 +1,113 @@
+2025-07-10 17:13:49 [INFO] ElecWorker: 히트펌프 (172.30.1.86) Data Read Success
+2025-07-10 17:13:49 [INFO] ElecWorker: After processing [172.30.1.86][ID=32][ErrCnt=0]
+2025-07-10 17:13:49 [REPORT] ElecWorker: Sensor [열풍기] connected successfully
+2025-07-10 17:13:49 [INFO] ElecWorker: Before processing [172.30.1.86][ID=33][ErrCnt=0]
+2025-07-10 17:13:50 [INFO] ElecWorker: 열풍기 (172.30.1.86) Data Read Success
+2025-07-10 17:13:50 [INFO] ElecWorker: After processing [172.30.1.86][ID=33][ErrCnt=0]
+2025-07-10 17:13:50 [REPORT] ElecWorker: [172.30.1.86] Network marked as available
+2025-07-10 17:13:50 [REPORT] TempWorker: Cycle started - 17:13:47
+2025-07-10 17:13:50 [REPORT] TempWorker: Sensor [온도센서1] connected successfully
+2025-07-10 17:13:50 [REPORT] TempWorker: After [172.30.1.95][ID=1][ErrCnt=0]
+2025-07-10 17:13:50 [DATA] TempWorker: 온도센서1 (172.30.1.95)  Data Read Success >> 28.90 
+2025-07-10 17:13:51 [REPORT] TempWorker: Sensor [온도센서2] connected successfully
+2025-07-10 17:13:51 [REPORT] TempWorker: After [172.30.1.95][ID=2][ErrCnt=0]
+2025-07-10 17:13:51 [DATA] TempWorker: 온도센서2 (172.30.1.95)  Data Read Success >> 29.60 
+2025-07-10 17:13:51 [REPORT] TempWorker: Sensor [유량센서1] connected successfully
+2025-07-10 17:13:51 [REPORT] TempWorker: After [172.30.1.95][ID=11][ErrCnt=0]
+2025-07-10 17:13:51 [DATA] TempWorker: 유량센서1 (172.30.1.95)  Data Read Success >> 0.00 
+2025-07-10 17:13:51 [REPORT] TempWorker: [172.30.1.95][ID=1] Info.IsAvailable=True
+2025-07-10 17:13:51 [REPORT] TempWorker: Cycle started - 17:13:47
+2025-07-10 17:13:52 [REPORT] TempWorker: Sensor [온도센서3] connected successfully
+2025-07-10 17:13:52 [REPORT] TempWorker: After [172.30.1.92][ID=1][ErrCnt=0]
+2025-07-10 17:13:52 [DATA] TempWorker: 온도센서3 (172.30.1.92)  Data Read Success >> 31.80 
+2025-07-10 17:13:52 [REPORT] TempWorker: Sensor [온도센서4] connected successfully
+2025-07-10 17:13:52 [REPORT] TempWorker: After [172.30.1.92][ID=2][ErrCnt=0]
+2025-07-10 17:13:52 [DATA] TempWorker: 온도센서4 (172.30.1.92)  Data Read Success >> 25.10 
+2025-07-10 17:13:52 [REPORT] TempWorker: Sensor [유량센서2] connected successfully
+2025-07-10 17:13:52 [REPORT] TempWorker: After [172.30.1.92][ID=11][ErrCnt=0]
+2025-07-10 17:13:53 [DATA] TempWorker: 유량센서2 (172.30.1.92)  Data Read Success >> 0.00 
+2025-07-10 17:13:53 [REPORT] TempWorker: [172.30.1.92][ID=1] Info.IsAvailable=True
+2025-07-10 17:13:53 [REPORT] TempWorker: Cycle started - 17:13:47
+2025-07-10 17:13:53 [REPORT] TempWorker: Sensor [온도센서5] connected successfully
+2025-07-10 17:13:53 [REPORT] TempWorker: After [172.30.1.93][ID=1][ErrCnt=0]
+2025-07-10 17:13:53 [DATA] TempWorker: 온도센서5 (172.30.1.93)  Data Read Success >> 27.90 
+2025-07-10 17:13:53 [REPORT] TempWorker: Sensor [온도센서6] connected successfully
+2025-07-10 17:13:53 [REPORT] TempWorker: After [172.30.1.93][ID=2][ErrCnt=0]
+2025-07-10 17:13:53 [DATA] TempWorker: 온도센서6 (172.30.1.93)  Data Read Success >> 25.50 
+2025-07-10 17:13:54 [REPORT] TempWorker: Sensor [유량센서3] connected successfully
+2025-07-10 17:13:54 [REPORT] TempWorker: After [172.30.1.93][ID=11][ErrCnt=0]
+2025-07-10 17:13:54 [DATA] TempWorker: 유량센서3 (172.30.1.93)  Data Read Success >> 0.00 
+2025-07-10 17:13:54 [REPORT] TempWorker: [172.30.1.93][ID=1] Info.IsAvailable=True
+2025-07-10 17:13:54 [REPORT] TempWorker: Cycle started - 17:13:47
+2025-07-10 17:13:54 [REPORT] TempWorker: Sensor [온도센서7] connected successfully
+2025-07-10 17:13:54 [REPORT] TempWorker: After [172.30.1.91][ID=1][ErrCnt=0]
+2025-07-10 17:13:54 [DATA] TempWorker: 온도센서7 (172.30.1.91)  Data Read Success >> 30.80 
+2025-07-10 17:13:54 [REPORT] TempWorker: Sensor [온도센서8] connected successfully
+2025-07-10 17:13:54 [REPORT] TempWorker: After [172.30.1.91][ID=2][ErrCnt=0]
+2025-07-10 17:13:55 [DATA] TempWorker: 온도센서8 (172.30.1.91)  Data Read Success >> 27.60 
+2025-07-10 17:13:55 [REPORT] TempWorker: Sensor [유량센서4] connected successfully
+2025-07-10 17:13:55 [REPORT] TempWorker: After [172.30.1.91][ID=11][ErrCnt=0]
+2025-07-10 17:13:55 [DATA] TempWorker: 유량센서4 (172.30.1.91)  Data Read Success >> 0.00 
+2025-07-10 17:13:55 [REPORT] TempWorker: [172.30.1.91][ID=1] Info.IsAvailable=True
+2025-07-10 17:13:55 [REPORT] TempWorker: Cycle started - 17:13:47
+2025-07-10 17:13:48 [INFO] WriteElec: DB 저장 성공 - t0102001
+2025-07-10 17:13:48 [INFO] WriteElec: R-DB 저장 성공 - t0102001
+2025-07-10 17:13:57 [REPORT] WriteElec: LQueElec size 2
+2025-07-10 17:13:57 [REPORT] WriteElec: LQueElec size 2
+2025-07-10 17:13:57 [ERROR] TempWorker: Sensor [온도센서9] Connect failed [1/2] - Connect timed out.
+2025-07-10 17:13:57 [INFO] WriteElec: DB 저장 성공 - t0102002
+2025-07-10 17:14:00 [REPORT] WriteElec: LQueElec size 1
+2025-07-10 17:14:00 [ERROR] MainF: Local Db Event record error - Invalid pointer operation
+2025-07-10 17:14:00 [ERROR] MainF: Local Db Event record error - Access violation at address 004BB838 in module 'NYJ_006.exe'. Write of address FFFFFFFC
+2025-07-10 17:14:00 [REPORT] WriteElec: LQueElec size 1
+2025-07-10 17:14:00 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:00 [ERROR] TempWorker: Sensor [온도센서9] Connect failed [2/2] - Connect timed out.
+2025-07-10 17:14:00 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:00 [ERROR] MainF: Remote Db Event record error - Access violation at address 00405D0D in module 'NYJ_006.exe'. Read of address 4920544E
+2025-07-10 17:14:00 [ERROR] TempWorker: Sensor [온도센서9] connection failed after retries
+2025-07-10 17:14:00 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:01 [REPORT] TempWorker: Sensor [온도센서10] connected successfully
+2025-07-10 17:14:01 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:01 [REPORT] TempWorker: After [172.30.1.90][ID=2][ErrCnt=0]
+2025-07-10 17:14:01 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:01 [DATA] TempWorker: 온도센서10 (172.30.1.90)  Data Read Success >> 28.90 
+2025-07-10 17:14:01 [REPORT] TempWorker: Sensor [유량센서5] connected successfully
+2025-07-10 17:14:01 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] TempWorker: After [172.30.1.90][ID=11][ErrCnt=0]
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [DATA] TempWorker: 유량센서5 (172.30.1.90)  Data Read Success >> 0.00 
+2025-07-10 17:14:02 [REPORT] TempWorker: [172.30.1.90][ID=2] Info.IsAvailable=True
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] EcPhWorker: Cycle started - 17:13:47
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] EcPhWorker: Sensor [EC/PH센서] connected successfully
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [DATA] EcPhWorker: EC/PH센서 (172.30.1.94) Data Read Success >> Ec: 0, Ph :3.30 
+2025-07-10 17:14:02 [REPORT] EcPhWorker: [172.30.1.94][ID=21] Info.IsAvailable=True
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:00 [ERROR] WriteElec: Local Elec Data Save Error : t0102003 - Access violation at address 006BDA0C in module 'NYJ_006.exe'. Read of address 69747715
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:00 [INFO] WriteElec: R-DB 저장 성공 - t0102003
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] WriteElec: LQueElec size 0
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [INFO] WriteElec: DB 저장 성공 - t0102003
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] WriteElec: LQueElec size 0
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [INFO] WriteFlow: DB 저장 성공 - t0188002
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] WriteFlow: LQueFlow size 0
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [INFO] WriteTemp: DB 저장 성공 - t0188001
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] WriteTemp: LQueTemp size 0
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [INFO] WriteTemp: R-DB 저장 성공 - t0188001
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] WriteTemp: LQueTemp size 0
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [INFO] WriteFlow: R-DB 저장 성공 - t0188002
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF
+2025-07-10 17:14:02 [REPORT] WriteFlow: LQueFlow size 0
+2025-07-10 17:14:02 [ERROR] MainF: Local Db Event record error - Access violation at address 004083C2 in module 'NYJ_006.exe'. Write of address FFFFFFFF

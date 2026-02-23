@@ -1,0 +1,398 @@
+unit Tool_DataTable;
+{$I TeeDefs.inc}
+
+interface
+
+uses
+  {$IFNDEF LINUX}
+  Windows, Messages,
+  {$ENDIF}
+  SysUtils, Classes,
+  {$IFDEF CLX}
+  QGraphics, QControls, QForms, QDialogs, QExtCtrls, QStdCtrls, QComCtrls,
+  {$ELSE}
+  Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, ComCtrls,
+  {$ENDIF}
+  Base, TeEngine, Series, TeeProcs, Chart, TeeTools, TeeDataTableTool,
+  TeeGDIPlus;
+
+type
+  TDataTableToolForm = class(TBaseForm)
+    Series1: TBarSeries;
+    Series2: TBarSeries;
+    Series3: TBarSeries;
+    Button4: TButton;
+    Button1: TButton;
+    Button2: TButton;
+    Button3: TButton;
+    CheckBox1: TCheckBox;
+    Button5: TButton;
+    procedure FormCreate(Sender: TObject);
+    procedure Button4Click(Sender: TObject);
+    procedure Button1Click(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
+    procedure Button3Click(Sender: TObject);
+    procedure CheckBox1Click(Sender: TObject);
+    procedure Button5Click(Sender: TObject);
+  private
+    { Private declarations }
+    DataTable : TDataTableTool;
+  public
+    { Public declarations }
+  end;
+
+implementation
+
+uses 
+  EditChar;
+
+{$IFNDEF CLX}
+{$R *.DFM}
+{$ELSE}
+{$R *.xfm}
+{$ENDIF}
+
+procedure TDataTableToolForm.FormCreate(Sender: TObject);
+begin
+  inherited;
+  DataTable:=TDataTableTool.Create(Self);
+  DataTable.ParentChart:=Chart1;
+
+  DataTable.Font.Size := 10;
+
+  Series1.ValueFormat:='#,###';
+  Series2.ValueFormat:='#,###';
+  Series3.ValueFormat:='#,###';
+
+  Chart1.Axes.Bottom.MinorTicks.Hide;
+
+  Chart1[1].SetNull(3);
+end;
+
+procedure TDataTableToolForm.Button4Click(Sender: TObject);
+begin
+  Series1.FillSampleValues(1);
+end;
+
+procedure TDataTableToolForm.Button1Click(Sender: TObject);
+begin
+  Series1.FillSampleValues(2);
+end;
+
+procedure TDataTableToolForm.Button2Click(Sender: TObject);
+var tmp : TChartSeriesClass;
+begin
+  if Series1.YMandatory then
+     tmp:=THorizBarSeries
+  else
+     tmp:=TBarSeries;
+
+  ChangeAllSeriesType(Chart1, tmp);
+end;
+
+procedure TDataTableToolForm.Button3Click(Sender: TObject);
+var t : Integer;
+begin
+  for t:=0 to Chart1.SeriesCount-1 do
+  with Chart1[t] do
+  if YMandatory then
+  begin
+    if HorizAxis=aBottomAxis then
+       HorizAxis:=aTopAxis
+    else
+       HorizAxis:=aBottomAxis;
+  end
+  else
+  begin
+    if VertAxis=aLeftAxis then
+       VertAxis:=aRightAxis
+    else
+       VertAxis:=aLeftAxis;
+  end;
+end;
+
+procedure TDataTableToolForm.CheckBox1Click(Sender: TObject);
+var t : Integer;
+begin
+  for t:=0 to Chart1.SeriesCount-1 do
+  with Chart1[t] do
+  if Visible then
+  begin
+    if YMandatory then
+       with GetHorizAxis do Inverted:=CheckBox1.Checked
+    else
+       with GetVertAxis do Inverted:=CheckBox1.Checked;
+
+    break;
+  end;
+end;
+
+procedure TDataTableToolForm.Button5Click(Sender: TObject);
+begin
+  EditChartTool(Self,DataTable);
+end;
+
+initialization
+  RegisterClass(TDataTableToolForm);
+end.
+
+
+
+inherited DataTableToolForm: TDataTableToolForm
+  Left = 341
+  Top = 141
+  ClientHeight = 445
+  ClientWidth = 525
+  PixelsPerInch = 96
+  TextHeight = 13
+  inherited BaseSplitter1: TSplitter
+    Width = 525
+  end
+  inherited Memo1: TMemo
+    Width = 525
+    Lines.Strings = (
+      
+        'The DataTable tool associate a table with the given Axis showing' +
+        ' the numeric value of each Point at '
+      'that '
+      'Axis location.'
+      ''
+      
+        'The Series Legend elements may optionally be displayed at he sid' +
+        'e of the Grid.')
+  end
+  inherited Panel1: TPanel
+    Width = 525
+    object Button4: TButton
+      Left = 11
+      Top = 8
+      Width = 46
+      Height = 25
+      Caption = 'Fill 1'
+      TabOrder = 0
+      OnClick = Button4Click
+    end
+    object Button1: TButton
+      Left = 59
+      Top = 8
+      Width = 47
+      Height = 25
+      Caption = 'Fill 2'
+      TabOrder = 1
+      OnClick = Button1Click
+    end
+    object Button2: TButton
+      Left = 115
+      Top = 8
+      Width = 105
+      Height = 25
+      Caption = 'Vert <--> Horiz'
+      TabOrder = 2
+      OnClick = Button2Click
+    end
+    object Button3: TButton
+      Left = 222
+      Top = 8
+      Width = 113
+      Height = 25
+      Caption = 'Axis <--> Other Axis'
+      TabOrder = 3
+      OnClick = Button3Click
+    end
+    object CheckBox1: TCheckBox
+      Left = 346
+      Top = 12
+      Width = 96
+      Height = 17
+      Caption = 'Axis Inverted'
+      TabOrder = 4
+      OnClick = CheckBox1Click
+    end
+    object Button5: TButton
+      Left = 446
+      Top = 8
+      Width = 57
+      Height = 25
+      Caption = '&Edit'
+      TabOrder = 5
+      OnClick = Button5Click
+    end
+  end
+  inherited Chart1: TChart
+    Width = 525
+    Height = 289
+    BackWall.Brush.Gradient.Balance = 7
+    BackWall.Brush.Gradient.EndColor = 11402971
+    BackWall.Brush.Gradient.MidColor = 14988394
+    BackWall.Brush.Gradient.RadialX = 18
+    BackWall.Brush.Gradient.RadialY = -51
+    BackWall.Brush.Gradient.StartColor = 4536455
+    BackWall.Brush.Gradient.Visible = True
+    BackWall.Transparency = 40
+    BackWall.Transparent = False
+    BottomWall.Brush.Gradient.Balance = 6
+    BottomWall.Brush.Gradient.EndColor = 1380441
+    BottomWall.Brush.Gradient.MidColor = 9640241
+    BottomWall.Brush.Gradient.RadialX = 92
+    BottomWall.Brush.Gradient.RadialY = 79
+    BottomWall.Brush.Gradient.StartColor = 12031944
+    BottomWall.Transparency = 86
+    BottomWall.Transparent = True
+    Foot.Alignment = taRightJustify
+    Foot.Brush.Gradient.Balance = 86
+    Foot.Brush.Gradient.EndColor = 16683183
+    Foot.Brush.Gradient.MidColor = 9763149
+    Foot.Brush.Gradient.RadialX = 35
+    Foot.Brush.Gradient.RadialY = -27
+    Foot.Brush.Gradient.StartColor = 789104
+    Foot.Brush.Gradient.Visible = True
+    Foot.Color = 1732418
+    Foot.Font.Color = 14525194
+    Foot.Font.Height = -13
+    Foot.Frame.Color = 13611440
+    Foot.Shadow.HorizSize = 4
+    Foot.Shadow.VertSize = 4
+    Foot.Transparency = 44
+    Gradient.RadialX = 75
+    Gradient.RadialY = -21
+    LeftWall.Brush.Gradient.Balance = 67
+    LeftWall.Brush.Gradient.EndColor = 11652290
+    LeftWall.Brush.Gradient.MidColor = 12567901
+    LeftWall.Brush.Gradient.RadialX = 9
+    LeftWall.Brush.Gradient.RadialY = 92
+    LeftWall.Brush.Gradient.StartColor = 13157407
+    LeftWall.Transparency = 96
+    LeftWall.Transparent = True
+    Legend.Brush.Gradient.Balance = 33
+    Legend.Brush.Gradient.MidColor = 12615935
+    Legend.Brush.Gradient.RadialX = -95
+    Legend.Brush.Gradient.RadialY = 72
+    Legend.Brush.Gradient.StartColor = 9152383
+    Legend.Brush.Gradient.Visible = True
+    Legend.CheckBoxes = True
+    Legend.Color = 9372389
+    Legend.Frame.Color = 10142083
+    Legend.Frame.Width = 0
+    Legend.Transparency = 68
+    MarginTop = 10
+    RightWall.Brush.Gradient.Balance = 72
+    RightWall.Brush.Gradient.EndColor = 2477505
+    RightWall.Brush.Gradient.MidColor = 9642485
+    RightWall.Brush.Gradient.RadialX = 49
+    RightWall.Brush.Gradient.RadialY = 62
+    RightWall.Brush.Gradient.StartColor = 12893670
+    RightWall.Transparency = 31
+    SubFoot.Alignment = taLeftJustify
+    SubFoot.Brush.Gradient.Balance = 63
+    SubFoot.Brush.Gradient.EndColor = 8772690
+    SubFoot.Brush.Gradient.MidColor = 1902959
+    SubFoot.Brush.Gradient.RadialX = -99
+    SubFoot.Brush.Gradient.RadialY = 47
+    SubFoot.Brush.Gradient.StartColor = 6822280
+    SubFoot.Color = 12750101
+    SubFoot.Font.Color = 5774205
+    SubFoot.Font.Height = -17
+    SubFoot.Frame.Color = 11584657
+    SubFoot.Shadow.HorizSize = 4
+    SubFoot.Shadow.VertSize = 4
+    SubFoot.Transparency = 76
+    SubTitle.Alignment = taLeftJustify
+    SubTitle.Brush.Gradient.Balance = 18
+    SubTitle.Brush.Gradient.EndColor = 4784447
+    SubTitle.Brush.Gradient.MidColor = 3278887
+    SubTitle.Brush.Gradient.RadialX = -65
+    SubTitle.Brush.Gradient.RadialY = -62
+    SubTitle.Brush.Gradient.StartColor = 718883
+    SubTitle.Color = 14991546
+    SubTitle.Font.Color = 4832862
+    SubTitle.Font.Height = -15
+    SubTitle.Frame.Color = 13008106
+    SubTitle.Shadow.HorizSize = 0
+    SubTitle.Shadow.VertSize = 0
+    SubTitle.Transparency = 16
+    Title.Brush.Gradient.RadialX = -87
+    Title.Brush.Gradient.RadialY = 53
+    Title.Color = 13986749
+    Title.Frame.Color = 11226372
+    Title.Shadow.HorizSize = 4
+    Title.Shadow.VertSize = 4
+    Title.Transparency = 75
+    Title.Visible = False
+    ColorPaletteIndex = 1
+    object Series1: TBarSeries
+      HoverElement = []
+      BarPen.Visible = False
+      Marks.Brush.Gradient.Balance = 0
+      Marks.Brush.Gradient.EndColor = 8824657
+      Marks.Brush.Gradient.MidColor = 14677610
+      Marks.Brush.Gradient.RadialX = -12
+      Marks.Brush.Gradient.RadialY = 43
+      Marks.Brush.Gradient.StartColor = 5663413
+      Marks.Font.Color = 2527557
+      Marks.Frame.Color = 4522029
+      Marks.Shadow.HorizSize = 0
+      Marks.Shadow.VertSize = 0
+      Marks.Transparency = 91
+      Marks.Visible = False
+      Marks.BackColor = 12375224
+      Marks.Color = 12375224
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
+      Data = {
+        00060000009A999999996761403433333333976540CECCCCCCCC106240696666
+        66668E594069666666662655406966666666D85140}
+    end
+    object Series2: TBarSeries
+      HoverElement = []
+      BarPen.Visible = False
+      Marks.Brush.Gradient.Balance = 29
+      Marks.Brush.Gradient.EndColor = 2416755
+      Marks.Brush.Gradient.MidColor = 12870596
+      Marks.Brush.Gradient.RadialX = -2
+      Marks.Brush.Gradient.RadialY = 64
+      Marks.Brush.Gradient.StartColor = 7521196
+      Marks.Font.Color = 5084722
+      Marks.Frame.Color = 7549782
+      Marks.Shadow.HorizSize = 2
+      Marks.Shadow.VertSize = 2
+      Marks.Transparency = 67
+      Marks.Visible = False
+      Marks.BackColor = 2921646
+      Marks.Color = 2921646
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
+      Data = {
+        0006000000ABF1D24D62F144400F2DB29DEFFF4240CA76BE9F1A1A4740A445B6
+        F3FD5C3D40B147E17A143A2E402FB29DEFA7283540}
+    end
+    object Series3: TBarSeries
+      HoverElement = []
+      BarPen.Visible = False
+      Marks.Brush.Gradient.Balance = 86
+      Marks.Brush.Gradient.EndColor = 11519822
+      Marks.Brush.Gradient.MidColor = 5180241
+      Marks.Brush.Gradient.RadialX = 49
+      Marks.Brush.Gradient.RadialY = -54
+      Marks.Brush.Gradient.StartColor = 15945311
+      Marks.Font.Color = 5029892
+      Marks.Frame.Color = 15465217
+      Marks.Shadow.HorizSize = 2
+      Marks.Shadow.VertSize = 2
+      Marks.Transparency = 65
+      Marks.Visible = False
+      Marks.BackColor = 8227949
+      Marks.Color = 8227949
+      XValues.Name = 'X'
+      XValues.Order = loAscending
+      YValues.Name = 'Bar'
+      YValues.Order = loNone
+      Data = {
+        0006000000BB490C02CBD65040D44D6210787E544016AE47E13ACD5840D778E9
+        26D13C5A406B91ED7CBFD95F4022B0726881786240}
+    end
+  end
+end

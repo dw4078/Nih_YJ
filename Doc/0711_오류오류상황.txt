@@ -1,0 +1,248 @@
+2025-07-11 13:08:37 [DATA] ElecWorker: Cycle started - 13:08:37
+2025-07-11 13:08:38 [DATA] ElecWorker: 전체전력 (172.30.1.86) Data Read Success
+2025-07-11 13:08:39 [DATA] ElecWorker: 히트펌프 (172.30.1.86) Data Read Success
+2025-07-11 13:08:40 [DATA] ElecWorker: 열풍기 (172.30.1.86) Data Read Success
+2025-07-11 13:08:40 [DATA] TempWorker: Cycle started - 13:08:37
+2025-07-11 13:08:40 [DATA] TempWorker: 온도센서1 (172.30.1.95)  Data Read Success >> 25.70 
+2025-07-11 13:08:41 [DATA] TempWorker: 온도센서2 (172.30.1.95)  Data Read Success >> 33.30 
+2025-07-11 13:08:41 [DATA] TempWorker: 유량센서1 (172.30.1.95)  Data Read Success >> 650.40 
+2025-07-11 13:08:41 [DATA] TempWorker: Cycle started - 13:08:37
+2025-07-11 13:08:42 [DATA] TempWorker: 온도센서3 (172.30.1.92)  Data Read Success >> 33.40 
+2025-07-11 13:08:42 [DATA] TempWorker: 온도센서4 (172.30.1.92)  Data Read Success >> 22.20 
+2025-07-11 13:08:43 [DATA] TempWorker: 유량센서2 (172.30.1.92)  Data Read Success >> 66.10 
+2025-07-11 13:08:43 [DATA] TempWorker: Cycle started - 13:08:37
+2025-07-11 13:08:43 [DATA] TempWorker: 온도센서5 (172.30.1.93)  Data Read Success >> 30.70 
+2025-07-11 13:08:43 [DATA] TempWorker: 온도센서6 (172.30.1.93)  Data Read Success >> 21.00 
+2025-07-11 13:08:44 [DATA] TempWorker: 유량센서3 (172.30.1.93)  Data Read Success >> 73.60 
+2025-07-11 13:08:44 [DATA] TempWorker: Cycle started - 13:08:37
+2025-07-11 13:08:44 [DATA] TempWorker: 온도센서7 (172.30.1.91)  Data Read Success >> 32.50 
+2025-07-11 13:08:45 [DATA] TempWorker: 온도센서8 (172.30.1.91)  Data Read Success >> 22.60 
+2025-07-11 13:08:45 [DATA] TempWorker: 유량센서4 (172.30.1.91)  Data Read Success >> 0.00 
+2025-07-11 13:08:45 [DATA] TempWorker: Cycle started - 13:08:37
+2025-07-11 13:08:46 [DATA] TempWorker: 온도센서9 (172.30.1.90)  Data Read Success >> 33.80 
+2025-07-11 13:08:46 [DATA] TempWorker: 온도센서10 (172.30.1.90)  Data Read Success >> 26.30 
+2025-07-11 13:08:46 [DATA] TempWorker: 유량센서5 (172.30.1.90)  Data Read Success >> 208.60 
+2025-07-11 13:08:46 [DATA] EcPhWorker: Cycle started - 13:08:37
+2025-07-11 13:08:47 [DATA] EcPhWorker: EC/PH센서 (172.30.1.94) Data Read Success >> Ec: 0, Ph :3.30 
+2025-07-11 13:13:37 [DATA] ElecWorker: Cycle started - 13:13:37
+
+...........
+
+
+2025-07-11 16:23:39 [DATA] ElecWorker: Cycle started - 16:23:39
+2025-07-11 16:23:39 [INFO] ElecWorker: Sensor [전체전력] connected
+2025-07-11 16:23:40 [DATA] ElecWorker: 전체전력 (172.30.1.86) Data Read Success
+2025-07-11 16:23:40 [INFO] ElecWorker: After processing [172.30.1.86][ID=31][ErrCnt=0]
+2025-07-11 16:23:40 [INFO] WriteElec: DB 저장 성공 - t0102001
+2025-07-11 16:23:40 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:23:40 [INFO] WriteElec: R-DB 저장 성공 - t0102001
+2025-07-11 16:23:40 [ERROR] MainF: Remote Db Event record error - #42000You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '2025-07-11 16:23:40.498', 'Info'Info', 'WriteElec', 'R-DB \저\장 \성\공')' at line 1
+2025-07-11 16:23:40 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:23:40 [INFO] ElecWorker: Sensor [히트펌프] connected
+2025-07-11 16:23:41 [DATA] ElecWorker: 히트펌프 (172.30.1.86) Data Read Success
+2025-07-11 16:23:41 [INFO] ElecWorker: After processing [172.30.1.86][ID=32][ErrCnt=0]
+2025-07-11 16:23:41 [INFO] WriteElec: DB 저장 성공 - t0102002
+2025-07-11 16:23:41 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:23:41 [INFO] WriteElec: R-DB 저장 성공 - t0102002
+2025-07-11 16:23:41 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:23:41 [INFO] ElecWorker: Sensor [열풍기] connected
+2025-07-11 16:23:42 [DATA] ElecWorker: 열풍기 (172.30.1.86) Data Read Success
+2025-07-11 16:23:42 [INFO] ElecWorker: After processing [172.30.1.86][ID=33][ErrCnt=0]
+2025-07-11 16:23:42 [REPORT] ElecWorker: [172.30.1.86] Network marked as available
+2025-07-11 16:23:42 [INFO] WriteElec: DB 저장 성공 - t0102003
+2025-07-11 16:23:42 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:23:42 [DATA] TempWorker: Cycle started - 16:23:39
+2025-07-11 16:23:42 [INFO] WriteElec: R-DB 저장 성공 - t0102003
+2025-07-11 16:23:42 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:23:42 [INFO] TempWorker: Sensor [온도센서1] connected
+2025-07-11 16:23:42 [DATA] TempWorker: 온도센서1 (172.30.1.95)  Data Read Success >> 29.10 
+2025-07-11 16:23:42 [INFO] TempWorker: MapTempData Data1 1, 2 Value = 29.10)
+2025-07-11 16:23:42 [INFO] TempWorker: After processing [172.30.1.95][ID=1][ErrCnt=0]
+2025-07-11 16:23:42 [INFO] TempWorker: Sensor [온도센서2] connected
+2025-07-11 16:23:43 [DATA] TempWorker: 온도센서2 (172.30.1.95)  Data Read Success >> 37.60 
+2025-07-11 16:23:43 [INFO] TempWorker: MapTempData Data1 2, 2 Value = 37.60)
+2025-07-11 16:23:43 [INFO] TempWorker: After processing [172.30.1.95][ID=2][ErrCnt=0]
+2025-07-11 16:23:43 [INFO] TempWorker: Sensor [유량센서1] connected
+2025-07-11 16:23:43 [DATA] TempWorker: 유량센서1 (172.30.1.95)  Data Read Success >> 512.00 
+2025-07-11 16:23:43 [INFO] TempWorker: After processing [172.30.1.95][ID=11][ErrCnt=0]
+2025-07-11 16:23:43 [REPORT] TempWorker: [172.30.1.95] Network marked as available
+2025-07-11 16:23:43 [DATA] TempWorker: Cycle started - 16:23:39
+2025-07-11 16:23:43 [INFO] TempWorker: Sensor [온도센서3] connected
+2025-07-11 16:23:44 [DATA] TempWorker: 온도센서3 (172.30.1.92)  Data Read Success >> 31.00 
+2025-07-11 16:23:44 [INFO] TempWorker: MapTempData Data1 1, 3 Value = 31.00)
+2025-07-11 16:23:44 [INFO] TempWorker: After processing [172.30.1.92][ID=1][ErrCnt=0]
+2025-07-11 16:23:44 [INFO] TempWorker: Sensor [온도센서4] connected
+2025-07-11 16:23:44 [DATA] TempWorker: 온도센서4 (172.30.1.92)  Data Read Success >> 23.90 
+2025-07-11 16:23:44 [INFO] TempWorker: MapTempData Data1 2, 3 Value = 23.90)
+2025-07-11 16:23:44 [INFO] TempWorker: After processing [172.30.1.92][ID=2][ErrCnt=0]
+2025-07-11 16:23:44 [INFO] TempWorker: Sensor [유량센서2] connected
+2025-07-11 16:23:44 [DATA] TempWorker: 유량센서2 (172.30.1.92)  Data Read Success >> 67.80 
+2025-07-11 16:23:44 [INFO] TempWorker: After processing [172.30.1.92][ID=11][ErrCnt=0]
+2025-07-11 16:23:44 [REPORT] TempWorker: [172.30.1.92] Network marked as available
+2025-07-11 16:23:44 [DATA] TempWorker: Cycle started - 16:23:39
+2025-07-11 16:23:45 [INFO] TempWorker: Sensor [온도센서5] connected
+2025-07-11 16:23:45 [DATA] TempWorker: 온도센서5 (172.30.1.93)  Data Read Success >> 28.70 
+2025-07-11 16:23:45 [INFO] TempWorker: MapTempData Data1 1, 4 Value = 28.70)
+2025-07-11 16:23:45 [INFO] TempWorker: After processing [172.30.1.93][ID=1][ErrCnt=0]
+2025-07-11 16:23:45 [INFO] TempWorker: Sensor [온도센서6] connected
+2025-07-11 16:23:45 [DATA] TempWorker: 온도센서6 (172.30.1.93)  Data Read Success >> 24.10 
+2025-07-11 16:23:45 [INFO] TempWorker: MapTempData Data1 2, 4 Value = 24.10)
+2025-07-11 16:23:45 [INFO] TempWorker: After processing [172.30.1.93][ID=2][ErrCnt=0]
+2025-07-11 16:23:45 [INFO] TempWorker: Sensor [유량센서3] connected
+2025-07-11 16:23:46 [DATA] TempWorker: 유량센서3 (172.30.1.93)  Data Read Success >> 127.70 
+2025-07-11 16:23:46 [INFO] TempWorker: After processing [172.30.1.93][ID=11][ErrCnt=0]
+2025-07-11 16:23:46 [REPORT] TempWorker: [172.30.1.93] Network marked as available
+2025-07-11 16:23:46 [DATA] TempWorker: Cycle started - 16:23:39
+2025-07-11 16:23:46 [INFO] TempWorker: Sensor [온도센서7] connected
+2025-07-11 16:23:46 [DATA] TempWorker: 온도센서7 (172.30.1.91)  Data Read Success >> 37.30 
+2025-07-11 16:23:46 [INFO] TempWorker: MapTempData Data1 1, 5 Value = 37.30)
+2025-07-11 16:23:46 [INFO] TempWorker: After processing [172.30.1.91][ID=1][ErrCnt=0]
+2025-07-11 16:23:46 [INFO] TempWorker: Sensor [온도센서8] connected
+2025-07-11 16:23:47 [DATA] TempWorker: 온도센서8 (172.30.1.91)  Data Read Success >> 25.40 
+2025-07-11 16:23:47 [INFO] TempWorker: MapTempData Data1 2, 5 Value = 25.40)
+2025-07-11 16:23:47 [INFO] TempWorker: After processing [172.30.1.91][ID=2][ErrCnt=0]
+2025-07-11 16:23:47 [INFO] TempWorker: Sensor [유량센서4] connected
+2025-07-11 16:23:47 [DATA] TempWorker: 유량센서4 (172.30.1.91)  Data Read Success >> 0.00 
+2025-07-11 16:23:47 [INFO] TempWorker: After processing [172.30.1.91][ID=11][ErrCnt=0]
+2025-07-11 16:23:47 [REPORT] TempWorker: [172.30.1.91] Network marked as available
+2025-07-11 16:23:47 [DATA] TempWorker: Cycle started - 16:23:39
+2025-07-11 16:23:47 [INFO] TempWorker: Sensor [온도센서9] connected
+2025-07-11 16:23:47 [DATA] TempWorker: 온도센서9 (172.30.1.90)  Data Read Success >> 30.30 
+2025-07-11 16:23:47 [INFO] TempWorker: MapTempData Data1 1, 6 Value = 30.30)
+2025-07-11 16:23:47 [INFO] TempWorker: After processing [172.30.1.90][ID=1][ErrCnt=0]
+2025-07-11 16:23:48 [INFO] TempWorker: Sensor [온도센서10] connected
+2025-07-11 16:23:48 [DATA] TempWorker: 온도센서10 (172.30.1.90)  Data Read Success >> 28.20 
+2025-07-11 16:23:48 [INFO] TempWorker: MapTempData Data1 2, 6 Value = 28.20)
+2025-07-11 16:23:48 [INFO] TempWorker: After processing [172.30.1.90][ID=2][ErrCnt=0]
+2025-07-11 16:23:48 [INFO] TempWorker: Sensor [유량센서5] connected
+2025-07-11 16:23:48 [DATA] TempWorker: 유량센서5 (172.30.1.90)  Data Read Success >> 252.20 
+2025-07-11 16:23:48 [INFO] TempWorker: After processing [172.30.1.90][ID=11][ErrCnt=0]
+2025-07-11 16:23:48 [REPORT] TempWorker: [172.30.1.90] Network marked as available
+2025-07-11 16:23:48 [DATA] EcPhWorker: Cycle started - 16:23:39
+2025-07-11 16:23:48 [INFO] EcPhWorker: Sensor [EC/PH센서] connected
+2025-07-11 16:23:49 [DATA] EcPhWorker: EC/PH센서 (172.30.1.94) Data Read Success >> Ec: 0, Ph :3.30 
+2025-07-11 16:23:49 [INFO] EcPhWorker: After processing [172.30.1.94][ID=21][ErrCnt=0]
+2025-07-11 16:23:49 [REPORT] EcPhWorker: [172.30.1.94] Network marked as available
+2025-07-11 16:23:49 [INFO] WriteFlow: WriteFlow - TPFlow :TblName=t0188002, Rec=2025-07-11 16:23:39, FLOW1=512.00, FLOW2=67.80, FLOW3=127.70, FLOW4=0.00, FLOW5=252.20, AFLOW1=77793.84, AFLOW2=10883.27, AFLOW3=13061.75, AFLOW4=6889.86, AFLOW5=39731.34
+2025-07-11 16:23:49 [INFO] WriteTemp: R-DB 저장 성공 - t0188001
+2025-07-11 16:23:49 [REPORT] WriteTemp: LQueTemp size 1
+2025-07-11 16:23:49 [INFO] WriteFlow: DB 저장 성공 - t0188002
+2025-07-11 16:23:49 [INFO] WriteFlow: R-DB 저장 성공 - t0188002
+2025-07-11 16:23:49 [REPORT] WriteFlow: LQueFlow size 0
+2025-07-11 16:23:49 [REPORT] WriteFlow: LQueFlow size 0
+2025-07-11 16:23:49 [INFO] WriteTemp: WriteTemp - TPTemp :TblName=t0188001, Rec=2025-07-11 16:23:39, TEMP1=29.10, TEMP2=37.60, TEMP3=31.00, TEMP4=23.90, TEMP5=28.70, TEMP6=24.10, TEMP7=37.30, TEMP8=25.40, TEMP9=30.30, TEMP10=28.20
+2025-07-11 16:23:49 [INFO] WriteTemp: DB 저장 성공 - t0188001
+2025-07-11 16:23:49 [REPORT] WriteTemp: LQueTemp size 0
+2025-07-11 16:28:39 [DATA] ElecWorker: Cycle started - 16:28:39
+2025-07-11 16:28:39 [INFO] ElecWorker: Sensor [전체전력] connected
+2025-07-11 16:28:40 [DATA] ElecWorker: 전체전력 (172.30.1.86) Data Read Success
+2025-07-11 16:28:40 [INFO] ElecWorker: After processing [172.30.1.86][ID=31][ErrCnt=0]
+2025-07-11 16:28:40 [INFO] WriteElec: DB 저장 성공 - t0102001
+2025-07-11 16:28:40 [INFO] WriteElec: R-DB 저장 성공 - t0102001
+2025-07-11 16:28:40 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:28:40 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:28:40 [INFO] ElecWorker: Sensor [히트펌프] connected
+2025-07-11 16:28:41 [DATA] ElecWorker: 히트펌프 (172.30.1.86) Data Read Success
+2025-07-11 16:28:41 [INFO] ElecWorker: After processing [172.30.1.86][ID=32][ErrCnt=0]
+2025-07-11 16:28:41 [INFO] WriteElec: R-DB 저장 성공 - t0102002
+2025-07-11 16:28:41 [REPORT] WriteElec: LQueElec size 1
+2025-07-11 16:28:41 [INFO] WriteElec: DB 저장 성공 - t0102002
+2025-07-11 16:28:41 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:28:41 [INFO] ElecWorker: Sensor [열풍기] connected
+2025-07-11 16:28:42 [DATA] ElecWorker: 열풍기 (172.30.1.86) Data Read Success
+2025-07-11 16:28:42 [INFO] ElecWorker: After processing [172.30.1.86][ID=33][ErrCnt=0]
+2025-07-11 16:28:42 [INFO] WriteElec: R-DB 저장 성공 - t0102003
+2025-07-11 16:28:42 [REPORT] ElecWorker: [172.30.1.86] Network marked as available
+2025-07-11 16:28:42 [DATA] TempWorker: Cycle started - 16:28:39
+2025-07-11 16:28:42 [REPORT] WriteElec: LQueElec size 1
+2025-07-11 16:28:42 [INFO] WriteElec: DB 저장 성공 - t0102003
+2025-07-11 16:28:42 [REPORT] WriteElec: LQueElec size 0
+2025-07-11 16:28:42 [INFO] TempWorker: Sensor [온도센서1] connected
+2025-07-11 16:28:42 [DATA] TempWorker: 온도센서1 (172.30.1.95)  Data Read Success >> 28.90 
+2025-07-11 16:28:42 [INFO] TempWorker: MapTempData Data1 1, 2 Value = 28.90)
+2025-07-11 16:28:42 [INFO] TempWorker: After processing [172.30.1.95][ID=1][ErrCnt=0]
+2025-07-11 16:28:43 [INFO] TempWorker: Sensor [온도센서2] connected
+2025-07-11 16:28:43 [DATA] TempWorker: 온도센서2 (172.30.1.95)  Data Read Success >> 37.50 
+2025-07-11 16:28:43 [INFO] TempWorker: MapTempData Data1 2, 2 Value = 37.50)
+2025-07-11 16:28:43 [INFO] TempWorker: After processing [172.30.1.95][ID=2][ErrCnt=0]
+2025-07-11 16:28:43 [INFO] TempWorker: Sensor [유량센서1] connected
+2025-07-11 16:28:43 [DATA] TempWorker: 유량센서1 (172.30.1.95)  Data Read Success >> 515.30 
+2025-07-11 16:28:43 [INFO] TempWorker: After processing [172.30.1.95][ID=11][ErrCnt=0]
+2025-07-11 16:28:43 [REPORT] TempWorker: [172.30.1.95] Network marked as available
+2025-07-11 16:28:43 [DATA] TempWorker: Cycle started - 16:28:39
+2025-07-11 16:28:47 [WARNING] TempWorker: Sensor [온도센서3] Connect failed [1/2] - Connect timed out.
+2025-07-11 16:28:50 [DATA] EcPhWorker: Cycle started - 16:28:39
+2025-07-11 16:28:50 [INFO] EcPhWorker: Sensor [EC/PH센서] connected
+2025-07-11 16:28:51 [DATA] EcPhWorker: EC/PH센서 (172.30.1.94) Data Read Success >> Ec: 0, Ph :3.30 
+2025-07-11 16:28:51 [INFO] EcPhWorker: After processing [172.30.1.94][ID=21][ErrCnt=0]
+2025-07-11 16:28:51 [REPORT] EcPhWorker: [172.30.1.94] Network marked as available
+2025-07-11 16:28:51 [WARNING] TempWorker: Sensor [온도센서3] Connect failed [2/2] - Connect timed out.
+2025-07-11 16:28:51 [ERROR] TempWorker: Sensor [온도센서3] connection failed after 2 retries
+2025-07-11 16:28:51 [ERROR] TempWorker: Sensor [온도센서3] connection failed
+2025-07-11 16:28:52 [INFO] TempWorker: Sensor [온도센서4] connected
+2025-07-11 16:28:55 [ERROR] TempWorker: 온도센서4 (172.30.1.92) Indy Exception:  - Read timed out.
+2025-07-11 16:28:57 [DATA] TempWorker: 온도센서4 (172.30.1.92)  Data Read Success >> 4536.00 
+2025-07-11 16:28:57 [INFO] TempWorker: MapTempData Data1 2, 3 Value = 4536.00)
+2025-07-11 16:28:57 [INFO] TempWorker: After processing [172.30.1.92][ID=2][ErrCnt=0]
+2025-07-11 16:28:57 [INFO] TempWorker: Sensor [유량센서2] connected
+2025-07-11 16:28:57 [DATA] TempWorker: 유량센서2 (172.30.1.92)  Data Read Success >> 67.90 
+2025-07-11 16:28:57 [INFO] TempWorker: After processing [172.30.1.92][ID=11][ErrCnt=0]
+2025-07-11 16:28:57 [REPORT] TempWorker: [172.30.1.92] Network marked as available
+2025-07-11 16:28:57 [DATA] TempWorker: Cycle started - 16:28:39
+2025-07-11 16:28:57 [INFO] TempWorker: Sensor [온도센서5] connected
+2025-07-11 16:28:57 [DATA] TempWorker: 온도센서5 (172.30.1.93)  Data Read Success >> 28.50 
+2025-07-11 16:28:57 [INFO] TempWorker: MapTempData Data1 1, 4 Value = 28.50)
+2025-07-11 16:28:58 [INFO] TempWorker: After processing [172.30.1.93][ID=1][ErrCnt=0]
+2025-07-11 16:28:58 [INFO] TempWorker: Sensor [온도센서6] connected
+2025-07-11 16:28:59 [DATA] TempWorker: 온도센서6 (172.30.1.93)  Data Read Success >> 24.00 
+2025-07-11 16:28:59 [INFO] TempWorker: MapTempData Data1 2, 4 Value = 24.00)
+2025-07-11 16:28:59 [INFO] TempWorker: After processing [172.30.1.93][ID=2][ErrCnt=0]
+2025-07-11 16:29:00 [INFO] TempWorker: Sensor [유량센서3] connected
+2025-07-11 16:29:00 [DATA] TempWorker: 유량센서3 (172.30.1.93)  Data Read Success >> 126.10 
+2025-07-11 16:29:00 [INFO] TempWorker: After processing [172.30.1.93][ID=11][ErrCnt=0]
+2025-07-11 16:29:00 [REPORT] TempWorker: [172.30.1.93] Network marked as available
+2025-07-11 16:29:01 [DATA] TempWorker: Cycle started - 16:28:39
+2025-07-11 16:29:01 [INFO] TempWorker: Sensor [온도센서7] connected
+2025-07-11 16:29:01 [DATA] TempWorker: 온도센서7 (172.30.1.91)  Data Read Success >> 37.10 
+2025-07-11 16:29:01 [INFO] TempWorker: MapTempData Data1 1, 5 Value = 37.10)
+2025-07-11 16:29:01 [INFO] TempWorker: After processing [172.30.1.91][ID=1][ErrCnt=0]
+2025-07-11 16:29:01 [INFO] TempWorker: Sensor [온도센서8] connected
+2025-07-11 16:29:01 [DATA] TempWorker: 온도센서8 (172.30.1.91)  Data Read Success >> 25.60 
+2025-07-11 16:29:01 [INFO] TempWorker: MapTempData Data1 2, 5 Value = 25.60)
+2025-07-11 16:29:01 [INFO] TempWorker: After processing [172.30.1.91][ID=2][ErrCnt=0]
+2025-07-11 16:29:02 [INFO] TempWorker: Sensor [유량센서4] connected
+2025-07-11 16:29:02 [DATA] TempWorker: 유량센서4 (172.30.1.91)  Data Read Success >> 0.00 
+2025-07-11 16:29:02 [INFO] TempWorker: After processing [172.30.1.91][ID=11][ErrCnt=0]
+2025-07-11 16:29:02 [REPORT] TempWorker: [172.30.1.91] Network marked as available
+2025-07-11 16:29:02 [DATA] TempWorker: Cycle started - 16:28:39
+2025-07-11 16:29:02 [INFO] TempWorker: Sensor [온도센서9] connected
+2025-07-11 16:29:02 [DATA] TempWorker: 온도센서9 (172.30.1.90)  Data Read Success >> 30.20 
+2025-07-11 16:29:02 [INFO] TempWorker: MapTempData Data1 1, 6 Value = 30.20)
+2025-07-11 16:29:02 [INFO] TempWorker: After processing [172.30.1.90][ID=1][ErrCnt=0]
+2025-07-11 16:29:02 [INFO] TempWorker: Sensor [온도센서10] connected
+2025-07-11 16:29:03 [DATA] TempWorker: 온도센서10 (172.30.1.90)  Data Read Success >> 27.70 
+2025-07-11 16:29:03 [INFO] TempWorker: MapTempData Data1 2, 6 Value = 27.70)
+2025-07-11 16:29:03 [INFO] TempWorker: After processing [172.30.1.90][ID=2][ErrCnt=0]
+2025-07-11 16:29:03 [INFO] TempWorker: Sensor [유량센서5] connected
+2025-07-11 16:29:03 [DATA] TempWorker: 유량센서5 (172.30.1.90)  Data Read Success >> 251.60 
+2025-07-11 16:29:03 [INFO] TempWorker: After processing [172.30.1.90][ID=11][ErrCnt=0]
+2025-07-11 16:29:03 [REPORT] TempWorker: [172.30.1.90] Network marked as available
+2025-07-11 16:29:03 [INFO] WriteFlow: R-DB 저장 성공 - t0188002
+2025-07-11 16:29:03 [INFO] WriteFlow: WriteFlow - TPFlow :TblName=t0188002, Rec=2025-07-11 16:28:39, FLOW1=515.30, FLOW2=67.90, FLOW3=126.10, FLOW4=0.00, FLOW5=251.60, AFLOW1=78050.37, AFLOW2=10919.07, AFLOW3=13129.51, AFLOW4=6889.86, AFLOW5=39864.22
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - ReceiveHeader: Net packets out of order: received[4], expected[185]
+2025-07-11 16:29:03 [INFO] WriteFlow: DB 저장 성공 - t0188002
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [REPORT] WriteFlow: LQueFlow size 0
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [REPORT] WriteFlow: LQueFlow size 0
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [INFO] WriteTemp: WriteTemp - TPTemp :TblName=t0188001, Rec=2025-07-11 16:28:39, TEMP1=28.90, TEMP2=37.50, TEMP3=NAN, TEMP4=4536.00, TEMP5=28.50, TEMP6=24.00, TEMP7=37.10, TEMP8=25.60, TEMP9=30.20, TEMP10=27.70
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [INFO] WriteTemp: DB 저장 성공 - t0188001
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [INFO] WriteTemp: R-DB 저장 성공 - t0188001
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [REPORT] WriteTemp: LQueTemp size 0
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now
+2025-07-11 16:29:03 [REPORT] WriteTemp: LQueTemp size 0
+2025-07-11 16:29:03 [ERROR] MainF: Local Db Event record error - Commands out of sync;  You can't run this command now

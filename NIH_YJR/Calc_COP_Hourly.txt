@@ -1,0 +1,263 @@
+CALL Calc_COP_Hourly_For_Date('t0188001','t0188002','t0102003','2025-07-09', 0, 59);
+CALL Calc_COP_Hourly_For_Date('t0188001','t0188002','t0102003','2025-07-10', 0, 59);
+CALL Calc_COP_Hourly_For_Date('t0188001','t0188002','t0102003','2025-07-11', 0, 59);
+
+-- 1) 하루치 전부 재계산
+CALL Calc_COP_Hourly_For_Date('t0188001','t0188002','t0102003','2025-07-11', 0, 59);
+
+-- 2) 이미 thourcop에 있으면 건너뛰고 비어 있는 시간만 보충
+CALL Calc_COP_Hourly_For_Date('t0188001','t0188002','t0102003','2025-07-11', 1, 59);
+
+CALL Calc_COP_Hourly_For_Date('t0188001','t0188002','t0102003','2025-08-15', 1, 59);
+
+DROP EVENT IF EXISTS ev_calc_cop_hourly_at_02;
+DROP EVENT IF EXISTS ev_calc_cop_hourly_at_58;
+
+DELIMITER $$
+
+/* =======================
+   매시 02분 정각 실행
+   첫 실행을 "가장 가까운 HH:02:00"에 정렬
+   ======================= */
+CREATE EVENT ev_calc_cop_hourly_at_02
+    ON SCHEDULE EVERY 1 HOUR
+    STARTS (
+DROP EVENT IF EXISTS ev_calc_cop_hourly_at_02;
+DROP EVENT IF EXISTS ev_calc_cop_hourly_at_58;
+
+DELIMITER $$
+
+/* =======================
+   매시 02분 정각 실행
+   첫 실행을 "가장 가까운 HH:02:00"에 정렬
+   ======================= */
+CREATE EVENT ev_calc_cop_hourly_at_02
+    ON SCHEDULE EVERY 1 HOUR
+    STARTS (
+        TIMESTAMP(CURRENT_DATE)
+        + INTERVAL HOUR(CURRENT_TIME) HOUR
+        + INTERVAL 2 MINUTE
+    )
+    DO
+BEGIN
+    -- 이번 시간의 정각(HH:00:00)
+    CALL Calc_COP_Hourly(
+        't0188001',     -- 온도/결과 테이블
+        't0188002',     -- 누적유량 테이블(AFLOW1)
+        't0102003',     -- 누적에너지 테이블(TotActEng)
+        DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+    );
+END$$
+
+/* =======================
+   매시 58분 보강 실행
+   이미 thourcop에 있으면 스킵
+   ======================= */
+CREATE EVENT ev_calc_cop_hourly_at_58
+    ON SCHEDULE EVERY 1 HOUR
+    STARTS (
+        TIMESTAMP(CURRENT_DATE)
+        + INTERVAL HOUR(CURRENT_TIME) HOUR
+        + INTERVAL 58 MINUTE
+    )
+    DO
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM thourcop
+        WHERE Rec = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+    ) THEN
+        CALL Calc_COP_Hourly(
+            't0188001',
+            't0188002',
+            't0102003',
+            DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+        );
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_COP_Hourly;
+CREATE PROCEDURE yj2503.`Calc_COP_Hourly`(
+    IN p_temp_tbl   VARCHAR(64),  -- 예: 't0188001' (온도: TEMP1,TEMP2,Rec)
+    IN p_flow_tbl   VARCHAR(64),  -- 예: 't0188002' (누적유량: AFLOW1, Rec)
+    IN p_energy_tbl VARCHAR(64),  -- 예: 't0102003' (누적에너지: TotActEng, Rec)
+    IN p_hour       DATETIME      -- 기준 정각; NULL이면 현재시각의 정각 사용
+)
+proc_block: BEGIN
+    DECLARE v_now  DATETIME;
+    DECLARE v_base DATETIME;
+
+    DECLARE v_r_now   DATETIME;  DECLARE v_af_now DOUBLE;  DECLARE v_en_now DOUBLE;
+    DECLARE v_r_base  DATETIME;  DECLARE v_af_base DOUBLE; DECLARE v_en_base DOUBLE;
+
+    DECLARE v_t1_avg DOUBLE; DECLARE v_t2_avg DOUBLE;
+    DECLARE v_dtime DOUBLE;  DECLARE v_dtemp DOUBLE; DECLARE v_dflow DOUBLE; DECLARE v_deng DOUBLE;
+    DECLARE v_heat DOUBLE;   DECLARE v_cop DOUBLE;   DECLARE v_cop_raw DOUBLE; DECLARE v_cop_row DOUBLE;
+
+    DECLARE v_cnt INT DEFAULT 0;
+
+    -- p_hour NULL 허용: 직전 정각 자동
+    IF p_hour IS NULL THEN
+      SET v_now := DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00');
+    ELSE
+      SET v_now := p_hour;
+    END IF;
+    SET v_base := DATE_SUB(v_now, INTERVAL 1 HOUR);
+
+    /* 1) 종료 경계(now): flow×energy 조인, 둘 다 >0 최신 1건 */
+    DROP TEMPORARY TABLE IF EXISTS _pair_now;
+    CREATE TEMPORARY TABLE _pair_now (r DATETIME, af DOUBLE, en DOUBLE);
+
+    SET @sql := CONCAT(
+      'INSERT INTO _pair_now ',
+      'SELECT a.Rec, a.AFLOW1, b.TotActEng ',
+      'FROM `', p_flow_tbl, '` a JOIN `', p_energy_tbl, '` b ON a.Rec=b.Rec ',
+      'WHERE a.Rec <= ? AND IFNULL(a.AFLOW1,0) > 0 AND IFNULL(b.TotActEng,0) > 0 ',
+      'ORDER BY a.Rec DESC LIMIT 1'
+    );
+    PREPARE s1 FROM @sql; SET @p1 := v_now; EXECUTE s1 USING @p1; DEALLOCATE PREPARE s1;
+
+    SELECT COUNT(*) INTO v_cnt FROM _pair_now;
+    IF v_cnt = 0 THEN
+        DROP TEMPORARY TABLE IF EXISTS _pair_now;
+        LEAVE proc_block;  -- 경계 없음 → 미기록 종료
+    END IF;
+    SELECT r, af, en INTO v_r_now, v_af_now, v_en_now FROM _pair_now LIMIT 1;
+    DROP TEMPORARY TABLE IF EXISTS _pair_now;
+
+    /* 2) 시작 경계(base): [base, now] 범위 내 둘 다 >0 최조 1건 */
+    DROP TEMPORARY TABLE IF EXISTS _pair_base;
+    CREATE TEMPORARY TABLE _pair_base (r DATETIME, af DOUBLE, en DOUBLE);
+
+    -- 정각 이상(>=)에서 최조 1건 → 정각 이후 데이터가 없으면 계산 스킵
+    SET @sql := CONCAT(
+      'INSERT INTO _pair_now ',
+      'SELECT a.Rec, a.AFLOW1, b.TotActEng ',
+      'FROM `', p_flow_tbl, '` a JOIN `', p_energy_tbl, '` b ON a.Rec=b.Rec ',
+      'WHERE a.Rec >= ? AND IFNULL(a.AFLOW1,0) > 0 AND IFNULL(b.TotActEng,0) > 0 ',
+      'ORDER BY a.Rec ASC LIMIT 1'
+    );
+
+    PREPARE s2 FROM @sql; SET @p1 := v_base; SET @p2 := v_r_now; EXECUTE s2 USING @p1, @p2; DEALLOCATE PREPARE s2;
+
+    SELECT COUNT(*) INTO v_cnt FROM _pair_base;
+    IF v_cnt = 0 THEN
+        DROP TEMPORARY TABLE IF EXISTS _pair_base;
+        LEAVE proc_block;  -- 시작 경계 없음 → 미기록 종료
+    END IF;
+    SELECT r, af, en INTO v_r_base, v_af_base, v_en_base FROM _pair_base LIMIT 1;
+    DROP TEMPORARY TABLE IF EXISTS _pair_base;
+
+    /* 3) 온도 평균: [v_r_base, v_r_now] */
+    DROP TEMPORARY TABLE IF EXISTS _tavg;
+    CREATE TEMPORARY TABLE _tavg (t1 DOUBLE, t2 DOUBLE);
+    SET @sql := CONCAT(
+      'INSERT INTO _tavg ',
+      'SELECT AVG(TEMP1), AVG(TEMP2) FROM `', p_temp_tbl, '` ',
+      'WHERE Rec >= ? AND Rec <= ?'
+    );
+    PREPARE s3 FROM @sql; SET @p1 := v_r_base; SET @p2 := v_r_now; EXECUTE s3 USING @p1, @p2; DEALLOCATE PREPARE s3;
+    SELECT t1, t2 INTO v_t1_avg, v_t2_avg FROM _tavg LIMIT 1;
+    DROP TEMPORARY TABLE IF EXISTS _tavg;
+
+    SET v_dtemp := NULL;
+    IF v_t1_avg IS NOT NULL AND v_t2_avg IS NOT NULL THEN
+        SET v_dtemp := (v_t2_avg - v_t1_avg);
+    END IF;
+
+    /* 4) 델타 및 COP 산출 */
+    SET v_dflow := v_af_now - v_af_base;
+    SET v_deng  := v_en_now  - v_en_base;
+    SET v_dtime := TIMESTAMPDIFF(SECOND, v_r_base, v_r_now) / 60.0;
+
+    SET v_heat    := NULL;
+    SET v_cop     := 0;
+    SET v_cop_raw := NULL;
+    SET v_cop_row := NULL;
+
+    IF v_dflow > 0 AND v_deng > 0 AND v_dtemp IS NOT NULL THEN
+        SET v_heat    := v_dtemp * v_dflow;           -- kcal
+        SET v_cop_raw := (v_heat / 860.0) / v_deng;   -- 원래 COP
+
+        -- 컷 규칙: 0 < COP ≤ 10
+        IF v_cop_raw > 0 AND v_cop_raw <= 10 THEN
+            SET v_cop     := v_cop_raw;   -- 최종 COP
+            SET v_cop_row := v_cop_raw;   -- 컷 전 실제값 기록
+        ELSE
+            SET v_cop     := 0;
+            SET v_cop_row := NULL;
+        END IF;
+    END IF;
+
+    /* 5) 결과 기록(thourcop Upsert) - COP_ROW 포함 */
+    INSERT INTO thourcop
+        (Rec,  Rec_Prev,  DTime,  DTemp,  DFlow,  DEng,  SCal,  COP,  COP_ROW)
+    VALUES
+        (v_now, v_r_base, v_dtime, v_dtemp, v_dflow, v_deng, v_heat, v_cop, v_cop_row)
+    ON DUPLICATE KEY UPDATE
+        Rec_Prev = VALUES(Rec_Prev),
+        DTime    = VALUES(DTime),
+        DTemp    = VALUES(DTemp),
+        DFlow    = VALUES(DFlow),
+        DEng     = VALUES(DEng),
+        SCal     = VALUES(SCal),
+        COP      = VALUES(COP),
+        COP_ROW  = VALUES(COP_ROW);
+END;
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_COP_Hourly_Auto;
+CREATE PROCEDURE yj2503.`Calc_COP_Hourly_Auto`(
+  IN p_temp_tbl   VARCHAR(64),
+  IN p_flow_tbl   VARCHAR(64),
+  IN p_energy_tbl VARCHAR(64)
+)
+BEGIN
+  CALL Calc_COP_Hourly(
+    p_temp_tbl, p_flow_tbl, p_energy_tbl,
+    DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+  );
+END;
+
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_COP_Hourly_For_Date;
+CREATE PROCEDURE yj2503.`Calc_COP_Hourly_For_Date`(
+    IN p_temp_tbl         VARCHAR(64),
+    IN p_flow_tbl         VARCHAR(64),
+    IN p_energy_tbl       VARCHAR(64),
+    IN p_date             DATE,
+    IN p_skip_existing    TINYINT,     -- 1이면 "완전한" 행(DTime>=기준)만 스킵
+    IN p_min_ok_minutes   INT          -- NULL이면 59로 처리
+)
+BEGIN
+    DECLARE t DATETIME;
+    DECLARE next_day DATETIME;
+    DECLARE v_dtime FLOAT;
+    DECLARE v_min_ok INT;
+
+    -- NULL이면 59로 기본값
+    SET v_min_ok := IFNULL(p_min_ok_minutes, 59);
+
+    SET t := TIMESTAMP(p_date, '00:00:00');
+    SET next_day := DATE_ADD(t, INTERVAL 1 DAY);
+
+    WHILE t < next_day DO
+        IF p_skip_existing = 1 THEN
+            SET v_dtime := NULL;
+            SELECT DTime INTO v_dtime FROM thourcop WHERE Rec = t;
+
+            -- DTime이 기준 이상이면 "완전" → 스킵, 아니면 재계산
+            IF v_dtime IS NOT NULL AND v_dtime >= v_min_ok THEN
+                DO 0;  -- <<< no-op: 빈 THEN 분기 대신 반드시 1문장 넣기
+            ELSE
+                CALL Calc_COP_Hourly(p_temp_tbl, p_flow_tbl, p_energy_tbl, t);
+            END IF;
+        ELSE
+            CALL Calc_COP_Hourly(p_temp_tbl, p_flow_tbl, p_energy_tbl, t);
+        END IF;
+
+        SET t := DATE_ADD(t, INTERVAL 1 HOUR);
+    END WHILE;
+END;

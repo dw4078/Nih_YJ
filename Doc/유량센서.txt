@@ -1,0 +1,36 @@
+🔹 FlowRateValue (유량값, 유속값)
+
+정의: 단위 시간당 흐르는 유체의 양.
+단위: 보통 L/min (리터/분), m³/h (세제곱미터/시간), 또는 GPM (갤런/분) 등.
+의미: "지금 이 순간" 얼마나 빠르게 유체가 흐르고 있는지를 나타냄.
+예시: 물이 120 L/min의 속도로 파이프를 통해 흐르고 있다.
+
+🔹 FlowVolumeValue (유체량 값, 총 유량)
+
+정의: 일정 시간 동안 누적된 유체의 총량.
+단위: L (리터), m³ (세제곱미터), 갤런 등.
+의미: 특정 시간 동안 얼마나 많은 유체가 흘렀는지에 대한 누적값.
+예시: 지난 1시간 동안 7200 L의 물이 흐름.
+
+📌 차이 요약
+항목	FlowRateValue	FlowVolumeValue
+의미	순간 유량 (실시간 유속)	누적 유량 (총 흐름량)
+단위	L/min, m³/h, GPM 등	L, m³, 갤런 등
+사용 목적	흐름 감지, 시스템 제어	누적 사용량 확인, 요금 계산
+변동 여부	실시간으로 계속 변동됨	계속 증가하거나 초기화 가능
+예시	현재 120 L/min	총 7200 L 사용됨
+
+🔍 실제 적용 예시 (센서 시스템)
+
+센서 시스템에서:
+FlowRateValue는 실시간 수치를 화면에 보여주거나 제어 로직(예: 펌프 속도 조절)에 사용됩니다.
+FlowVolumeValue는 하루 또는 한 주 동안의 유체 소비량을 추적하거나 요금 계산, 저장탱크 용량 모니터링 등에 사용됩니다.
+
+💡 추가 팁
+많은 유량센서들은 내부적으로 FlowRate를 실시간 측정한 뒤, 시간을 곱해서 FlowVolume을 계산합니다.
+일부 센서나 장치는 FlowVolumeValue를 정기적으로 초기화(예: 매일 0으로 리셋)하거나 수동으로 리셋할 수 있는 기능도 있습니다.
+
+00H18H TEMP Temperatureofwater R 1 0.0~99.9
+ 00H20H PV（Loword）Flowratevalue R 1 0.0~9999.9 00H21H PV（Hiword）
+00H22H CV（Loword）Flowvolumevalue R 0 0~999999 00H23H CV（Hiword）
+00H24H Outputstatus* Out1&Out2outputstatus R 0 0~3

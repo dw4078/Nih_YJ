@@ -1,0 +1,501 @@
+﻿2025-05-16 14:46:41 [INFO] Start Data Gathering Process..
+2025-05-16 14:46:46 [INFO] 스레드 매니저 시작됨
+2025-05-16 14:46:59 [INFO] 스레드 매니저 종료됨
+2025-05-16 14:47:24 [INFO] Start Data Gathering Process..
+2025-05-16 14:48:23 [INFO] Start Data Gathering Process..
+2025-05-16 14:51:23 [INFO] Start Data Gathering Process..
+2025-05-16 14:52:21 [INFO] Start Data Gathering Process..
+2025-05-16 14:52:24 [INFO] 스레드 매니저 시작됨
+2025-05-16 14:52:25 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 14:52:25 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 14:52:25 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 14:52:26 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 14:52:26 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 14:52:26 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 14:52:42 [INFO] 스레드 매니저 종료됨
+2025-05-16 14:53:37 [INFO] Start Data Gathering Process..
+2025-05-16 14:54:03 [INFO] Start Data Gathering Process..
+2025-05-16 14:54:12 [INFO] 스레드 매니저 시작됨
+2025-05-16 14:54:28 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 14:56:48 [INFO] Start Data Gathering Process..
+2025-05-16 14:56:52 [INFO] 스레드 매니저 시작됨
+2025-05-16 14:56:52 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 14:56:53 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 14:56:53 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 14:56:53 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 14:56:53 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 14:56:54 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 14:57:00 [INFO] 스레드 매니저 종료됨
+2025-05-16 14:57:55 [INFO] Start Data Gathering Process..
+2025-05-16 14:58:01 [INFO] 스레드 매니저 시작됨
+2025-05-16 14:58:03 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 14:58:18 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 14:58:32 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 14:58:43 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 14:58:44 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 14:58:44 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 14:59:04 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:00:03 [INFO] Start Data Gathering Process..
+2025-05-16 15:00:08 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:00:08 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:00:08 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:00:08 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:00:09 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:00:09 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:00:10 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:00:18 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:03:09 [INFO] Start Data Gathering Process..
+2025-05-16 15:03:12 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:03:12 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:03:12 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:03:13 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:03:13 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:03:13 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:03:14 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:03:28 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:05:36 [INFO] Start Data Gathering Process..
+2025-05-16 15:05:40 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:05:40 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:05:41 [INFO] ✅ OutputSensorDataToMemo 진입 확인
+2025-05-16 15:05:41 [INFO] ✅ Queue 내부 진입
+2025-05-16 15:05:41 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:05:41 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:05:41 [INFO] ✅ OutputSensorDataToMemo 진입 확인
+2025-05-16 15:05:41 [INFO] ✅ Queue 내부 진입
+2025-05-16 15:05:41 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:05:41 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:05:42 [INFO] ✅ OutputSensorDataToMemo 진입 확인
+2025-05-16 15:05:42 [INFO] ✅ Queue 내부 진입
+2025-05-16 15:05:42 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:05:47 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:06:58 [INFO] Start Data Gathering Process..
+2025-05-16 15:07:01 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:07:01 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:07:02 [INFO] ✅ OutputSensorDataToMemo 진입 확인
+2025-05-16 15:07:02 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:07:02 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:07:02 [INFO] ✅ OutputSensorDataToMemo 진입 확인
+2025-05-16 15:07:02 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:07:03 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:07:03 [INFO] ✅ OutputSensorDataToMemo 진입 확인
+2025-05-16 15:07:03 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:07:06 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:08:50 [INFO] Start Data Gathering Process..
+2025-05-16 15:08:53 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:08:54 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:08:54 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:08:54 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:08:55 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:08:55 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:08:55 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:09:02 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:09:26 [INFO] Start Data Gathering Process..
+2025-05-16 15:09:30 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:09:30 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:09:30 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:09:31 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:09:31 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:09:31 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:09:32 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:11:54 [INFO] Start Data Gathering Process..
+2025-05-16 15:11:57 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:11:57 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:11:58 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:11:58 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:11:58 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:11:59 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:11:59 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:12:23 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:14:43 [INFO] Start Data Gathering Process..
+2025-05-16 15:14:46 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:14:47 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:14:47 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:14:47 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:14:48 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:14:48 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:14:48 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:16:33 [INFO] Start Data Gathering Process..
+2025-05-16 15:16:36 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:16:36 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:16:37 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:16:37 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:16:37 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:16:38 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:16:38 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:17:14 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:17:53 [INFO] Start Data Gathering Process..
+2025-05-16 15:17:57 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:17:57 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:17:58 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:17:58 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:17:58 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:17:58 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:17:59 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:19:41 [INFO] Start Data Gathering Process..
+2025-05-16 15:19:44 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:19:44 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:19:45 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:19:45 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:19:45 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:19:45 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:19:46 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:20:46 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:20:47 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:20:47 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:20:47 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:20:48 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:20:48 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:21:05 [INFO] 스레드 매니저 종료됨
+2025-05-16 15:23:07 [INFO] Start Data Gathering Process..
+2025-05-16 15:23:10 [INFO] 스레드 매니저 시작됨
+2025-05-16 15:23:11 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 15:23:12 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 15:23:12 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 15:23:12 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 15:23:13 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 15:23:13 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 15:23:38 [INFO] 스레드 매니저 종료됨
+2025-05-16 19:03:05 [INFO] Start Data Gathering Process..
+2025-05-16 19:03:08 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:03:08 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:03:09 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:03:09 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:03:09 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:03:09 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:03:10 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:03:15 [ERROR] 온도센서1 (192.168.0.151) Connect Failed: Connect timed out.
+2025-05-16 19:03:20 [ERROR] 온도센서2 (192.168.0.151) Connect Failed: Connect timed out.
+2025-05-16 19:03:20 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:03:24 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:24 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) : Data Read Failed (Attempt 1)
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:24 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:24 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) : Data Read Failed (Attempt 2)
+2025-05-16 19:03:24 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:24 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:25 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:25 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:25 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:25 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:25 [ERROR] 온도센서3 (192.168.0.152) : Data Read Failed (Attempt 3)
+2025-05-16 19:03:25 [ERROR] 온도센서3 (192.168.0.152) : Temperature Read Failed After Total Retries
+2025-05-16 19:03:25 [ERROR] 온도센서3 (192.168.0.152) : Marked as network error due to repeated failures
+2025-05-16 19:03:25 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:03:28 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:03:28 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:28 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:28 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) : Data Read Failed (Attempt 1)
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) : Data Read Failed (Attempt 2)
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) : Data Read Failed (Attempt 3)
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) : Temperature Read Failed After Total Retries
+2025-05-16 19:03:29 [ERROR] 온도센서4 (192.168.0.152) : Marked as network error due to repeated failures
+2025-05-16 19:03:30 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:03:33 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:33 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) : Data Read Failed (Attempt 1)
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:33 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:33 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) : Data Read Failed (Attempt 2)
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:33 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:33 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:34 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:34 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:34 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:34 [ERROR] 온도센서5 (192.168.0.153) : Data Read Failed (Attempt 3)
+2025-05-16 19:03:34 [ERROR] 온도센서5 (192.168.0.153) : Temperature Read Failed After Total Retries
+2025-05-16 19:03:34 [ERROR] 온도센서5 (192.168.0.153) : Marked as network error due to repeated failures
+2025-05-16 19:03:34 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:03:37 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:37 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) : Data Read Failed (Attempt 1)
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:37 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:37 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:37 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) : Data Read Failed (Attempt 2)
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:38 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:38 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) : Data Read Failed (Attempt 3)
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) : Temperature Read Failed After Total Retries
+2025-05-16 19:03:38 [ERROR] 온도센서6 (192.168.0.153) : Marked as network error due to repeated failures
+2025-05-16 19:03:43 [ERROR] 온도센서7 (192.168.0.154) Connect Failed: Connect timed out.
+2025-05-16 19:03:48 [ERROR] 온도센서8 (192.168.0.154) Connect Failed: Connect timed out.
+2025-05-16 19:03:54 [ERROR] 온도센서9 (192.168.0.155) Connect Failed: Connect timed out.
+2025-05-16 19:03:55 [INFO] 스레드 매니저 종료됨
+2025-05-16 19:05:36 [INFO] Start Data Gathering Process..
+2025-05-16 19:06:04 [INFO] Start Data Gathering Process..
+2025-05-16 19:06:07 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:06:07 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:06:08 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:06:08 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:06:08 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:06:09 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:06:09 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:06:09 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:06:12 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:06:12 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) : Data Read Failed (Attempt 1)
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) : Data Read Failed (Attempt 2)
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:13 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:13 [INFO] 온도센서3 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:14 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:14 [ERROR] 온도센서3 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:14 [ERROR] 온도센서3 (192.168.0.152) : Data Read Failed (Attempt 3)
+2025-05-16 19:06:14 [ERROR] 온도센서3 (192.168.0.152) : Temperature Read Failed After Total Retries
+2025-05-16 19:06:14 [ERROR] 온도센서3 (192.168.0.152) : Marked as network error due to repeated failures
+2025-05-16 19:06:14 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:06:17 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:06:17 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:17 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:17 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:17 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:17 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:17 [ERROR] 온도센서4 (192.168.0.152) : Data Read Failed (Attempt 1)
+2025-05-16 19:06:17 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:17 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:18 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) : Data Read Failed (Attempt 2)
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:18 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:18 [INFO] 온도센서4 (192.168.0.152) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) : Data Read Failed (Attempt 3)
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) : Temperature Read Failed After Total Retries
+2025-05-16 19:06:18 [ERROR] 온도센서4 (192.168.0.152) : Marked as network error due to repeated failures
+2025-05-16 19:06:18 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:06:21 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:06:21 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) : Data Read Failed (Attempt 1)
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) : Data Read Failed (Attempt 2)
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [INFO] 온도센서5 (192.168.0.153) Retrying ReadRegisters - Attempt 3
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Connection Closed Gracefully.
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) ReadRegisters Failed After Retries - StartReg=0
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) : Data Read Failed (Attempt 3)
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) : Temperature Read Failed After Total Retries
+2025-05-16 19:06:22 [ERROR] 온도센서5 (192.168.0.153) : Marked as network error due to repeated failures
+2025-05-16 19:06:23 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:06:24 [INFO] 스레드 매니저 종료됨
+2025-05-16 19:06:26 [ERROR] 온도센서6 (192.168.0.153) ReadRegisters Exception for StartReg=0 - Read timed out.
+2025-05-16 19:06:26 [INFO] 온도센서6 (192.168.0.153) Retrying ReadRegisters - Attempt 2
+2025-05-16 19:06:26 [ERROR] 온도센서6 (192.168.0.153) : Data Read Failed (Attempt 1)
+2025-05-16 19:06:26 [ERROR] 온도센서6 (192.168.0.153) : Temperature Read Failed After Total Retries
+2025-05-16 19:08:03 [INFO] Start Data Gathering Process..
+2025-05-16 19:08:10 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:08:12 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:08:12 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:08:13 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:08:13 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:08:13 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:08:14 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:08:14 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:09:57 [INFO] Start Data Gathering Process..
+2025-05-16 19:09:59 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:10:00 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:10:00 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:10:00 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:10:01 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:10:01 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:10:01 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:10:02 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:14:27 [INFO] Start Data Gathering Process..
+2025-05-16 19:14:31 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:14:31 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:14:31 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:14:32 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:14:32 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:14:32 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:14:33 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:14:33 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:15:44 [INFO] Start Data Gathering Process..
+2025-05-16 19:15:47 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:15:47 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:15:47 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:15:47 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:15:48 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:15:48 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:15:49 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:15:49 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:16:24 [INFO] Start Data Gathering Process..
+2025-05-16 19:16:27 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:16:28 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:16:28 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:16:28 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:16:29 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:16:29 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:16:29 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:16:30 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:19:17 [INFO] Start Data Gathering Process..
+2025-05-16 19:19:21 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:19:21 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:19:21 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:19:22 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:19:22 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:19:22 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:19:23 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:19:23 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:19:27 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:19:27 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:19:32 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:19:32 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:19:35 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:19:36 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:19:36 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:20:31 [INFO] Start Data Gathering Process..
+2025-05-16 19:20:34 [INFO] 스레드 매니저 시작됨
+2025-05-16 19:20:39 [ERROR] 전체전력 (192.168.0.157) Connect Failed: Connect timed out.
+2025-05-16 19:20:43 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:20:44 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:20:44 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:20:44 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:20:44 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:20:45 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:20:45 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:20:45 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:20:45 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:20:45 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:20:45 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:20:46 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:21:46 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:21:46 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:21:47 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:21:47 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:21:47 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:21:48 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:21:48 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:21:48 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:21:48 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:21:49 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:21:49 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:21:49 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:21:49 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:21:49 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:22:49 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:22:50 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:22:50 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:22:51 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:22:51 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:22:51 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:22:52 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:22:52 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:22:52 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:22:52 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:22:52 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:22:52 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:22:53 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:22:53 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:23:53 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:23:54 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:23:54 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:23:54 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:23:54 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:23:55 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:23:55 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:23:55 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:23:56 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:23:56 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:23:56 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:23:56 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:23:56 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:23:56 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:24:57 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:24:57 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:24:57 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:24:58 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:24:58 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:24:59 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:24:59 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:24:59 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:24:59 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:24:59 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:24:59 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:25:00 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:25:00 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:25:00 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:26:00 [INFO] 전체전력 (192.168.0.157) Connect Ok!
+2025-05-16 19:26:01 [DATA] 전체전력 (192.168.0.157) : Data Read Success
+2025-05-16 19:26:01 [INFO] 히트펌프 (192.168.0.157) Connect Ok!
+2025-05-16 19:26:01 [DATA] 히트펌프 (192.168.0.157) : Data Read Success
+2025-05-16 19:26:02 [INFO] 열풍기 (192.168.0.157) Connect Ok!
+2025-05-16 19:26:02 [DATA] 열풍기 (192.168.0.157) : Data Read Success
+2025-05-16 19:26:02 [INFO] 온도센서3 (192.168.0.152) Connect Ok!
+2025-05-16 19:26:02 [DATA] 온도센서3 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:26:03 [INFO] 온도센서4 (192.168.0.152) Connect Ok!
+2025-05-16 19:26:03 [DATA] 온도센서4 (192.168.0.152) : Temperature Read Success
+2025-05-16 19:26:03 [INFO] 온도센서5 (192.168.0.153) Connect Ok!
+2025-05-16 19:26:03 [DATA] 온도센서5 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:26:03 [INFO] 온도센서6 (192.168.0.153) Connect Ok!
+2025-05-16 19:26:04 [DATA] 온도센서6 (192.168.0.153) : Temperature Read Success
+2025-05-16 19:26:07 [INFO] 스레드 매니저 종료됨

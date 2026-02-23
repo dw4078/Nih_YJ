@@ -1,0 +1,199 @@
+﻿// Th_Manager.pas
+unit Th_Manager;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, CommonTypes, DateUtils;
+
+type
+  TTh_ElecWorker = class; // forward
+  TTh_TempWorker = class; // forward
+
+  TTh_Manager = class(TThread)
+  private
+    FMainForm: TForm;
+    FLogProc: TLogProc;
+    FInterval: Integer;
+    FElecWorker: TTh_ElecWorker;
+    FTempWorker: TTh_TempWorker;
+    FSensorResults: array of Boolean;
+    FNetErrorCount: Integer;
+    FRetryInterval: Integer;
+    FBackoffStep: Integer;
+    FInRecoveryMode: Boolean;
+    FElecDone: Boolean;
+    FTempDone: Boolean;
+
+    procedure Log(const Msg: string);
+    procedure ResetSensorResults;
+    procedure AdjustRetryInterval;
+    function AllSensorsFailed: Boolean;
+    function WorkersFinished: Boolean;
+  public
+    constructor Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer); reintroduce;
+    destructor Destroy; override;
+    procedure Execute; override;
+    procedure ReportSensorStatus(SensorIndex: Integer; Success: Boolean);
+    procedure ReportWorkerDone(IsElec: Boolean);
+  end;
+
+implementation
+
+uses
+  Th_ElecWorker, Th_TempWorker, DtMdl;
+
+constructor TTh_Manager.Create(AMainForm: TForm; ALogProc: TLogProc; AInterval: Integer);
+begin
+  inherited Create(True);
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FInterval := AInterval;
+  FreeOnTerminate := False;
+
+  SetLength(FSensorResults, Length(Dm.Sensors));
+
+  FElecWorker := TTh_ElecWorker.Create(FMainForm, FLogProc, Self);
+  FTempWorker := TTh_TempWorker.Create(FMainForm, FLogProc, Self);
+
+  FNetErrorCount := 0;
+  FRetryInterval := 5 * 60 * 1000; // 5분
+  FBackoffStep := 0;
+  FInRecoveryMode := False;
+end;
+
+destructor TTh_Manager.Destroy;
+begin
+  FElecWorker.Free;
+  FTempWorker.Free;
+  inherited;
+end;
+
+procedure TTh_Manager.Execute;
+var
+  CycleTime: TDateTime;
+begin
+  while not Terminated do
+  begin
+    if FInRecoveryMode then
+    begin
+      Log('🔄 네트워크 복구 확인 중...');
+      ResetSensorResults;
+      FElecDone := False;
+      FTempDone := False;
+      FElecWorker.StartWork(Now);
+      FTempWorker.StartWork(Now);
+
+      while not Terminated and not WorkersFinished do
+        Sleep(100);
+
+      if not AllSensorsFailed then
+      begin
+        Log('✅ 일부 센서 네트워크 복구됨. 데이터 수집 재개.');
+        FNetErrorCount := 0;
+        FRetryInterval := FInterval;
+        FBackoffStep := 0;
+        FInRecoveryMode := False;
+      end
+      else
+      begin
+        Inc(FNetErrorCount);
+        AdjustRetryInterval;
+      end;
+      Continue;
+    end;
+
+    CycleTime := Now;
+    Log('📡 데이터 수집 시작 - ' + FormatDateTime('hh:nn:ss', CycleTime));
+
+    ResetSensorResults;
+    FElecDone := False;
+    FTempDone := False;
+    FElecWorker.StartWork(CycleTime);
+    FTempWorker.StartWork(CycleTime);
+
+    while not Terminated and not WorkersFinished do
+      Sleep(100);
+
+    if not Terminated and AllSensorsFailed then
+    begin
+      Inc(FNetErrorCount);
+      Log('⚠ 모든 센서 네트워크 오류 또는 실패 상태입니다.');
+      if FNetErrorCount >= 3 then
+      begin
+        Log('❌ 연속 3회 이상 실패 - 네트워크 복구 모드로 전환');
+        FInRecoveryMode := True;
+        AdjustRetryInterval;
+      end;
+    end
+    else
+    begin
+      FNetErrorCount := 0;
+    end;
+
+    Sleep(FInterval);
+  end;
+end;
+
+procedure TTh_Manager.Log(const Msg: string);
+begin
+  if Assigned(FLogProc) then
+    FLogProc(TLogEvent.Create(etInfo, Msg, '', Now));
+end;
+
+procedure TTh_Manager.ResetSensorResults;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FSensorResults) do
+    FSensorResults[i] := False;
+end;
+
+procedure TTh_Manager.ReportSensorStatus(SensorIndex: Integer; Success: Boolean);
+begin
+  if (SensorIndex >= 0) and (SensorIndex < Length(FSensorResults)) then
+    FSensorResults[SensorIndex] := Success;
+end;
+
+procedure TTh_Manager.ReportWorkerDone(IsElec: Boolean);
+begin
+  if IsElec then
+    FElecDone := True
+  else
+    FTempDone := True;
+end;
+
+function TTh_Manager.AllSensorsFailed: Boolean;
+var
+  i: Integer;
+begin
+  Result := True;
+  for i := 0 to High(FSensorResults) do
+  begin
+    if FSensorResults[i] then
+    begin
+      Result := False;
+      Break;
+    end;
+  end;
+end;
+
+function TTh_Manager.WorkersFinished: Boolean;
+begin
+  Result := FElecDone and FTempDone;
+end;
+
+procedure TTh_Manager.AdjustRetryInterval;
+begin
+  Inc(FBackoffStep);
+  case FBackoffStep of
+    1: FRetryInterval := 10 * 60 * 1000; // 10분
+    2: FRetryInterval := 20 * 60 * 1000; // 20분
+    3: FRetryInterval := 30 * 60 * 1000; // 30분
+  else
+    FRetryInterval := 60 * 60 * 1000; // 최대 1시간
+  end;
+end;
+
+end.
+

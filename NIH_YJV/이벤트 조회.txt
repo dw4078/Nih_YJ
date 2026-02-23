@@ -1,0 +1,189 @@
+show events;
+
+Db	Name	Definer	Time zone	Type	Execute at	Interval value	Interval field	Starts	Ends	Status	Originator	character_set_client	collation_connection	Database Collation
+yj2503	evt_reset_high_flow	yj2503@%	SYSTEM	RECURRING		1	DAY	2025-07-28 오전 12:10:00		ENABLED	1	utf8	utf8_general_ci	latin1_swedish_ci
+yj2503	ev_calc_cop_hourly_at_02	yj2503@%	SYSTEM	RECURRING		1	HOUR	2025-08-15 오후 12:02:00		ENABLED	1	utf8	utf8_general_ci	latin1_swedish_ci
+yj2503	ev_calc_cop_hourly_at_58	yj2503@%	SYSTEM	RECURRING		1	HOUR	2025-08-15 오후 12:58:00		ENABLED	1	utf8	utf8_general_ci	latin1_swedish_ci
+yj2503	ev_purge_hevent	yj2503@localhost	SYSTEM	RECURRING		1	DAY	2025-07-22 오전 12:07:00		ENABLED	1	utf8	utf8_general_ci	latin1_swedish_ci
+
+
+//==================================================================
+
+SELECT EVENT_SCHEMA, EVENT_NAME, STATUS, EVENT_DEFINITION, INTERVAL_VALUE, INTERVAL_FIELD, STARTS, ENDS
+FROM INFORMATION_SCHEMA.EVENTS
+WHERE EVENT_SCHEMA = 'yj2503';
+를 실행하면 다음과 같은 결과가 나옵니다
+
+EVENT_SCHEMA	EVENT_NAME	STATUS	EVENT_DEFINITION	INTERVAL_VALUE	INTERVAL_FIELD	STARTS	ENDS
+yj2503	ev_purge_hevent	ENABLED	DELETE FROM hevent
+  WHERE evtime < (CURRENT_DATE - INTERVAL 7 DAY)	1	DAY	2025-07-22 오전 12:07:00	
+yj2503	evt_reset_high_flow	ENABLED	BEGIN
+  UPDATE t0188002
+  SET
+    FLOW1 = IF(FLOW1 > 1000000, NULL, FLOW1),
+    FLOW2 = IF(FLOW2 > 1000000, NULL, FLOW2),
+    FLOW3 = IF(FLOW3 > 1000000, NULL, FLOW3),
+    FLOW4 = IF(FLOW4 > 1000000, NULL, FLOW4),
+    FLOW5 = IF(FLOW5 > 1000000, NULL, FLOW5)
+  WHERE
+    FLOW1 > 1000000 OR
+    FLOW2 > 1000000 OR
+    FLOW3 > 1000000 OR
+    FLOW4 > 1000000 OR
+    FLOW5 > 1000000;
+END	1	DAY	2025-07-28 오전 12:10:00	
+yj2503	ev_calc_cop_hourly_at_02	ENABLED	BEGIN
+    -- 이번 시간의 정각(HH:00:00)
+    CALL Calc_COP_Hourly(
+        't0188001',     -- 온도/결과 테이블
+        't0188002',     -- 누적유량 테이블(AFLOW1)
+        't0102003',     -- 누적에너지 테이블(TotActEng)
+        DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+    );
+END	1	HOUR	2025-08-15 오후 12:02:00	
+yj2503	ev_calc_cop_hourly_at_58	ENABLED	BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM thourcop
+        WHERE Rec = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+    ) THEN
+        CALL Calc_COP_Hourly(
+            't0188001',
+            't0188002',
+            't0102003',
+            DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+        );
+    END IF;
+END	1	HOUR	2025-08-15 오후 12:58:00	
+
+이 결과를 기반으로 Create event 구문을 추론할 수 있나요?
+
+-- 1) 오래된 hevent 정리: 매일 00:07부터 매일 실행
+DROP EVENT IF EXISTS yj2503.ev_purge_hevent;
+DELIMITER $$
+CREATE EVENT yj2503.ev_purge_hevent
+    ON SCHEDULE EVERY 1 DAY
+        STARTS '2025-07-22 00:07:00'
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+    DELETE FROM yj2503.hevent
+    WHERE evtime < (CURRENT_DATE - INTERVAL 7 DAY);
+$$
+DELIMITER ;
+
+
+-- 2) 이상치 유량 리셋: 매일 00:10부터 매일 실행
+DROP EVENT IF EXISTS yj2503.evt_reset_high_flow;
+DELIMITER $$
+CREATE EVENT yj2503.evt_reset_high_flow
+    ON SCHEDULE EVERY 1 DAY
+        STARTS '2025-07-28 00:10:00'
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+BEGIN
+  UPDATE yj2503.t0188002
+  SET
+    FLOW1 = IF(FLOW1 > 1000000, NULL, FLOW1),
+    FLOW2 = IF(FLOW2 > 1000000, NULL, FLOW2),
+    FLOW3 = IF(FLOW3 > 1000000, NULL, FLOW3),
+    FLOW4 = IF(FLOW4 > 1000000, NULL, FLOW4),
+    FLOW5 = IF(FLOW5 > 1000000, NULL, FLOW5)
+  WHERE
+    FLOW1 > 1000000 OR
+    FLOW2 > 1000000 OR
+    FLOW3 > 1000000 OR
+    FLOW4 > 1000000 OR
+    FLOW5 > 1000000;
+END;
+$$
+DELIMITER ;
+
+
+-- 3) 매시 정각 COP 계산(시:02에 실행되며, 파라미터는 H:00:00로 전달)
+DROP EVENT IF EXISTS yj2503.ev_calc_cop_hourly_at_02;
+DELIMITER $$
+CREATE EVENT yj2503.ev_calc_cop_hourly_at_02
+    ON SCHEDULE EVERY 1 HOUR
+        STARTS '2025-08-15 12:02:00'
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+BEGIN
+  -- 이번 시간의 정각(HH:00:00)
+  CALL yj2503.Calc_COP_Hourly(
+      't0188001',     -- 온도/결과 테이블
+      't0188002',     -- 누적유량 테이블(AFLOW1)
+      't0102003',     -- 누적에너지 테이블(TotActEng)
+      DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+  );
+END;
+$$
+DELIMITER ;
+
+-- 4) 매시 58분에 보강 계산(해당 정각이 thourcop에 없을 때만)
+DROP EVENT IF EXISTS yj2503.ev_calc_cop_hourly_at_58;
+DELIMITER $$
+CREATE EVENT yj2503.ev_calc_cop_hourly_at_58
+    ON SCHEDULE EVERY 1 HOUR
+        STARTS '2025-08-15 12:58:00'
+    ON COMPLETION PRESERVE
+    ENABLE
+DO
+BEGIN
+  IF NOT EXISTS (
+      SELECT 1
+      FROM yj2503.thourcop
+      WHERE Rec = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+  ) THEN
+      CALL yj2503.Calc_COP_Hourly(
+          't0188001',
+          't0188002',
+          't0102003',
+          DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')
+      );
+  END IF;
+END;
+$$
+DELIMITER ;
+
+
+//=================================================
+
+DROP PROCEDURE IF EXISTS yj2503.Reset_High_Flow;
+DELIMITER $$
+CREATE PROCEDURE yj2503.Reset_High_Flow(IN p_threshold BIGINT)
+BEGIN
+  UPDATE yj2503.t0188002
+  SET
+    FLOW1 = IF(FLOW1 > p_threshold, NULL, FLOW1),
+    FLOW2 = IF(FLOW2 > p_threshold, NULL, FLOW2),
+    FLOW3 = IF(FLOW3 > p_threshold, NULL, FLOW3),
+    FLOW4 = IF(FLOW4 > p_threshold, NULL, FLOW4),
+    FLOW5 = IF(FLOW5 > p_threshold, NULL, FLOW5)
+  WHERE
+    FLOW1 > p_threshold OR
+    FLOW2 > p_threshold OR
+    FLOW3 > p_threshold OR
+    FLOW4 > p_threshold OR
+    FLOW5 > p_threshold;
+END$$
+DELIMITER ;
+
+
+
+DROP EVENT IF EXISTS yj2503.evt_reset_high_flow;
+DELIMITER $$
+CREATE EVENT yj2503.evt_reset_high_flow
+  ON SCHEDULE EVERY 1 DAY
+    STARTS '2025-07-28 00:10:00'
+  ON COMPLETION PRESERVE
+  ENABLE
+DO
+  CALL yj2503.Reset_High_Flow(1000000);
+$$
+DELIMITER ;
+
+show events;
+

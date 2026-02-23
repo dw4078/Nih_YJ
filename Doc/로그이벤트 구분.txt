@@ -1,0 +1,9 @@
+Screen : Error, Warn, Info
+Db : Error, Warn,  Data, (info)
+File : All
+
+etError, etWarning, etInfo, etData, etReport
+
+EtInfo : 프로그램 동작
+EtData : 결과 데이터
+EtReport : 파일에만 저장

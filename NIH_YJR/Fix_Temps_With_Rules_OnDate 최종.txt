@@ -1,0 +1,370 @@
+DROP PROCEDURE IF EXISTS yj2503.Fix_Temps_With_Rules_OnDate;
+CREATE PROCEDURE yj2503.`Fix_Temps_With_Rules_OnDate`(IN input_date DATE)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+    DECLARE done INT DEFAULT FALSE;
+
+    -- 스캔용 변수
+    DECLARE v_rec TIMESTAMP;
+    DECLARE v_temp1 DOUBLE; DECLARE v_temp2 DOUBLE; DECLARE v_temp3 DOUBLE;
+    DECLARE v_temp4 DOUBLE; DECLARE v_temp5 DOUBLE; DECLARE v_temp6 DOUBLE;
+    DECLARE v_temp7 DOUBLE; DECLARE v_temp8 DOUBLE; DECLARE v_temp9 DOUBLE;
+    DECLARE v_temp10 DOUBLE;
+
+    -- 직전값(교정 누적)
+    DECLARE prev1 DOUBLE; DECLARE prev2 DOUBLE; DECLARE prev3 DOUBLE;
+    DECLARE prev4 DOUBLE; DECLARE prev5 DOUBLE; DECLARE prev6 DOUBLE;
+    DECLARE prev7 DOUBLE; DECLARE prev8 DOUBLE; DECLARE prev9 DOUBLE;
+    DECLARE prev10 DOUBLE;
+
+    -- 스냅샷 평균(임계값). ABS로 정규화 후 0이면 NULL 처리
+    DECLARE thr1 DOUBLE; DECLARE thr2 DOUBLE; DECLARE thr3 DOUBLE;
+    DECLARE thr4 DOUBLE; DECLARE thr5 DOUBLE; DECLARE thr6 DOUBLE;
+    DECLARE thr7 DOUBLE; DECLARE thr8 DOUBLE; DECLARE thr9 DOUBLE;
+    DECLARE thr10 DOUBLE;
+
+    -- 당일 첫 레코드 이전 시드
+    DECLARE first_rec_of_day DATETIME;
+    DECLARE seed1 DOUBLE; DECLARE seed2 DOUBLE; DECLARE seed3 DOUBLE;
+    DECLARE seed4 DOUBLE; DECLARE seed5 DOUBLE; DECLARE seed6 DOUBLE;
+    DECLARE seed7 DOUBLE; DECLARE seed8 DOUBLE; DECLARE seed9 DOUBLE;
+    DECLARE seed10 DOUBLE;
+
+    -- 커서: 당일 레코드
+    DECLARE cur CURSOR FOR
+        SELECT Rec, TEMP1, TEMP2, TEMP3, TEMP4, TEMP5,
+               TEMP6, TEMP7, TEMP8, TEMP9, TEMP10
+        FROM t0188001
+        WHERE DATE(Rec) = input_date
+        ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    -- 1) 스냅샷에서 직전값/평균
+    SET done = FALSE;
+    SELECT T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
+           Avg1, Avg2, Avg3, Avg4, Avg5, Avg6, Avg7, Avg8, Avg9, Avg10
+      INTO prev1, prev2, prev3, prev4, prev5, prev6, prev7, prev8, prev9, prev10,
+           thr1,  thr2,  thr3,  thr4,  thr5,  thr6,  thr7,  thr8,  thr9,  thr10
+    FROM lasttempsnapshot
+    WHERE TblName = 't0188001'
+    LIMIT 1;
+    SET done = FALSE;
+
+    -- 평균 절대값으로 정규화 + 0이면 NULL(=임계값 없음)
+    SET thr1  = NULLIF(ABS(thr1), 0);
+    SET thr2  = NULLIF(ABS(thr2), 0);
+    SET thr3  = NULLIF(ABS(thr3), 0);
+    SET thr4  = NULLIF(ABS(thr4), 0);
+    SET thr5  = NULLIF(ABS(thr5), 0);
+    SET thr6  = NULLIF(ABS(thr6), 0);
+    SET thr7  = NULLIF(ABS(thr7), 0);
+    SET thr8  = NULLIF(ABS(thr8), 0);
+    SET thr9  = NULLIF(ABS(thr9), 0);
+    SET thr10 = NULLIF(ABS(thr10), 0);
+
+    -- 2) 스냅샷 prev*가 비면 당일 첫 레코드 이전 값으로 보완
+    SET first_rec_of_day = NULL;
+    SELECT MIN(Rec) INTO first_rec_of_day
+      FROM t0188001
+     WHERE DATE(Rec) = input_date;
+    SET done = FALSE;
+
+    IF first_rec_of_day IS NOT NULL THEN
+        SELECT TEMP1, TEMP2, TEMP3, TEMP4, TEMP5, TEMP6, TEMP7, TEMP8, TEMP9, TEMP10
+          INTO seed1, seed2, seed3, seed4, seed5, seed6, seed7, seed8, seed9, seed10
+        FROM t0188001
+        WHERE Rec < first_rec_of_day
+        ORDER BY Rec DESC
+        LIMIT 1;
+        SET done = FALSE;
+
+        SET prev1  = COALESCE(prev1 , seed1 );
+        SET prev2  = COALESCE(prev2 , seed2 );
+        SET prev3  = COALESCE(prev3 , seed3 );
+        SET prev4  = COALESCE(prev4 , seed4 );
+        SET prev5  = COALESCE(prev5 , seed5 );
+        SET prev6  = COALESCE(prev6 , seed6 );
+        SET prev7  = COALESCE(prev7 , seed7 );
+        SET prev8  = COALESCE(prev8 , seed8 );
+        SET prev9  = COALESCE(prev9 , seed9 );
+        SET prev10 = COALESCE(prev10, seed10);
+    END IF;
+
+    -- 3) 행별 처리
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_rec, v_temp1, v_temp2, v_temp3, v_temp4, v_temp5,
+                          v_temp6, v_temp7, v_temp8, v_temp9, v_temp10;
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- 규칙:
+        -- (a) v_tempN IS NULL → prevN (prevN이 NULL이면 그대로)
+        -- (b) thrN IS NOT NULL AND prevN IS NOT NULL AND ABS(v_tempN) > 10*thrN → prevN
+        -- ※ 평균 기준은 ABS, 현재값이 음수여도 10배 이내면 유지
+        SET v_temp1  = CASE
+                         WHEN v_temp1 IS NULL AND prev1 IS NOT NULL THEN prev1
+                         WHEN thr1 IS NOT NULL AND prev1 IS NOT NULL AND ABS(v_temp1) > 10*thr1 THEN prev1
+                         ELSE v_temp1
+                       END;
+        SET v_temp2  = CASE
+                         WHEN v_temp2 IS NULL AND prev2 IS NOT NULL THEN prev2
+                         WHEN thr2 IS NOT NULL AND prev2 IS NOT NULL AND ABS(v_temp2) > 10*thr2 THEN prev2
+                         ELSE v_temp2
+                       END;
+        SET v_temp3  = CASE
+                         WHEN v_temp3 IS NULL AND prev3 IS NOT NULL THEN prev3
+                         WHEN thr3 IS NOT NULL AND prev3 IS NOT NULL AND ABS(v_temp3) > 10*thr3 THEN prev3
+                         ELSE v_temp3
+                       END;
+        SET v_temp4  = CASE
+                         WHEN v_temp4 IS NULL AND prev4 IS NOT NULL THEN prev4
+                         WHEN thr4 IS NOT NULL AND prev4 IS NOT NULL AND ABS(v_temp4) > 10*thr4 THEN prev4
+                         ELSE v_temp4
+                       END;
+        SET v_temp5  = CASE
+                         WHEN v_temp5 IS NULL AND prev5 IS NOT NULL THEN prev5
+                         WHEN thr5 IS NOT NULL AND prev5 IS NOT NULL AND ABS(v_temp5) > 10*thr5 THEN prev5
+                         ELSE v_temp5
+                       END;
+        SET v_temp6  = CASE
+                         WHEN v_temp6 IS NULL AND prev6 IS NOT NULL THEN prev6
+                         WHEN thr6 IS NOT NULL AND prev6 IS NOT NULL AND ABS(v_temp6) > 10*thr6 THEN prev6
+                         ELSE v_temp6
+                       END;
+        SET v_temp7  = CASE
+                         WHEN v_temp7 IS NULL AND prev7 IS NOT NULL THEN prev7
+                         WHEN thr7 IS NOT NULL AND prev7 IS NOT NULL AND ABS(v_temp7) > 10*thr7 THEN prev7
+                         ELSE v_temp7
+                       END;
+        SET v_temp8  = CASE
+                         WHEN v_temp8 IS NULL AND prev8 IS NOT NULL THEN prev8
+                         WHEN thr8 IS NOT NULL AND prev8 IS NOT NULL AND ABS(v_temp8) > 10*thr8 THEN prev8
+                         ELSE v_temp8
+                       END;
+        SET v_temp9  = CASE
+                         WHEN v_temp9 IS NULL AND prev9 IS NOT NULL THEN prev9
+                         WHEN thr9 IS NOT NULL AND prev9 IS NOT NULL AND ABS(v_temp9) > 10*thr9 THEN prev9
+                         ELSE v_temp9
+                       END;
+        SET v_temp10 = CASE
+                         WHEN v_temp10 IS NULL AND prev10 IS NOT NULL THEN prev10
+                         WHEN thr10 IS NOT NULL AND prev10 IS NOT NULL AND ABS(v_temp10) > 10*thr10 THEN prev10
+                         ELSE v_temp10
+                       END;
+
+        UPDATE t0188001
+           SET TEMP1  = v_temp1,
+               TEMP2  = v_temp2,
+               TEMP3  = v_temp3,
+               TEMP4  = v_temp4,
+               TEMP5  = v_temp5,
+               TEMP6  = v_temp6,
+               TEMP7  = v_temp7,
+               TEMP8  = v_temp8,
+               TEMP9  = v_temp9,
+               TEMP10 = v_temp10
+         WHERE Rec = v_rec;
+
+        -- 직전값 갱신(교정값 기준)
+        SET prev1  = v_temp1;  SET prev2  = v_temp2;  SET prev3  = v_temp3;
+        SET prev4  = v_temp4;  SET prev5  = v_temp5;  SET prev6  = v_temp6;
+        SET prev7  = v_temp7;  SET prev8  = v_temp8;  SET prev9  = v_temp9;
+        SET prev10 = v_temp10;
+    END LOOP;
+
+    CLOSE cur;
+END;
+
+
+위의 코드는 
+A. 온도 1 ~ 온도 10
+   - 현재 Temp1 ~ Temp10의 값이 각각  평균값의 5배의 절대치 보다 크면 직전 Record의 값을 취합니다.
+   - 현재 Temp1 ~ Temp10의 값이 null 이면 (데이터 수집 실패의 경우) 직전 Record의 값을 취합니다.
+   - 온도는 음수가 될수도 있습니다.
+의 조건에서 
+
+1. 날짜를 인자로 받아 해당 날짜의 데이터 모두에 대해서 실행을 하고
+2. 만일 맨처음 레코드 직전의 데이터가 없거나 Null인 경우를 제외하고는 직전의 데이터를 받아옴 
+규칙을 적용하여 작성 한 저장 프로시져 입니다.
+
+그런데 이 규칙을 수정하여
+1. 현재 레코드의 데이터가 Null 이면 직전 레코드의 데이터를 가져옴
+2. 1.의 경우에서 직전 레코드의 컬럼 데이터가 Null 이면 현재의 컬럼 데이터도 null로 처리함
+3. 스냅샷은 더이상 사용하지 않습니다.
+4. 직전의 데이터를 가져오는 조건은 직전과 현재의 시간차가 정해진 시간(초 단위) 이내 일때만 처리합니다. 
+   그렇지 않으면 현재의 데이터를 모두 그대로 사용합니다 
+
+따라서 인자는 날짜, 직전 데이터를 받으수 있는 시간차 (초단위) 2개를 받습니다
+
+테이블 맨 첫행이 현재 레코드일 경우 직전 레코드가 없기 때문에 직전 레코드 전체 데이터가 null 이 되지만
+그렇지 않은 경우에는 이전 날짜의 마지막 레코드가 직전 레코드가 됩니다
+
+위의 변경된 규칙을 반영한 새 저장 프로시저 Fix_Temps_With_Rules_OnDate 작성하고자 합니다
+
+DROP PROCEDURE IF EXISTS yj2503.Fix_Temps_With_Rules_OnDate;
+CREATE PROCEDURE yj2503.`Fix_Temps_With_Rules_OnDate`(
+    IN input_date DATE,
+    IN p_max_gap_sec INT
+)
+    SQL SECURITY INVOKER
+proc_block: BEGIN
+  /* Usage:
+  -- 10분(600초) 이내일 때만 직전값으로 NULL 보정
+  CALL yj2503.Fix_Temps_With_Rules_OnDate('2025-07-10', 600);
+
+  */
+    DECLARE cur_done INT DEFAULT 0;
+
+    -- 현재 행
+    DECLARE v_rec DATETIME;
+    DECLARE v1 DOUBLE; DECLARE v2 DOUBLE; DECLARE v3 DOUBLE; DECLARE v4 DOUBLE; DECLARE v5 DOUBLE;
+    DECLARE v6 DOUBLE; DECLARE v7 DOUBLE; DECLARE v8 DOUBLE; DECLARE v9 DOUBLE; DECLARE v10 DOUBLE;
+
+    -- 직전(보정 후) 값
+    DECLARE prev_rec DATETIME;
+    DECLARE p1 DOUBLE; DECLARE p2 DOUBLE; DECLARE p3 DOUBLE; DECLARE p4 DOUBLE; DECLARE p5 DOUBLE;
+    DECLARE p6 DOUBLE; DECLARE p7 DOUBLE; DECLARE p8 DOUBLE; DECLARE p9 DOUBLE; DECLARE p10 DOUBLE;
+
+    DECLARE gap_sec INT;
+
+    -- 당일 레코드 커서
+    DECLARE cur CURSOR FOR
+        SELECT Rec, TEMP1, TEMP2, TEMP3, TEMP4, TEMP5,
+               TEMP6, TEMP7, TEMP8, TEMP9, TEMP10
+          FROM t0188001
+         WHERE DATE(Rec) = input_date
+         ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET cur_done = 1;
+
+    OPEN cur;
+
+    /* ----- 첫 행 처리 ----- */
+    FETCH cur INTO v_rec, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10;
+    IF cur_done = 1 THEN
+        CLOSE cur;
+        LEAVE proc_block;  -- 라벨 사용
+    END IF;
+
+    /* 첫 행의 직전 레코드(없으면 NULL들) - 단일 쿼리 */
+    SELECT p.Rec, p.TEMP1, p.TEMP2, p.TEMP3, p.TEMP4, p.TEMP5,
+           p.TEMP6, p.TEMP7, p.TEMP8, p.TEMP9, p.TEMP10
+    INTO   prev_rec, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10
+    FROM (SELECT 1) d
+    LEFT JOIN (
+      SELECT Rec, TEMP1, TEMP2, TEMP3, TEMP4, TEMP5,
+             TEMP6, TEMP7, TEMP8, TEMP9, TEMP10
+      FROM t0188001
+      WHERE Rec < v_rec
+      ORDER BY Rec DESC
+      LIMIT 1
+    ) AS p ON 1=1;
+
+    IF prev_rec IS NOT NULL THEN
+        SET gap_sec = TIMESTAMPDIFF(SECOND, prev_rec, v_rec);
+        IF gap_sec <= p_max_gap_sec THEN
+            SET v1  = IFNULL(v1 , p1);
+            SET v2  = IFNULL(v2 , p2);
+            SET v3  = IFNULL(v3 , p3);
+            SET v4  = IFNULL(v4 , p4);
+            SET v5  = IFNULL(v5 , p5);
+            SET v6  = IFNULL(v6 , p6);
+            SET v7  = IFNULL(v7 , p7);
+            SET v8  = IFNULL(v8 , p8);
+            SET v9  = IFNULL(v9 , p9);
+            SET v10 = IFNULL(v10, p10);
+        END IF;
+    END IF;
+
+    UPDATE t0188001
+       SET TEMP1=v1, TEMP2=v2, TEMP3=v3, TEMP4=v4, TEMP5=v5,
+           TEMP6=v6, TEMP7=v7, TEMP8=v8, TEMP9=v9, TEMP10=v10
+     WHERE Rec=v_rec;
+
+    -- 직전값 갱신(보정 후)
+    SET prev_rec = v_rec;
+    SET p1=v1; SET p2=v2; SET p3=v3; SET p4=v4; SET p5=v5;
+    SET p6=v6; SET p7=v7; SET p8=v8; SET p9=v9; SET p10=v10;
+
+    /* ----- 나머지 행 처리 ----- */
+    read_loop: LOOP
+        FETCH cur INTO v_rec, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10;
+        IF cur_done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+
+        SET gap_sec = TIMESTAMPDIFF(SECOND, prev_rec, v_rec);
+
+        IF gap_sec <= p_max_gap_sec THEN
+            SET v1  = IFNULL(v1 , p1);
+            SET v2  = IFNULL(v2 , p2);
+            SET v3  = IFNULL(v3 , p3);
+            SET v4  = IFNULL(v4 , p4);
+            SET v5  = IFNULL(v5 , p5);
+            SET v6  = IFNULL(v6 , p6);
+            SET v7  = IFNULL(v7 , p7);
+            SET v8  = IFNULL(v8 , p8);
+            SET v9  = IFNULL(v9 , p9);
+            SET v10 = IFNULL(v10, p10);
+        END IF;
+
+        UPDATE t0188001
+           SET TEMP1=v1, TEMP2=v2, TEMP3=v3, TEMP4=v4, TEMP5=v5,
+               TEMP6=v6, TEMP7=v7, TEMP8=v8, TEMP9=v9, TEMP10=v10
+         WHERE Rec=v_rec;
+
+        SET prev_rec = v_rec;
+        SET p1=v1; SET p2=v2; SET p3=v3; SET p4=v4; SET p5=v5;
+        SET p6=v6; SET p7=v7; SET p8=v8; SET p9=v9; SET p10=v10;
+    END LOOP;
+
+    CLOSE cur;
+END;
+
+
+
+CALL Fix_Temps_With_Rules_OnDate('2025-07-09', 1200);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-10', 12000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-11', 12000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-12', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-13', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-14', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-15', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-16', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-17', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-18', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-19', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-20', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-21', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-22', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-23', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-24', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-25', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-26', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-27', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-28', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-29', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-30', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-07-31', 6000);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-01', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-02', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-03', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-04', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-05', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-06', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-07', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-08', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-09', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-10', 600);
+CALL Fix_Temps_With_Rules_OnDate('2025-08-11', 600);
+select * from t0188001 order by rec limit 1000;
+SELECT *
+FROM t0188001
+WHERE TEMP1  IS NULL OR TEMP2  IS NULL OR TEMP3  IS NULL OR TEMP4  IS NULL OR TEMP5  IS NULL
+   OR TEMP6  IS NULL OR TEMP7  IS NULL OR TEMP8  IS NULL OR TEMP9  IS NULL OR TEMP10 IS NULL;
+
+

@@ -1,0 +1,248 @@
+unit Th_ReadElec003;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes,
+  IdBaseComponent, IdComponent, IdTCPConnection, IdTCPClient, IdModBusClient,
+  System.Diagnostics, System.Generics.Collections, SyncObjs, CommonTypes;
+
+type
+  TThReadElec = class(TThread)
+  private
+    FStopEvent: TEvent;
+    FPauseEvent: TEvent;
+    FPaused: Boolean;
+    FLogProc: TLogProc;
+
+    function GetModBusClient(const IP: string; Port: Integer): TIdModBusClient;
+    procedure SendLogEvent(EventType: TLogEventType; const Msg, Data: string);
+    procedure PnNetErr;
+    procedure PnDataErr;
+    procedure PushToQueue(Data: TTPElec);
+    function WordsToFloat(HighWord, LowWord: Word): Single;
+    function GetMinuteTimestamp: TDateTime;
+    function ReadHoldingRegistersWithRetry(Client: TIdModBusClient; StartReg, Count: Integer; var Data: array of Word): Boolean;
+    function ReadInputRegistersWithRetry(Client: TIdModBusClient; StartReg, Count: Integer; var Data: array of Word): Boolean;
+  protected
+    procedure Execute; override;
+  public
+    INTERVAL_MS: Integer;
+    constructor Create(LogProc: TLogProc); reintroduce;
+    destructor Destroy; override;
+    procedure TerminateThread;
+    procedure Pause;
+    procedure Resume;
+    property Paused: Boolean read FPaused;
+  end;
+
+implementation
+
+uses DtMdl, YJ_003u;
+
+{ TThReadElec }
+
+function TThReadElec.GetModBusClient(const IP: string; Port: Integer): TIdModBusClient;
+begin
+  Result := TIdModBusClient.Create(nil);
+  Result.Host := IP;
+  Result.Port := Port;
+  Result.ConnectTimeout := 5000;
+end;
+
+constructor TThReadElec.Create(LogProc: TLogProc);
+begin
+  inherited Create(True);
+  FStopEvent := TEvent.Create(nil, True, False, '');
+  FPauseEvent := TEvent.Create(nil, True, True, '');
+  FPaused := False;
+  FLogProc := LogProc;
+  INTERVAL_MS := 300000; // 5분
+end;
+
+destructor TThReadElec.Destroy;
+begin
+  FPauseEvent.Free;
+  FStopEvent.Free;
+  inherited Destroy;
+end;
+
+procedure TThReadElec.Execute;
+const
+  MAX_RETRIES = 3;
+  DELAY_MS = 30;
+var
+  Data1: array[0..69] of Word;
+  Data2: array[0..15] of Word;
+  Data3: array[0..9] of Word;
+  WkTtl: string;
+  i, SleepDuration: Integer;
+  StartTime, EndTime, NextRunTime, CycleTimestamp: TDateTime;
+  Stopwatch: TStopwatch;
+  SensorData: TTPElec;
+  SElec: TIdModBusClient;
+begin
+  NextRunTime := Now;
+  SendLogEvent(etInfo, 'Electric Thread Start', '');
+
+  while not Terminated do
+  begin
+    if FPaused then
+    begin
+      FPauseEvent.WaitFor(INFINITE);
+      if Terminated then Break;
+    end;
+
+    try
+      StartTime := Now;
+      CycleTimestamp := GetMinuteTimestamp;
+      NextRunTime := Now + (INTERVAL_MS / MSecsPerDay);
+      Stopwatch := TStopwatch.StartNew;
+      SendLogEvent(etData, '>', '');
+      SendLogEvent(etInfo, 'Electric Data Read Start: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', StartTime), '');
+
+      for i := 0 to High(Dm.Sensors) do
+      begin
+        if Terminated or (FStopEvent.WaitFor(0) = wrSignaled) then Exit;
+        if Dm.Sensors[i].TAG_GROUP <> 1 then Continue;
+
+        WkTtl := Dm.Sensors[i].TAG_NAME + ' (' + Dm.Sensors[i].IP_ADDR + ')';
+        SElec := GetModBusClient(Dm.Sensors[i].IP_ADDR, Dm.Sensors[i].TAG_PORT);
+        try
+          SElec.UnitID := Dm.Sensors[i].TAG_ID;
+
+          if not SElec.Connected then
+          begin
+            try
+              SElec.Connect;
+              SendLogEvent(etInfo, WkTtl + ' Connect Ok!', '');
+              Dm.TcpErr := False;
+              Synchronize(PnNetErr);
+            except
+              on E: Exception do
+              begin
+                SendLogEvent(etError, WkTtl + ' Connect Failed: ' + E.Message, '');
+                Dm.TcpErr := True;
+                Synchronize(PnNetErr);
+                Inc(Dm.TcpErr_Cnt);
+                Continue;
+              end;
+            end;
+          end;
+
+          FillChar(SensorData, SizeOf(SensorData), 0);
+          SensorData.TblName := Dm.Sensors[i].TBL_NAME;
+          SensorData.Rec := CycleTimestamp;
+
+          if ReadInputRegistersWithRetry(SElec, $0000, 70, Data1) then
+          begin
+            // 데이터 처리 로직 동일
+            SensorData.V1n := WordsToFloat(Data1[0], Data1[1]);
+            // ... (나머지 데이터 매핑 동일)
+            SendLogEvent(etData, WkTtl + ' : Data Read Success', '');
+          end
+          else
+          begin
+            Dm.DataErr := True;
+            Synchronize(PnDataErr);
+            SendLogEvent(etError, WkTtl + ' : Data Read Failed!!', '');
+            Dm.Sensors[i].ERRCNT := Dm.Sensors[i].ERRCNT + 1;
+            Continue;
+          end;
+
+          if ReadInputRegistersWithRetry(SElec, $007C, 16, Data2) then
+          begin
+            // 데이터 처리 로직 동일
+            SensorData.ThdV1 := WordsToFloat(Data2[0], Data2[1]);
+            // ... (나머지 데이터 매핑 동일)
+            SendLogEvent(etData, WkTtl + ' : Data Read Success', '');
+          end
+          else
+          begin
+            Dm.DataErr := True;
+            Synchronize(PnDataErr);
+            SendLogEvent(etError, WkTtl + ' : Data Read Failed!!', '');
+            Dm.Sensors[i].ERRCNT := Dm.Sensors[i].ERRCNT + 1;
+            Continue;
+          end;
+
+          if ReadInputRegistersWithRetry(SElec, $0504, 10, Data3) then
+          begin
+            // 데이터 처리 로직 동일
+            SensorData.TotActEng := WordsToFloat(Data3[0], Data3[1]);
+            // ... (나머지 데이터 매핑 동일)
+            SendLogEvent(etData, WkTtl + ' : Data Read Success', '');
+          end
+          else
+          begin
+            Dm.DataErr := True;
+            Synchronize(PnDataErr);
+            SendLogEvent(etError, WkTtl + ' : Data Read Failed!!', '');
+            Dm.Sensors[i].ERRCNT := Dm.Sensors[i].ERRCNT + 1;
+            Continue;
+          end;
+
+          PushToQueue(SensorData);
+
+          Dm.TcpErr_Cnt := 0;
+          Dm.Sensors[i].ERRCNT := 0;
+
+          if Dm.Sensors[i].ERRCNT >= 3 then
+          begin
+            Dm.Sensors[i].ERRCNT := 0;
+            SendLogEvent(etError, WkTtl + ' : Skipped due to repeated errors', '');
+            Continue;
+          end;
+
+          Sleep(DELAY_MS);
+        finally
+          if SElec.Connected then
+            SElec.Disconnect;
+          SElec.Free;
+        end;
+      end;
+
+      MainF.RefreshData;
+
+      Stopwatch.Stop;
+      EndTime := Now;
+      SendLogEvent(etInfo, 'Electric Thread Finish Time: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', EndTime),
+        'Tag Read Duration: ' + FormatFloat('0.00', Stopwatch.Elapsed.TotalSeconds) + ' Sec');
+      SendLogEvent(etData, '<', '');
+
+    except
+      on E: Exception do
+      begin
+        Dm.TcpErr := True;
+        Synchronize(PnNetErr);
+        Inc(Dm.TcpErr_Cnt);
+        SendLogEvent(etError, 'Electric Data Collection Error: ' + E.Message, '');
+        Break;
+      end;
+    end;
+
+    if Dm.TcpErr_Cnt > 0 then
+    begin
+      Synchronize(procedure
+      begin
+        MainF.Timer1.Enabled := True;
+      end);
+      SleepDuration := Dm.TcpErr_Hold;
+    end
+    else
+      SleepDuration := Round((NextRunTime - Now) * MSecsPerDay);
+
+    FStopEvent.ResetEvent;
+    if SleepDuration > 0 then
+    begin
+      if FStopEvent.WaitFor(SleepDuration) = wrSignaled then
+        Break;
+    end
+    else
+      Continue;
+  end;
+
+  SendLogEvent(etInfo, 'Electric Thread Stop', '');
+end;
+
+end.

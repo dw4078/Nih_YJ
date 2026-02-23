@@ -1,0 +1,125 @@
+https://chatgpt.com/share/68097db7-2d50-8011-9462-cec19add5ed9
+
+델파이 온도계 컴포넌트
+
+완벽합니다! 😄
+그럼 아까 만든 수직 온도계에 눈금선 + 텍스트 온도 표시를 추가해서 좀 더 실제 온도계처럼 보이게 확장해드릴게요.
+
+✅ 기능 요약
+✔ 현재 온도값에 따라 막대 채워짐
+
+✔ 색상은 0도 기준으로 빨강/파랑 전환
+
+✔ 눈금 표시 (10도 간격)
+
+✔ 숫자 라벨 표시 (눈금 옆에 텍스트로)
+
+✅ 최종 코드 (Delphi / VCL)
+📌 1. 준비
+TPanel 하나 추가 (Name := TempPanel)
+
+폼에 FCurrentTemp: Integer 필드 선언
+
+delphi
+복사
+편집
+const
+  TEMP_MIN = -30;
+  TEMP_MAX = 150;
+
+procedure TForm1.TempPanelPaint(Sender: TObject);
+var
+  Temp: Integer;
+  Ratio: Double;
+  FillHeight, PanelHeight: Integer;
+  FillColor: TColor;
+  GaugeRect: TRect;
+  i, Y: Integer;
+  TempValue: Integer;
+begin
+  Temp := FCurrentTemp;
+  PanelHeight := TempPanel.ClientHeight;
+
+  // 채워질 수은 막대 길이 계산
+  Ratio := (Temp - TEMP_MIN) / (TEMP_MAX - TEMP_MIN);
+  FillHeight := Round(Ratio * PanelHeight);
+
+  // 색상 결정
+  if Temp < 0 then
+    FillColor := clBlue
+  else
+    FillColor := clRed;
+
+  // 배경
+  TempPanel.Canvas.Brush.Color := clWhite;
+  TempPanel.Canvas.FillRect(TempPanel.ClientRect);
+
+  // 수은 온도 막대 사각형 (중앙 정렬)
+  GaugeRect.Left := TempPanel.ClientWidth div 2 - 10;
+  GaugeRect.Right := TempPanel.ClientWidth div 2 + 10;
+  GaugeRect.Top := PanelHeight - FillHeight;
+  GaugeRect.Bottom := PanelHeight;
+
+  // 막대 채우기
+  TempPanel.Canvas.Brush.Color := FillColor;
+  TempPanel.Canvas.FillRect(GaugeRect);
+
+  // 눈금 + 텍스트 표시 (10도 간격)
+  TempPanel.Canvas.Font.Color := clBlack;
+  TempPanel.Canvas.Pen.Color := clBlack;
+
+  for i := TEMP_MIN to TEMP_MAX do
+  begin
+    if (i mod 10) = 0 then
+    begin
+      // 눈금 위치 계산
+      Ratio := (i - TEMP_MIN) / (TEMP_MAX - TEMP_MIN);
+      Y := PanelHeight - Round(Ratio * PanelHeight);
+
+      // 눈금선
+      TempPanel.Canvas.MoveTo(GaugeRect.Right + 5, Y);
+      TempPanel.Canvas.LineTo(GaugeRect.Right + 15, Y);
+
+      // 텍스트 온도 숫자
+      TempPanel.Canvas.TextOut(GaugeRect.Right + 18, Y - 6, IntToStr(i) + '°');
+    end;
+  end;
+
+  // 현재 온도 텍스트 (상단)
+  TempPanel.Canvas.Font.Style := [fsBold];
+  TempPanel.Canvas.TextOut(10, 10, '현재 온도: ' + IntToStr(Temp) + '°C');
+end;
+✅ 온도값 갱신 함수
+delphi
+복사
+편집
+procedure TForm1.SetTemperature(Value: Integer);
+begin
+  FCurrentTemp := Value;
+  TempPanel.Invalidate; // 다시 그리기
+end;
+예시 사용:
+
+delphi
+복사
+편집
+procedure TForm1.Button1Click(Sender: TObject);
+begin
+  SetTemperature(85);  // 온도값 바꾸기
+end;
+✅ 결과
+📏 온도 -30 ~ 150 범위
+🌡 막대 채워짐 (수직)
+🎯 눈금 표시 (10도 간격)
+📝 각 눈금 옆에 텍스트(숫자)
+🔴🔵 0도 기준 색상 전환
+
+💡 확장 팁
+온도 범위 조절 가능 (TEMP_MIN/MAX 바꾸기)
+
+막대 너비/위치 조정 가능 (Rect 설정)
+
+TPanel 대신 TPaintBox 써도 더 깔끔하게 됨
+
+필요하면 이걸 TCustomControl으로 묶어서 재사용 가능한 컴포넌트로 만들어 드릴 수도 있어요.
+그거 원하시나요? 😎

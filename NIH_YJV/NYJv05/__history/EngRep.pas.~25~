@@ -1,0 +1,117 @@
+unit EngRep;
+
+interface
+
+uses
+  uEnergyBars,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Data.DB, MemDS, DBAccess, Uni,
+  VCLTee.TeEngine, Vcl.ExtCtrls, VCLTee.TeeProcs, VCLTee.Chart, Vcl.StdCtrls,
+  DateUtils;
+
+type
+  TRepF = class(TForm)
+    Chart1: TChart;
+    QryE: TUniQuery;
+    Button1: TButton;
+    Button2: TButton;
+    Memo1: TMemo;
+    procedure Button1Click(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  RepF: TRepF;
+
+implementation
+
+{$R *.dfm}
+
+uses DtMdl, YjMain;
+
+procedure TRepF.Button1Click(Sender: TObject);
+begin
+  // 처음 한 번만 지우고 누적해서 그리기
+  TEnergyBars.ClearChart(Chart1);
+
+  TEnergyBars.FillBars_Daily  (Dm.Conn1, Chart1, 't0102003_day'); // 오늘 기준
+  TEnergyBars.FillBars_Weekly (Dm.Conn1, Chart1, 't0102003_day');
+  TEnergyBars.FillBars_Monthly(Dm.Conn1, Chart1, 't0102003_day');
+end;
+
+procedure TRepF.Button2Click(Sender: TObject);
+var
+  DayTable : string;
+  Dt1, Dt2, Dt3, Dt4 : String;
+  Date1 : tdatetime;
+begin
+  DayTable := 't0102003_day';
+  Date1 := date();
+
+  Dt1 := datetostr(today);
+  Dt2 := datetostr(IncDay(today, -7));
+  Dt3 := datetostr(IncMonth(today, -1));
+  Dt4 := datetostr(IncYear(today, -1));
+
+  try
+    QryE.Close;
+    QryE.SQL.Clear;
+//    QryE.ParamCheck := True;
+
+  // 필드 이름이 p_avg_obs_kw인지 확인 후 수정
+
+
+QryE.SQL.Text :=
+   'SELECT lbl, e_kwh, p_avg_kw_obs FROM ' +
+   ' (  ' +
+   ' SELECT ''D:금일'' AS lbl, e_kwh, p_avg_kw_obs FROM t0102003_day WHERE `day` = ''' + Dt1 + '''' +
+   ' UNION ALL ' +
+   ' SELECT ''D:전주'', e_kwh, p_avg_kw_obs FROM t0102003_day WHERE `day` = ''' + Dt2 + '''' +
+    'UNION ALL ' +
+    'SELECT ''D:전월'', e_kwh, p_avg_obs_kw FROM t0102003_day WHERE `day` = ''' + Dt3 + '''' +
+    'UNION ALL ' +
+    'SELECT ''D:전년'', e_kwh, p_avg_obs_kw FROM t0102003_day WHERE `day` = ''' + Dt4 + '''' +
+    ') x';
+//QryE.ParamByName('Dt1').AsDate  := Date1;
+//QryE.ParamByName('pD7').DataType  := ftDate;
+//QryE.ParamByName('pDM1').DataType := ftDate;
+//QryE.ParamByName('pDY1').DataType := ftDate;
+
+//QryE.ParamByName('pD0').AsDate  := today;
+//QryE.ParamByName('pD7').AsDate  := IncDay(today, -7);
+//QryE.ParamByName('pDM1').AsDate := IncMonth(today, -1);
+//QryE.ParamByName('pDY1').AsDate := IncYear(today, -1);
+  Memo1.Clear;
+  Memo1.Lines := QryE.SQL;
+
+  // 파라미터 값 디버깅
+//  ShowMessage(Format('D0: %s, D7: %s, DM1: %s, DY1: %s',
+//    [DateToStr(QryE.ParamByName('D0').AsDate),
+//     DateToStr(QryE.ParamByName('D7').AsDate),
+//     DateToStr(QryE.ParamByName('DM1').AsDate),
+//     DateToStr(QryE.ParamByName('DY1').AsDate)]));
+
+  try
+    QryE.Open;
+    ShowMessage('Query executed, records: ' + IntToStr(QryE.RecordCount));
+  except
+    on E: Exception do
+      ShowMessage('Daily SQL 오류: ' + E.Message);
+  end;
+finally
+  QryE.Free;
+end;
+end;
+
+procedure TRepF.FormCreate(Sender: TObject);
+begin
+  if QryE.Connection = nil then QryE.Connection := Dm.Conn1;
+
+end;
+
+end.

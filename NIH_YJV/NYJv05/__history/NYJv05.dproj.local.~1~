@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+	<Transactions>
+    <Transaction>1899-12-30 00:00:00.000.198,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\ElecData.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\ElecData1.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.197,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\ElecData.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\ElecData1.pas</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.571,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\TempData.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\TempData03.dfm</Transaction>
+    <Transaction>1899-12-30 00:00:00.000.571,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\TempData.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\TempData03.pas</Transaction>
+    <Transaction>2025-09-03 10:54:30.437,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\Unit1.pas</Transaction>
+    <Transaction>2025-09-03 10:54:53.745,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\uEnergyBars.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\Unit1.pas</Transaction>
+    <Transaction>2025-09-03 11:15:26.749,=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\Unit1.pas</Transaction>
+    <Transaction>2025-09-03 11:15:40.620,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\EnergyRep.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\Unit1.dfm</Transaction>
+    <Transaction>2025-09-03 11:15:40.620,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\EnergyRep.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\Unit1.pas</Transaction>
+    <Transaction>2025-09-03 11:24:55.059,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\EngRep.pas=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\EnergyRep.pas</Transaction>
+    <Transaction>2025-09-03 11:24:55.059,D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\EngRep.dfm=D:\Lyh_Swins\Work\D10.2\NIH_YJ\NIH_YJV\NYJv05\EnergyRep.dfm</Transaction>
+  </Transactions>
+</BorlandProject>

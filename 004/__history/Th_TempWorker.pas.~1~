@@ -1,0 +1,272 @@
+unit Th_TempWorker;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, IdTCPClient, IdGlobal,
+  CommonTypes, Yj_004u, DtMdl;
+
+type
+  TTh_TempWorker = class(TThread)
+  private
+    FSensor: TSensorInfo;
+    FCycleTime: TDateTime;
+    FMainForm: TForm;
+    FLogProc: TLogProc;
+    FTempData: TTPTemp;
+
+    procedure PnDataErr;
+    procedure PnNetErr;
+    procedure SendLog(EventType: TLogEventType; const Msg, Data: string);
+    function WordToFloat(Value: Word): Single;
+    function BuildModbusRequest(FuncCode, SlaveID: Byte; StartAddr, Quantity: Word): TIdBytes;
+    function ModbusCRC16(const Data: TIdBytes): Word;
+    function ReadRegisters(Client: TIdTCPClient; SlaveID: Byte; StartReg, Count: Integer;
+      var Data: array of Word; const WkTtl: string): Boolean;
+    procedure MapTempData(var SensorData: TTPTemp; const Data: array of Word;
+      const TblName: string; const RecTime: TDateTime; GroupIdx, Uid: Integer);
+    procedure OutputToMemo(const Temp: TTPTemp);
+    procedure PushToQueue(const Temp: TTPTemp);
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(ASensor: TSensorInfo; ACycleTime: TDateTime; AMainForm: TForm; ALogProc: TLogProc);
+  end;
+
+implementation
+
+uses
+  Windows;
+
+constructor TTh_TempWorker.Create(ASensor: TSensorInfo; ACycleTime: TDateTime; AMainForm: TForm; ALogProc: TLogProc);
+begin
+  inherited Create(True);
+  FSensor := ASensor;
+  FCycleTime := ACycleTime;
+  FMainForm := AMainForm;
+  FLogProc := ALogProc;
+  FreeOnTerminate := True;
+end;
+
+procedure TTh_TempWorker.Execute;
+var
+  Tcp: TIdTCPClient;
+  Data: array[0..0] of Word;
+  WkTtl: string;
+  Retry, Success: Boolean;
+  RetryCount: Integer;
+const
+  MAX_RETRY = 3;
+  DELAY_MS = 30;
+begin
+  FillChar(FTempData, SizeOf(FTempData), 0);
+  WkTtl := FSensor.TAG_NAME + ' (' + FSensor.IP_ADDR + ')';
+  Tcp := TIdTCPClient.Create(nil);
+  try
+    Tcp.Host := FSensor.IP_ADDR;
+    Tcp.Port := FSensor.TAG_PORT;
+    Tcp.ConnectTimeout := 3000;
+    Tcp.ReadTimeout := 2000;
+
+    RetryCount := 0;
+    Success := False;
+    while (RetryCount < MAX_RETRY) and (not Terminated) do
+    begin
+      try
+        if not Tcp.Connected then
+          Tcp.Connect;
+
+        if ReadRegisters(Tcp, FSensor.TAG_ID, 1, 1, Data, WkTtl) then
+        begin
+          MapTempData(FTempData, Data, FSensor.TBL_NAME, FCycleTime, FSensor.TAG_GROUP, FSensor.TAG_ID);
+          Success := True;
+          Break;
+        end;
+      except
+        on E: Exception do
+          SendLog(etError, WkTtl + ' Exception: ' + E.Message, '');
+      end;
+      Inc(RetryCount);
+      Sleep(DELAY_MS);
+    end;
+
+    if Success then
+    begin
+      OutputToMemo(FTempData);
+      PushToQueue(FTempData);
+      SendLog(etData, WkTtl + ' : Temperature Read Success', '');
+    end
+    else
+    begin
+      SendLog(etError, WkTtl + ' : Read Failure after retries', '');
+    end;
+
+  finally
+    Tcp.Free;
+  end;
+end;
+
+function TTh_TempWorker.WordToFloat(Value: Word): Single;
+begin
+  Result := Value / 10;
+end;
+
+function TTh_TempWorker.BuildModbusRequest(FuncCode, SlaveID: Byte; StartAddr, Quantity: Word): TIdBytes;
+var
+  CRC: Word;
+begin
+  SetLength(Result, 8);
+  Result[0] := SlaveID;
+  Result[1] := FuncCode;
+  Result[2] := Hi(StartAddr);
+  Result[3] := Lo(StartAddr);
+  Result[4] := Hi(Quantity);
+  Result[5] := Lo(Quantity);
+  CRC := ModbusCRC16(Copy(Result, 0, 6));
+  Result[6] := CRC and $FF;
+  Result[7] := CRC shr 8;
+end;
+
+function TTh_TempWorker.ModbusCRC16(const Data: TIdBytes): Word;
+var
+  CRC: Word;
+  i, j: Integer;
+begin
+  CRC := $FFFF;
+  for i := 0 to High(Data) do
+  begin
+    CRC := CRC xor Data[i];
+    for j := 0 to 7 do
+    begin
+      if (CRC and 1) <> 0 then
+        CRC := (CRC shr 1) xor $A001
+      else
+        CRC := CRC shr 1;
+    end;
+  end;
+  Result := CRC;
+end;
+
+function TTh_TempWorker.ReadRegisters(Client: TIdTCPClient; SlaveID: Byte; StartReg, Count: Integer;
+  var Data: array of Word; const WkTtl: string): Boolean;
+var
+  Req, Resp: TIdBytes;
+  ByteCount, i: Integer;
+  CRCRecv, CRCCalc: Word;
+begin
+  Result := False;
+  Req := BuildModbusRequest($03, SlaveID, StartReg, Count);
+  Client.IOHandler.Write(Req);
+  Client.IOHandler.ReadBytes(Resp, 3, False);
+  ByteCount := Resp[2];
+  Client.IOHandler.ReadBytes(Resp, ByteCount + 2, True);
+
+  CRCCalc := ModbusCRC16(Copy(Resp, 0, ByteCount + 1));
+  CRCRecv := Resp[ByteCount + 1] or (Resp[ByteCount + 2] shl 8);
+
+  if CRCCalc <> CRCRecv then
+  begin
+    SendLog(etError, WkTtl + ' CRC mismatch', '');
+    Exit;
+  end;
+
+  for i := 0 to Count - 1 do
+    Data[i] := (Resp[3 + i * 2] shl 8) or Resp[4 + i * 2];
+
+  Result := True;
+end;
+
+procedure TTh_TempWorker.MapTempData(var SensorData: TTPTemp; const Data: array of Word;
+  const TblName: string; const RecTime: TDateTime; GroupIdx, Uid: Integer);
+begin
+  if SensorData.TblName = '' then
+  begin
+    SensorData.TblName := TblName;
+    SensorData.Rec := RecTime;
+  end;
+
+  case Uid of
+    1:
+      case GroupIdx of
+        2: SensorData.TEMP1 := WordToFloat(Data[0]);
+        3: SensorData.TEMP3 := WordToFloat(Data[0]);
+        4: SensorData.TEMP5 := WordToFloat(Data[0]);
+        5: SensorData.TEMP7 := WordToFloat(Data[0]);
+        6: SensorData.TEMP9 := WordToFloat(Data[0]);
+      end;
+    2:
+      case GroupIdx of
+        2: SensorData.TEMP2 := WordToFloat(Data[0]);
+        3: SensorData.TEMP4 := WordToFloat(Data[0]);
+        4: SensorData.TEMP6 := WordToFloat(Data[0]);
+        5: SensorData.TEMP8 := WordToFloat(Data[0]);
+        6: SensorData.TEMP10 := WordToFloat(Data[0]);
+      end;
+  end;
+end;
+
+procedure TTh_TempWorker.OutputToMemo(const Temp: TTPTemp);
+var
+  SL: TStringList;
+begin
+  SL := TStringList.Create;
+  try
+    SL.Add('--- Temp ---');
+    SL.Add(Format('Time: %s', [FormatDateTime('yyyy-mm-dd hh:nn:ss', Temp.Rec)]));
+    SL.Add(Format('TEMP1=%.1f TEMP2=%.1f TEMP3=%.1f TEMP4=%.1f TEMP5=%.1f',
+      [Temp.TEMP1, Temp.TEMP2, Temp.TEMP3, Temp.TEMP4, Temp.TEMP5]));
+    SL.Add(Format('TEMP6=%.1f TEMP7=%.1f TEMP8=%.1f TEMP9=%.1f TEMP10=%.1f',
+      [Temp.TEMP6, Temp.TEMP7, Temp.TEMP8, Temp.TEMP9, Temp.TEMP10]));
+    Synchronize(
+      procedure
+      begin
+        if Assigned(FMainForm) and (FMainForm is TMainF) then
+          (FMainForm as TMainF).MemoLog.Lines.AddStrings(SL);
+      end);
+  finally
+    SL.Free;
+  end;
+end;
+
+procedure TTh_TempWorker.PushToQueue(const Temp: TTPTemp);
+begin
+  if Assigned(Dm.LocalQueTemp) and (Length(Dm.LocalQueTemp) > 0) then
+  begin
+    if Dm.LocalQueTemp[0].QueueSize < Dm.LocalQueTempCapacity then
+      Dm.LocalQueTemp[0].PushItem(Temp)
+    else
+      SendLog(etError, 'Temp Queue Full', '');
+  end;
+end;
+
+procedure TTh_TempWorker.SendLog(EventType: TLogEventType; const Msg, Data: string);
+var
+  Log: TLogEvent;
+begin
+  if Assigned(FLogProc) then
+  begin
+    Log.EventType := EventType;
+    Log.Message := Msg;
+    Log.Data := Data;
+    Log.Timestamp := Now;
+    Synchronize(
+      procedure
+      begin
+        FLogProc(Log);
+      end);
+  end;
+end;
+
+procedure TTh_TempWorker.PnDataErr;
+begin
+  if Assigned(FMainForm) and (FMainForm is TMainF) then
+    (FMainForm as TMainF).PnDataErr(Dm.DataErr);
+end;
+
+procedure TTh_TempWorker.PnNetErr;
+begin
+  if Assigned(FMainForm) and (FMainForm is TMainF) then
+    (FMainForm as TMainF).PnNetErr(Dm.TcpErr);
+end;
+
+end.

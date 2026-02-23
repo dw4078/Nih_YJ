@@ -1,0 +1,78 @@
+https://chatgpt.com/share/6833a843-db48-8006-8dde-8f46526d3e82
+윈도우즈 MySQL 백업 자동화
+
+윈도우즈에 설치된 mysql을 주기적으로 일정한 시각에 백업(dump)하는 방법이 있나요?
+Linux에는 crontab을 사용하지만 윈도우즈에 그런것이 있을까요?
+
+
+ChatGPT의 말:
+윈도우즈에서도 MySQL 백업(dump) 작업을 주기적으로, 특정 시간에 자동 실행할 수 있습니다. Linux의 crontab처럼 작업 스케줄러(Task Scheduler) 를 사용할 수 있습니다.
+
+✅ 1. Windows Task Scheduler + mysqldump 조합
+📌 준비 작업
+mysqldump.exe 경로 확인
+
+일반적으로 설치 경로:
+
+arduino
+복사
+편집
+C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe
+백업 스크립트 작성 (예: backup_mysql.bat)
+
+bat
+복사
+편집
+@echo off
+set TIMESTAMP=%date:~0,4%-%date:~5,2%-%date:~8,2%_%time:~0,2%%time:~3,2%
+set TIMESTAMP=%TIMESTAMP: =0%
+
+set MYSQL_USER=root
+set MYSQL_PASSWORD=yourpassword
+set MYSQL_DB=yourdatabase
+set BACKUP_DIR=D:\MySQLBackups
+
+if not exist %BACKUP_DIR% (
+  mkdir %BACKUP_DIR%
+)
+
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe" -u%MYSQL_USER% -p%MYSQL_PASSWORD% %MYSQL_DB% > "%BACKUP_DIR%\%MYSQL_DB%_%TIMESTAMP%.sql"
+📌 백업 파일명에 날짜/시간이 들어가므로 중복 방지 가능
+❗ 비밀번호 노출 주의: 보안을 위해 환경변수 또는 옵션 파일 사용도 가능
+
+✅ 2. 작업 스케줄러 등록 방법 (Windows 10/11 기준)
+작업 스케줄러 실행
+
+시작 메뉴에서 “작업 스케줄러(Task Scheduler)” 검색
+
+작업 만들기(Create Task)
+
+일반 탭: 이름 입력 (예: MySQL Daily Backup)
+
+트리거 탭: “매일” 또는 “반복” 설정
+
+동작 탭:
+
+프로그램/스크립트: cmd.exe
+
+인수 추가:
+
+bash
+복사
+편집
+/c "D:\MySQLBackups\backup_mysql.bat"
+조건/설정 탭은 필요 시 조정
+
+✅ 3. 추가 팁
+여러 DB 백업: --all-databases 또는 여러 mysqldump 호출
+
+압축 추가:
+
+bat
+복사
+편집
+"C:\Program Files\7-Zip\7z.exe" a "%BACKUP_DIR%\%MYSQL_DB%_%TIMESTAMP%.zip" "%BACKUP_DIR%\%MYSQL_DB%_%TIMESTAMP%.sql"
+del "%BACKUP_DIR%\%MYSQL_DB%_%TIMESTAMP%.sql"
+백업 보관 주기 스크립트에 오래된 파일 자동 삭제 추가 가능
+
+필요하다면 PowerShell 스크립트 버전이나 my.cnf의 보안 처리 방법도 설명드릴 수 있습니다.

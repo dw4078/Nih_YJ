@@ -1,0 +1,1004 @@
+DROP PROCEDURE IF EXISTS yj2503.Calc_All_SCal_COP_Fast_Range;
+CREATE PROCEDURE yj2503.`Calc_All_SCal_COP_Fast_Range`(
+    IN p_end_time DATETIME
+)
+proc_block: BEGIN
+    -- 1. 온도 평균 임시 테이블 생성
+    DROP TEMPORARY TABLE IF EXISTS tmp_avg;
+    CREATE TEMPORARY TABLE tmp_avg (
+        Rec DATETIME PRIMARY KEY,
+        T1_1  DOUBLE, T2_1  DOUBLE,
+        T1_10 DOUBLE, T2_10 DOUBLE,
+        T1_30 DOUBLE, T2_30 DOUBLE,
+        T1_60 DOUBLE, T2_60 DOUBLE
+    );
+
+    INSERT INTO tmp_avg(Rec, T1_1, T2_1, T1_10, T2_10, T1_30, T2_30, T1_60, T2_60)
+    SELECT cur.Rec,
+        -- 1분 평균
+        (SELECT AVG(Temp1) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 1 MINUTE  AND Rec <= cur.Rec),
+        (SELECT AVG(Temp2) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 1 MINUTE  AND Rec <= cur.Rec),
+        -- 10분 평균
+        (SELECT AVG(Temp1) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 10 MINUTE AND Rec <= cur.Rec),
+        (SELECT AVG(Temp2) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 10 MINUTE AND Rec <= cur.Rec),
+        -- 30분 평균
+        (SELECT AVG(Temp1) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 30 MINUTE AND Rec <= cur.Rec),
+        (SELECT AVG(Temp2) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 30 MINUTE AND Rec <= cur.Rec),
+        -- 60분 평균
+        (SELECT AVG(Temp1) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 60 MINUTE AND Rec <= cur.Rec),
+        (SELECT AVG(Temp2) FROM t0188001 WHERE Rec > cur.Rec - INTERVAL 60 MINUTE AND Rec <= cur.Rec)
+    FROM t0188001 cur
+    WHERE (p_end_time IS NULL OR cur.Rec <= p_end_time);
+
+    -- 2. interval 시작 시점(AFlow, Eng) 임시 테이블 생성
+    DROP TEMPORARY TABLE IF EXISTS tmp_prev;
+    CREATE TEMPORARY TABLE tmp_prev (
+        Rec DATETIME PRIMARY KEY,
+        F1_1  DOUBLE, E1_1  DOUBLE,
+        F1_10 DOUBLE, E1_10 DOUBLE,
+        F1_30 DOUBLE, E1_30 DOUBLE,
+        F1_60 DOUBLE, E1_60 DOUBLE
+    );
+
+    INSERT INTO tmp_prev(Rec, F1_1, E1_1, F1_10, E1_10, F1_30, E1_30, F1_60, E1_60)
+    SELECT cur.Rec,
+        -- 1분 전 값
+        (SELECT B.AFlow1 FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 1 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+        (SELECT C.TotActEng FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 1 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+
+        -- 10분 전 값
+        (SELECT B.AFlow1 FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 10 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+        (SELECT C.TotActEng FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 10 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+
+        -- 30분 전 값
+        (SELECT B.AFlow1 FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 30 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+        (SELECT C.TotActEng FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 30 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+
+        -- 60분 전 값
+        (SELECT B.AFlow1 FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 60 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1),
+        (SELECT C.TotActEng FROM t0188002 B JOIN t0102003 C ON B.Rec = C.Rec
+         WHERE B.Rec <= cur.Rec - INTERVAL 60 MINUTE
+         ORDER BY B.Rec DESC LIMIT 1)
+    FROM t0188001 cur
+    WHERE (p_end_time IS NULL OR cur.Rec <= p_end_time);
+
+    -- 3. 한번에 UPDATE
+    UPDATE t0188001 AS A
+    JOIN tmp_avg  AS T ON A.Rec = T.Rec
+    JOIN tmp_prev AS P ON A.Rec = P.Rec
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    SET
+        -- 1분
+        A.SCal = IF(B.AFlow1 - P.F1_1 > 0 AND C.TotActEng - P.E1_1 > 0,
+                    (T.T2_1 - T.T1_1) * (B.AFlow1 - P.F1_1),
+                    NULL),
+        A.Cop  = IF(B.AFlow1 - P.F1_1 > 0 AND C.TotActEng - P.E1_1 > 0,
+                    GREATEST(0, LEAST(10,
+                        ((T.T2_1 - T.T1_1) * (B.AFlow1 - P.F1_1) / 860.0) /
+                         (C.TotActEng - P.E1_1))),
+                    0),
+
+        -- 10분
+        A.SCal10 = IF(B.AFlow1 - P.F1_10 > 0 AND C.TotActEng - P.E1_10 > 0,
+                    (T.T2_10 - T.T1_10) * (B.AFlow1 - P.F1_10),
+                    NULL),
+        A.Cop10  = IF(B.AFlow1 - P.F1_10 > 0 AND C.TotActEng - P.E1_10 > 0,
+                    GREATEST(0, LEAST(10,
+                        ((T.T2_10 - T.T1_10) * (B.AFlow1 - P.F1_10) / 860.0) /
+                         (C.TotActEng - P.E1_10))),
+                    0),
+
+        -- 30분
+        A.SCal30 = IF(B.AFlow1 - P.F1_30 > 0 AND C.TotActEng - P.E1_30 > 0,
+                    (T.T2_30 - T.T1_30) * (B.AFlow1 - P.F1_30),
+                    NULL),
+        A.Cop30  = IF(B.AFlow1 - P.F1_30 > 0 AND C.TotActEng - P.E1_30 > 0,
+                    GREATEST(0, LEAST(10,
+                        ((T.T2_30 - T.T1_30) * (B.AFlow1 - P.F1_30) / 860.0) /
+                         (C.TotActEng - P.E1_30))),
+                    0),
+
+        -- 60분
+        A.SCal60 = IF(B.AFlow1 - P.F1_60 > 0 AND C.TotActEng - P.E1_60 > 0,
+                    (T.T2_60 - T.T1_60) * (B.AFlow1 - P.F1_60),
+                    NULL),
+        A.Cop60  = IF(B.AFlow1 - P.F1_60 > 0 AND C.TotActEng - P.E1_60 > 0,
+                    GREATEST(0, LEAST(10,
+                        ((T.T2_60 - T.T1_60) * (B.AFlow1 - P.F1_60) / 860.0) /
+                         (C.TotActEng - P.E1_60))),
+                    0)
+    WHERE (p_end_time IS NULL OR A.Rec <= p_end_time);
+END;
+
+DROP PROCEDURE IF EXISTS yj2503.Calc_SCalX_COPX;
+CREATE PROCEDURE yj2503.`Calc_SCalX_COPX`()
+proc_block: BEGIN
+    DECLARE done INT DEFAULT FALSE;
+
+    -- 공통 변수
+    DECLARE v_Rec_now DATETIME;
+    DECLARE v_TEMP1_avg, v_TEMP2_avg DOUBLE;
+    DECLARE v_AFLOW_now, v_AFLOW_prev DOUBLE;
+    DECLARE v_ENG_now, v_ENG_prev DOUBLE;
+    DECLARE v_DTemp, v_DFlow, v_DEng, v_SCal, v_COP DOUBLE;
+
+    -- 결과 저장 변수 (한 번에 UPDATE 하기 위해)
+    DECLARE v_SCal10, v_COP10 DOUBLE;
+    DECLARE v_SCal30, v_COP30 DOUBLE;
+    DECLARE v_SCal60, v_COP60 DOUBLE;
+
+    DECLARE v_interval INT;
+
+    -- 계산이 필요한 레코드만 커서로 순회
+    DECLARE cur CURSOR FOR
+        SELECT Rec
+        FROM t0188001
+        WHERE (SCal10 IS NULL OR Cop10 IS NULL
+            OR SCal30 IS NULL OR Cop30 IS NULL
+            OR SCal60 IS NULL OR Cop60 IS NULL)
+        ORDER BY Rec;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    OPEN cur;
+
+    FETCH_LOOP: LOOP
+        FETCH cur INTO v_Rec_now;
+        IF done THEN
+            LEAVE FETCH_LOOP;
+        END IF;
+
+        -- 초기화
+        SET v_SCal10 := NULL; SET v_COP10 := 0;
+        SET v_SCal30 := NULL; SET v_COP30 := 0;
+        SET v_SCal60 := NULL; SET v_COP60 := 0;
+
+        -- 현재 시각의 유량/에너지 (없으면 이 Rec는 스킵)
+        SELECT B.AFlow1, C.TotActEng
+          INTO v_AFLOW_now, v_ENG_now
+        FROM t0188002 B
+        JOIN t0102003 C ON B.Rec = C.Rec
+        WHERE B.Rec = v_Rec_now
+        LIMIT 1;
+
+        IF v_AFLOW_now IS NULL OR v_ENG_now IS NULL THEN
+            ITERATE FETCH_LOOP;
+        END IF;
+
+        -- 10, 30, 60 분 순차 계산
+        SET v_interval = 10;
+        WHILE v_interval <= 60 DO
+            -- 평균 온도 (v_Rec_now - interval, v_Rec_now] 구간
+            SELECT AVG(Temp1), AVG(Temp2)
+              INTO v_TEMP1_avg, v_TEMP2_avg
+            FROM t0188001
+            WHERE Rec > v_Rec_now - INTERVAL v_interval MINUTE
+              AND Rec <= v_Rec_now;
+
+            -- 구간 시작 시점(이하)의 직전 유량/에너지
+            SELECT B.AFlow1, C.TotActEng
+              INTO v_AFLOW_prev, v_ENG_prev
+            FROM t0188002 B
+            JOIN t0102003 C ON B.Rec = C.Rec
+            WHERE B.Rec <= v_Rec_now - INTERVAL v_interval MINUTE
+            ORDER BY B.Rec DESC
+            LIMIT 1;
+
+            -- 기본값
+            SET v_SCal := NULL;
+            SET v_COP  := 0;
+
+            -- 유효할 때만 계산
+            IF v_TEMP1_avg IS NOT NULL AND v_TEMP2_avg IS NOT NULL
+               AND v_AFLOW_prev IS NOT NULL AND v_ENG_prev IS NOT NULL
+            THEN
+                SET v_DTemp := v_TEMP2_avg - v_TEMP1_avg;
+                SET v_DFlow := v_AFLOW_now - v_AFLOW_prev;
+                SET v_DEng  := v_ENG_now  - v_ENG_prev;
+
+                IF v_DFlow > 0 AND v_DEng > 0 THEN
+                    SET v_SCal := v_DTemp * v_DFlow;
+                    SET v_COP  := (v_SCal / 860.0) / v_DEng;
+                    -- COP 제한 (0~10), 벗어나면 0 처리
+                    IF v_COP <= 0 OR v_COP > 10 THEN
+                        SET v_COP := 0;
+                    END IF;
+                END IF;
+            END IF;
+
+            -- 구간별 결과 보관
+            IF v_interval = 10 THEN
+                SET v_SCal10 := v_SCal; SET v_COP10 := v_COP;
+                SET v_interval = 30;
+            ELSEIF v_interval = 30 THEN
+                SET v_SCal30 := v_SCal; SET v_COP30 := v_COP;
+                SET v_interval = 60;
+            ELSE
+                SET v_SCal60 := v_SCal; SET v_COP60 := v_COP;
+                SET v_interval = 61; -- 종료
+            END IF;
+        END WHILE;
+
+        -- 한 번에 업데이트
+        UPDATE t0188001
+           SET SCal10 = v_SCal10, Cop10 = v_COP10,
+               SCal30 = v_SCal30, Cop30 = v_COP30,
+               SCal60 = v_SCal60, Cop60 = v_COP60
+         WHERE Rec = v_Rec_now;
+    END LOOP;
+
+    CLOSE cur;
+END;
+DROP PROCEDURE IF EXISTS yj2503.Calc_SCal_COP;
+CREATE PROCEDURE yj2503.`Calc_SCal_COP`()
+proc_block: BEGIN
+  -- 변수 선언
+  DECLARE done INT DEFAULT FALSE;
+  DECLARE v_Rec_now, v_Rec_prev DATETIME;
+  DECLARE v_TEMP1_now, v_TEMP1_prev, v_TEMP2_now DOUBLE;
+  DECLARE v_AFLOW_now, v_AFLOW_prev DOUBLE;
+  DECLARE v_ENG_now, v_ENG_prev DOUBLE;
+  DECLARE v_DTime, v_DTemp, v_DFlow, v_DEng, v_SCal, v_COP DOUBLE;
+
+  DECLARE cur CURSOR FOR
+    SELECT A.Rec, A.Temp1, A.Temp2, B.AFlow1, C.TotActEng
+    FROM t0188001 A
+    JOIN t0188002 B ON A.Rec = B.Rec
+    JOIN t0102003 C ON A.Rec = C.Rec
+    WHERE A.DTime IS NULL AND A.DTemp IS NULL AND A.DFlow IS NULL AND A.DEng IS NULL
+    ORDER BY A.Rec;
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+  -- 커서 열기
+  OPEN cur;
+  SET v_Rec_prev := NULL;
+
+  FETCH_LOOP: LOOP
+    FETCH cur INTO v_Rec_now, v_TEMP1_now, v_TEMP2_now, v_AFLOW_now, v_ENG_now;
+    IF done THEN
+      LEAVE FETCH_LOOP;
+    END IF;
+
+    -- 첫 회차는 초기값 저장만
+    IF v_Rec_prev IS NULL THEN
+      SET v_Rec_prev := v_Rec_now;
+      SET v_TEMP1_prev := v_TEMP1_now;
+      SET v_AFLOW_prev := v_AFLOW_now;
+      SET v_ENG_prev := v_ENG_now;
+      ITERATE FETCH_LOOP;
+    END IF;
+
+    -- 차이 계산
+    SET v_DTime := TIMESTAMPDIFF(SECOND, v_Rec_prev, v_Rec_now) / 60.0;
+    SET v_DTemp := v_TEMP2_now - v_TEMP1_prev;
+    SET v_DFlow := v_AFLOW_now - v_AFLOW_prev;
+    SET v_DEng  := v_ENG_now - v_ENG_prev;
+
+    -- 계산 조건: 양의 값, COP 범위
+    IF v_DFlow > 0 AND v_DEng > 0 THEN
+      SET v_SCal := v_DTemp * v_DFlow;
+      SET v_COP := (v_SCal / 860.0) / v_DEng;
+
+      IF v_COP <= 0 OR v_COP > 10 THEN
+        SET v_COP := 0;
+      END IF;
+    ELSE
+      SET v_SCal := NULL;
+      SET v_COP := 0;
+    END IF;
+
+    -- 결과 저장
+    UPDATE t0188001
+    SET
+      DTime = v_DTime,
+      DTemp = v_DTemp,
+      DFlow = v_DFlow,
+      DEng  = v_DEng,
+      SCal  = v_SCal,
+      Cop   = v_COP
+    WHERE Rec = v_Rec_now;
+
+    -- 이전값 갱신
+    SET v_Rec_prev := v_Rec_now;
+    SET v_TEMP1_prev := v_TEMP1_now;
+    SET v_AFLOW_prev := v_AFLOW_now;
+    SET v_ENG_prev := v_ENG_now;
+  END LOOP;
+
+  CLOSE cur;
+
+END;
+DROP PROCEDURE IF EXISTS yj2503.Fix_Flows_With_Prev_10x_OnDate;
+CREATE PROCEDURE yj2503.`Fix_Flows_With_Prev_10x_OnDate`(IN input_date DATE)
+BEGIN
+    DECLARE done INT DEFAULT FALSE;
+    DECLARE v_rec TIMESTAMP;
+    DECLARE v_flow1, v_flow2, v_flow3, v_flow4, v_flow5 FLOAT;
+    DECLARE v_aflow1, v_aflow2, v_aflow3, v_aflow4, v_aflow5 FLOAT;
+    DECLARE v_ec, v_ph FLOAT;
+    DECLARE prev_flow1, prev_flow2, prev_flow3, prev_flow4, prev_flow5 FLOAT;
+    DECLARE prev_aflow1, prev_aflow2, prev_aflow3, prev_aflow4, prev_aflow5 FLOAT;
+    DECLARE prev_ec, prev_ph FLOAT;
+    DECLARE first_record BOOLEAN DEFAULT TRUE;
+
+    -- 입력 날짜의 레코드를 시간순으로 읽기 위한 커서
+    DECLARE cur CURSOR FOR
+        SELECT Rec, FLOW1, FLOW2, FLOW3, FLOW4, FLOW5,
+               AFLOW1, AFLOW2, AFLOW3, AFLOW4, AFLOW5, EC, PH
+        FROM t0188002
+        WHERE DATE(Rec) = input_date
+        ORDER BY Rec;
+
+    -- 커서 종료 조건
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    -- 변수 초기화
+    SET prev_flow1 = 0; SET prev_flow2 = 0; SET prev_flow3 = 0;
+    SET prev_flow4 = 0; SET prev_flow5 = 0;
+    SET prev_aflow1 = 0; SET prev_aflow2 = 0; SET prev_aflow3 = 0;
+    SET prev_aflow4 = 0; SET prev_aflow5 = 0;
+    SET prev_ec = 0; SET prev_ph = 0;
+
+    -- 커서 열기
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_rec, v_flow1, v_flow2, v_flow3, v_flow4, v_flow5,
+                       v_aflow1, v_aflow2, v_aflow3, v_aflow4, v_aflow5,
+                       v_ec, v_ph;
+
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- 첫 번째 레코드 처리
+        IF first_record THEN
+            -- NULL 값은 0으로 초기화
+            SET v_flow1 = IFNULL(v_flow1, 0);
+            SET v_flow2 = IFNULL(v_flow2, 0);
+            SET v_flow3 = IFNULL(v_flow3, 0);
+            SET v_flow4 = IFNULL(v_flow4, 0);
+            SET v_flow5 = IFNULL(v_flow5, 0);
+            SET v_aflow1 = IFNULL(v_aflow1, 0);
+            SET v_aflow2 = IFNULL(v_aflow2, 0);
+            SET v_aflow3 = IFNULL(v_aflow3, 0);
+            SET v_aflow4 = IFNULL(v_aflow4, 0);
+            SET v_aflow5 = IFNULL(v_aflow5, 0);
+            SET v_ec = IFNULL(v_ec, 0);
+            SET v_ph = IFNULL(v_ph, 0);
+
+            SET first_record = FALSE;
+        ELSE
+            -- FLOW1~FLOW5, EC, PH 처리
+            SET v_flow1 = IF(v_flow1 IS NULL, prev_flow1,
+                            IF(v_flow1 >= prev_flow1 * 10 OR v_flow1 <= prev_flow1 * 0.1,
+                               prev_flow1, v_flow1));
+            SET v_flow2 = IF(v_flow2 IS NULL, prev_flow2,
+                            IF(v_flow2 >= prev_flow2 * 10 OR v_flow2 <= prev_flow2 * 0.1,
+                               prev_flow2, v_flow2));
+            SET v_flow3 = IF(v_flow3 IS NULL, prev_flow3,
+                            IF(v_flow3 >= prev_flow3 * 10 OR v_flow3 <= prev_flow3 * 0.1,
+                               prev_flow3, v_flow3));
+            SET v_flow4 = IF(v_flow4 IS NULL, prev_flow4,
+                            IF(v_flow4 >= prev_flow4 * 10 OR v_flow4 <= prev_flow4 * 0.1,
+                               prev_flow4, v_flow4));
+            SET v_flow5 = IF(v_flow5 IS NULL, prev_flow5,
+                            IF(v_flow5 >= prev_flow5 * 10 OR v_flow5 <= prev_flow5 * 0.1,
+                               prev_flow5, v_flow5));
+            SET v_ec = IF(v_ec IS NULL, prev_ec,
+                         IF(v_ec >= prev_ec * 10 OR v_ec <= prev_ec * 0.1,
+                            prev_ec, v_ec));
+            SET v_ph = IF(v_ph IS NULL, prev_ph,
+                         IF(v_ph >= prev_ph * 10 OR v_ph <= prev_ph * 0.1,
+                            prev_ph, v_ph));
+
+            -- AFLOW1~AFLOW5 처리 (누적 값)
+            SET v_aflow1 = IF(v_aflow1 IS NULL OR v_aflow1 < prev_aflow1, prev_aflow1, v_aflow1);
+            SET v_aflow2 = IF(v_aflow2 IS NULL OR v_aflow2 < prev_aflow2, prev_aflow2, v_aflow2);
+            SET v_aflow3 = IF(v_aflow3 IS NULL OR v_aflow3 < prev_aflow3, prev_aflow3, v_aflow3);
+            SET v_aflow4 = IF(v_aflow4 IS NULL OR v_aflow4 < prev_aflow4, prev_aflow4, v_aflow4);
+            SET v_aflow5 = IF(v_aflow5 IS NULL OR v_aflow5 < prev_aflow5, prev_aflow5, v_aflow5);
+        END IF;
+
+        -- 레코드 업데이트
+        UPDATE t0188002
+        SET FLOW1 = v_flow1,
+            FLOW2 = v_flow2,
+            FLOW3 = v_flow3,
+            FLOW4 = v_flow4,
+            FLOW5 = v_flow5,
+            AFLOW1 = v_aflow1,
+            AFLOW2 = v_aflow2,
+            AFLOW3 = v_aflow3,
+            AFLOW4 = v_aflow4,
+            AFLOW5 = v_aflow5,
+            EC = v_ec,
+            PH = v_ph
+        WHERE Rec = v_rec;
+
+        -- 직전 값 저장
+        SET prev_flow1 = v_flow1;
+        SET prev_flow2 = v_flow2;
+        SET prev_flow3 = v_flow3;
+        SET prev_flow4 = v_flow4;
+        SET prev_flow5 = v_flow5;
+        SET prev_aflow1 = v_aflow1;
+        SET prev_aflow2 = v_aflow2;
+        SET prev_aflow3 = v_aflow3;
+        SET prev_aflow4 = v_aflow4;
+        SET prev_aflow5 = v_aflow5;
+        SET prev_ec = v_ec;
+        SET prev_ph = v_ph;
+    END LOOP;
+
+    -- 커서 닫기
+    CLOSE cur;
+END;
+DROP PROCEDURE IF EXISTS yj2503.Fix_Temps_With_Prev_10x_57;
+CREATE PROCEDURE yj2503.`Fix_Temps_With_Prev_10x_57`()
+BEGIN
+  DECLARE done INT DEFAULT 0;
+
+  DECLARE vRec DATETIME;
+  DECLARE c1,c2,c3,c4,c5,c6,c7,c8,c9,c10 DOUBLE;
+  DECLARE p1,p2,p3,p4,p5,p6,p7,p8,p9,p10 DOUBLE;
+  DECLARE n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 DOUBLE;
+
+  /* 커서: 기본이 read-only / non-scrollable 이므로 그대로 사용 */
+  DECLARE cur CURSOR FOR
+    SELECT `Rec`, `TEMP1`, `TEMP2`, `TEMP3`, `TEMP4`, `TEMP5`, `TEMP6`, `TEMP7`, `TEMP8`, `TEMP9`, `TEMP10`
+    FROM `t0188001`
+    ORDER BY `Rec`;
+
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  -- 직전값 초기화
+  SET p1=NULL,p2=NULL,p3=NULL,p4=NULL,p5=NULL,p6=NULL,p7=NULL,p8=NULL,p9=NULL,p10=NULL;
+
+  OPEN cur;
+  read_loop: LOOP
+    FETCH cur INTO vRec, c1,c2,c3,c4,c5,c6,c7,c8,c9,c10;
+    IF done = 1 THEN
+      LEAVE read_loop;
+    END IF;
+
+    /* 3가지 규칙 적용 */
+    SET n1  = CASE WHEN c1 IS NULL THEN p1
+                   WHEN p1 IS NULL THEN c1
+                   WHEN (p1 = 0 AND c1 <> 0) THEN p1
+                   WHEN (c1 / NULLIF(p1,0) >= 10) OR (c1 / NULLIF(p1,0) <= 0.1) THEN p1
+                   ELSE c1 END;
+    SET n2  = CASE WHEN c2 IS NULL THEN p2
+                   WHEN p2 IS NULL THEN c2
+                   WHEN (p2 = 0 AND c2 <> 0) THEN p2
+                   WHEN (c2 / NULLIF(p2,0) >= 10) OR (c2 / NULLIF(p2,0) <= 0.1) THEN p2
+                   ELSE c2 END;
+    SET n3  = CASE WHEN c3 IS NULL THEN p3
+                   WHEN p3 IS NULL THEN c3
+                   WHEN (p3 = 0 AND c3 <> 0) THEN p3
+                   WHEN (c3 / NULLIF(p3,0) >= 10) OR (c3 / NULLIF(p3,0) <= 0.1) THEN p3
+                   ELSE c3 END;
+    SET n4  = CASE WHEN c4 IS NULL THEN p4
+                   WHEN p4 IS NULL THEN c4
+                   WHEN (p4 = 0 AND c4 <> 0) THEN p4
+                   WHEN (c4 / NULLIF(p4,0) >= 10) OR (c4 / NULLIF(p4,0) <= 0.1) THEN p4
+                   ELSE c4 END;
+    SET n5  = CASE WHEN c5 IS NULL THEN p5
+                   WHEN p5 IS NULL THEN c5
+                   WHEN (p5 = 0 AND c5 <> 0) THEN p5
+                   WHEN (c5 / NULLIF(p5,0) >= 10) OR (c5 / NULLIF(p5,0) <= 0.1) THEN p5
+                   ELSE c5 END;
+    SET n6  = CASE WHEN c6 IS NULL THEN p6
+                   WHEN p6 IS NULL THEN c6
+                   WHEN (p6 = 0 AND c6 <> 0) THEN p6
+                   WHEN (c6 / NULLIF(p6,0) >= 10) OR (c6 / NULLIF(p6,0) <= 0.1) THEN p6
+                   ELSE c6 END;
+    SET n7  = CASE WHEN c7 IS NULL THEN p7
+                   WHEN p7 IS NULL THEN c7
+                   WHEN (p7 = 0 AND c7 <> 0) THEN p7
+                   WHEN (c7 / NULLIF(p7,0) >= 10) OR (c7 / NULLIF(p7,0) <= 0.1) THEN p7
+                   ELSE c7 END;
+    SET n8  = CASE WHEN c8 IS NULL THEN p8
+                   WHEN p8 IS NULL THEN c8
+                   WHEN (p8 = 0 AND c8 <> 0) THEN p8
+                   WHEN (c8 / NULLIF(p8,0) >= 10) OR (c8 / NULLIF(p8,0) <= 0.1) THEN p8
+                   ELSE c8 END;
+    SET n9  = CASE WHEN c9 IS NULL THEN p9
+                   WHEN p9 IS NULL THEN c9
+                   WHEN (p9 = 0 AND c9 <> 0) THEN p9
+                   WHEN (c9 / NULLIF(p9,0) >= 10) OR (c9 / NULLIF(p9,0) <= 0.1) THEN p9
+                   ELSE c9 END;
+    SET n10 = CASE WHEN c10 IS NULL THEN p10
+                   WHEN p10 IS NULL THEN c10
+                   WHEN (p10 = 0 AND c10 <> 0) THEN p10
+                   WHEN (c10 / NULLIF(p10,0) >= 10) OR (c10 / NULLIF(p10,0) <= 0.1) THEN p10
+                   ELSE c10 END;
+
+    -- 변경이 필요할 때만 UPDATE (autocommit=1이면 즉시 커밋)
+    IF (n1 <> c1 OR (n1 IS NULL XOR c1 IS NULL))
+       OR (n2 <> c2 OR (n2 IS NULL XOR c2 IS NULL))
+       OR (n3 <> c3 OR (n3 IS NULL XOR c3 IS NULL))
+       OR (n4 <> c4 OR (n4 IS NULL XOR c4 IS NULL))
+       OR (n5 <> c5 OR (n5 IS NULL XOR c5 IS NULL))
+       OR (n6 <> c6 OR (n6 IS NULL XOR c6 IS NULL))
+       OR (n7 <> c7 OR (n7 IS NULL XOR c7 IS NULL))
+       OR (n8 <> c8 OR (n8 IS NULL XOR c8 IS NULL))
+       OR (n9 <> c9 OR (n9 IS NULL XOR c9 IS NULL))
+       OR (n10 <> c10 OR (n10 IS NULL XOR c10 IS NULL)) THEN
+
+      UPDATE `t0188001`
+      SET `TEMP1` = n1, `TEMP2` = n2, `TEMP3` = n3, `TEMP4` = n4, `TEMP5` = n5,
+          `TEMP6` = n6, `TEMP7` = n7, `TEMP8` = n8, `TEMP9` = n9, `TEMP10` = n10
+      WHERE `Rec` = vRec;
+    END IF;
+
+    -- 직전값 갱신
+    SET p1 = IFNULL(n1, p1);
+    SET p2 = IFNULL(n2, p2);
+    SET p3 = IFNULL(n3, p3);
+    SET p4 = IFNULL(n4, p4);
+    SET p5 = IFNULL(n5, p5);
+    SET p6 = IFNULL(n6, p6);
+    SET p7 = IFNULL(n7, p7);
+    SET p8 = IFNULL(n8, p8);
+    SET p9 = IFNULL(n9, p9);
+    SET p10= IFNULL(n10,p10);
+
+  END LOOP;
+  CLOSE cur;
+END;
+DROP PROCEDURE IF EXISTS yj2503.Fix_Temps_With_Prev_10x_57_Range;
+CREATE PROCEDURE yj2503.`Fix_Temps_With_Prev_10x_57_Range`(
+  IN p_from DATETIME,
+  IN p_to   DATETIME
+)
+BEGIN
+  /* ========= 변수 ========= */
+  DECLARE done INT DEFAULT 0;
+
+  DECLARE vRec DATETIME;
+  DECLARE c1,c2,c3,c4,c5,c6,c7,c8,c9,c10 DOUBLE;
+  DECLARE p1,p2,p3,p4,p5,p6,p7,p8,p9,p10 DOUBLE;
+  DECLARE n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 DOUBLE;
+
+  DECLARE v_retry    INT DEFAULT 0;
+  DECLARE v_attempts INT DEFAULT 0;
+
+  /* 백필용: 컬럼별 구간 내 첫 비NULL의 Rec/값 */
+  DECLARE f1_rec,f2_rec,f3_rec,f4_rec,f5_rec,f6_rec,f7_rec,f8_rec,f9_rec,f10_rec DATETIME;
+  DECLARE f1_val,f2_val,f3_val,f4_val,f5_val,f6_val,f7_val,f8_val,f9_val,f10_val DOUBLE;
+
+  /* ========= 커서(핸들러보다 먼저) ========= */
+  DECLARE cur CURSOR FOR
+    SELECT `Rec`, `TEMP1`, `TEMP2`, `TEMP3`, `TEMP4`, `TEMP5`, `TEMP6`,
+           `TEMP7`, `TEMP8`, `TEMP9`, `TEMP10`
+    FROM `t0188001`
+    WHERE `Rec` BETWEEN p_from AND p_to
+    ORDER BY `Rec`;
+
+  /* ========= 핸들러 ========= */
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+  DECLARE CONTINUE HANDLER FOR 1205 SET v_retry = 1;
+  DECLARE CONTINUE HANDLER FOR 1213 SET v_retry = 1;
+
+  /* ========= '컬럼별' 직전의 비NULL 값으로 초기화 ========= */
+  SELECT
+    (SELECT TEMP1  FROM t0188001 WHERE Rec < p_from AND TEMP1  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP2  FROM t0188001 WHERE Rec < p_from AND TEMP2  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP3  FROM t0188001 WHERE Rec < p_from AND TEMP3  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP4  FROM t0188001 WHERE Rec < p_from AND TEMP4  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP5  FROM t0188001 WHERE Rec < p_from AND TEMP5  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP6  FROM t0188001 WHERE Rec < p_from AND TEMP6  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP7  FROM t0188001 WHERE Rec < p_from AND TEMP7  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP8  FROM t0188001 WHERE Rec < p_from AND TEMP8  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP9  FROM t0188001 WHERE Rec < p_from AND TEMP9  IS NOT NULL ORDER BY Rec DESC LIMIT 1),
+    (SELECT TEMP10 FROM t0188001 WHERE Rec < p_from AND TEMP10 IS NOT NULL ORDER BY Rec DESC LIMIT 1)
+  INTO p1,p2,p3,p4,p5,p6,p7,p8,p9,p10;
+
+  /* ========= 1단계: forward-fill + 스파이크 보정 ========= */
+  OPEN cur;
+  read_loop: LOOP
+    FETCH cur INTO vRec, c1,c2,c3,c4,c5,c6,c7,c8,c9,c10;
+    IF done = 1 THEN
+      LEAVE read_loop;
+    END IF;
+
+    /* 규칙: NULL→직전, 직전=0 & 현재≠0→직전, 10배/0.1배 스파이크→직전, 그 외 유지 */
+    SET n1  = CASE WHEN c1 IS NULL THEN p1
+                   WHEN p1 IS NULL THEN c1
+                   WHEN (p1 = 0 AND c1 <> 0) THEN p1
+                   WHEN (c1 / NULLIF(p1,0) >= 10) OR (c1 / NULLIF(p1,0) <= 0.1) THEN p1
+                   ELSE c1 END;
+    SET n2  = CASE WHEN c2 IS NULL THEN p2
+                   WHEN p2 IS NULL THEN c2
+                   WHEN (p2 = 0 AND c2 <> 0) THEN p2
+                   WHEN (c2 / NULLIF(p2,0) >= 10) OR (c2 / NULLIF(p2,0) <= 0.1) THEN p2
+                   ELSE c2 END;
+    SET n3  = CASE WHEN c3 IS NULL THEN p3
+                   WHEN p3 IS NULL THEN c3
+                   WHEN (p3 = 0 AND c3 <> 0) THEN p3
+                   WHEN (c3 / NULLIF(p3,0) >= 10) OR (c3 / NULLIF(p3,0) <= 0.1) THEN p3
+                   ELSE c3 END;
+    SET n4  = CASE WHEN c4 IS NULL THEN p4
+                   WHEN p4 IS NULL THEN c4
+                   WHEN (p4 = 0 AND c4 <> 0) THEN p4
+                   WHEN (c4 / NULLIF(p4,0) >= 10) OR (c4 / NULLIF(p4,0) <= 0.1) THEN p4
+                   ELSE c4 END;
+    SET n5  = CASE WHEN c5 IS NULL THEN p5
+                   WHEN p5 IS NULL THEN c5
+                   WHEN (p5 = 0 AND c5 <> 0) THEN p5
+                   WHEN (c5 / NULLIF(p5,0) >= 10) OR (c5 / NULLIF(p5,0) <= 0.1) THEN p5
+                   ELSE c5 END;
+    SET n6  = CASE WHEN c6 IS NULL THEN p6
+                   WHEN p6 IS NULL THEN c6
+                   WHEN (p6 = 0 AND c6 <> 0) THEN p6
+                   WHEN (c6 / NULLIF(p6,0) >= 10) OR (c6 / NULLIF(p6,0) <= 0.1) THEN p6
+                   ELSE c6 END;
+    SET n7  = CASE WHEN c7 IS NULL THEN p7
+                   WHEN p7 IS NULL THEN c7
+                   WHEN (p7 = 0 AND c7 <> 0) THEN p7
+                   WHEN (c7 / NULLIF(p7,0) >= 10) OR (c7 / NULLIF(p7,0) <= 0.1) THEN p7
+                   ELSE c7 END;
+    SET n8  = CASE WHEN c8 IS NULL THEN p8
+                   WHEN p8 IS NULL THEN c8
+                   WHEN (p8 = 0 AND c8 <> 0) THEN p8
+                   WHEN (c8 / NULLIF(p8,0) >= 10) OR (c8 / NULLIF(p8,0) <= 0.1) THEN p8
+                   ELSE c8 END;
+    SET n9  = CASE WHEN c9 IS NULL THEN p9
+                   WHEN p9 IS NULL THEN c9
+                   WHEN (p9 = 0 AND c9 <> 0) THEN p9
+                   WHEN (c9 / NULLIF(p9,0) >= 10) OR (c9 / NULLIF(p9,0) <= 0.1) THEN p9
+                   ELSE c9 END;
+    SET n10 = CASE WHEN c10 IS NULL THEN p10
+                   WHEN p10 IS NULL THEN c10
+                   WHEN (p10 = 0 AND c10 <> 0) THEN p10
+                   WHEN (c10 / NULLIF(p10,0) >= 10) OR (c10 / NULLIF(p10,0) <= 0.1) THEN p10
+                   ELSE c10 END;
+
+    /* 변경 시에만 UPDATE (autocommit=1 권장, 잠금 충돌 시 재시도) */
+    IF (n1 <> c1 OR (n1 IS NULL XOR c1 IS NULL))
+       OR (n2 <> c2 OR (n2 IS NULL XOR c2 IS NULL))
+       OR (n3 <> c3 OR (n3 IS NULL XOR c3 IS NULL))
+       OR (n4 <> c4 OR (n4 IS NULL XOR c4 IS NULL))
+       OR (n5 <> c5 OR (n5 IS NULL XOR c5 IS NULL))
+       OR (n6 <> c6 OR (n6 IS NULL XOR c6 IS NULL))
+       OR (n7 <> c7 OR (n7 IS NULL XOR c7 IS NULL))
+       OR (n8 <> c8 OR (n8 IS NULL XOR c8 IS NULL))
+       OR (n9 <> c9 OR (n9 IS NULL XOR c9 IS NULL))
+       OR (n10 <> c10 OR (n10 IS NULL XOR c10 IS NULL)) THEN
+
+      SET v_attempts = 0;
+      update_try: WHILE v_attempts < 5 DO
+        SET v_retry = 0;
+
+        UPDATE `t0188001`
+        SET `TEMP1` = n1, `TEMP2` = n2, `TEMP3` = n3, `TEMP4` = n4, `TEMP5` = n5,
+            `TEMP6` = n6, `TEMP7` = n7, `TEMP8` = n8, `TEMP9` = n9, `TEMP10` = n10
+        WHERE `Rec` = vRec;
+
+        IF v_retry = 0 THEN
+          LEAVE update_try;
+        END IF;
+
+        SET v_attempts = v_attempts + 1;
+        DO SLEEP(0.2);
+      END WHILE;
+
+    END IF;
+
+    /* 직전값 갱신 */
+    SET p1 = IFNULL(n1, p1);
+    SET p2 = IFNULL(n2, p2);
+    SET p3 = IFNULL(n3, p3);
+    SET p4 = IFNULL(n4, p4);
+    SET p5 = IFNULL(n5, p5);
+    SET p6 = IFNULL(n6, p6);
+    SET p7 = IFNULL(n7, p7);
+    SET p8 = IFNULL(n8, p8);
+    SET p9 = IFNULL(n9, p9);
+    SET p10= IFNULL(n10,p10);
+
+  END LOOP;
+  CLOSE cur;
+
+  /* ========= 2단계: 구간 맨 앞의 NULL을 '구간 내 첫 비NULL'로 백필 ========= */
+  /* Temp1 */
+  SELECT Rec, Temp1 INTO f1_rec, f1_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp1 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f1_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp1 = f1_val
+    WHERE Rec BETWEEN p_from AND f1_rec AND Temp1 IS NULL;
+  END IF;
+
+  /* Temp2 */
+  SELECT Rec, Temp2 INTO f2_rec, f2_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp2 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f2_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp2 = f2_val
+    WHERE Rec BETWEEN p_from AND f2_rec AND Temp2 IS NULL;
+  END IF;
+
+  /* Temp3 */
+  SELECT Rec, Temp3 INTO f3_rec, f3_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp3 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f3_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp3 = f3_val
+    WHERE Rec BETWEEN p_from AND f3_rec AND Temp3 IS NULL;
+  END IF;
+
+  /* Temp4 */
+  SELECT Rec, Temp4 INTO f4_rec, f4_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp4 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f4_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp4 = f4_val
+    WHERE Rec BETWEEN p_from AND f4_rec AND Temp4 IS NULL;
+  END IF;
+
+  /* Temp5 */
+  SELECT Rec, Temp5 INTO f5_rec, f5_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp5 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f5_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp5 = f5_val
+    WHERE Rec BETWEEN p_from AND f5_rec AND Temp5 IS NULL;
+  END IF;
+
+  /* Temp6 */
+  SELECT Rec, Temp6 INTO f6_rec, f6_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp6 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f6_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp6 = f6_val
+    WHERE Rec BETWEEN p_from AND f6_rec AND Temp6 IS NULL;
+  END IF;
+
+  /* Temp7 */
+  SELECT Rec, Temp7 INTO f7_rec, f7_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp7 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f7_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp7 = f7_val
+    WHERE Rec BETWEEN p_from AND f7_rec AND Temp7 IS NULL;
+  END IF;
+
+  /* Temp8 */
+  SELECT Rec, Temp8 INTO f8_rec, f8_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp8 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f8_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp8 = f8_val
+    WHERE Rec BETWEEN p_from AND f8_rec AND Temp8 IS NULL;
+  END IF;
+
+  /* Temp9 */
+  SELECT Rec, Temp9 INTO f9_rec, f9_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp9 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f9_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp9 = f9_val
+    WHERE Rec BETWEEN p_from AND f9_rec AND Temp9 IS NULL;
+  END IF;
+
+  /* Temp10 */
+  SELECT Rec, Temp10 INTO f10_rec, f10_val
+    FROM t0188001
+    WHERE Rec BETWEEN p_from AND p_to AND Temp10 IS NOT NULL
+    ORDER BY Rec LIMIT 1;
+  IF f10_rec IS NOT NULL THEN
+    UPDATE t0188001
+      SET Temp10 = f10_val
+    WHERE Rec BETWEEN p_from AND f10_rec AND Temp10 IS NULL;
+  END IF;
+
+END;
+DROP PROCEDURE IF EXISTS yj2503.Fix_Temps_With_Prev_10x_OnDate;
+CREATE PROCEDURE yj2503.`Fix_Temps_With_Prev_10x_OnDate`(IN p_date DATE)
+BEGIN
+  START TRANSACTION;
+
+  /* p_date 대상 행들에 대해, 각 행의 바로 이전 Rec를 찾는 매핑을 만든 뒤 조인 */
+  UPDATE t0188001 AS t
+  JOIN (
+    /* 대상: p_date의 행들 */
+    SELECT
+      c.Rec,
+      c.Temp1  AS c1,  p.Temp1  AS p1,
+      c.Temp2  AS c2,  p.Temp2  AS p2,
+      c.Temp3  AS c3,  p.Temp3  AS p3,
+      c.Temp4  AS c4,  p.Temp4  AS p4,
+      c.Temp5  AS c5,  p.Temp5  AS p5,
+      c.Temp6  AS c6,  p.Temp6  AS p6,
+      c.Temp7  AS c7,  p.Temp7  AS p7,
+      c.Temp8  AS c8,  p.Temp8  AS p8,
+      c.Temp9  AS c9,  p.Temp9  AS p9,
+      c.Temp10 AS c10, p.Temp10 AS p10,
+      m.prev_rec
+    FROM t0188001 AS c
+    /* 각 c.Rec에 대한 직전 Rec 구하기 (테이블 전체에서) */
+    LEFT JOIN (
+      SELECT c2.Rec,
+             (SELECT MAX(Rec) FROM t0188001 WHERE Rec < c2.Rec) AS prev_rec
+      FROM t0188001 AS c2
+      WHERE DATE(c2.Rec) = p_date
+    ) AS m
+      ON m.Rec = c.Rec
+    LEFT JOIN t0188001 AS p
+      ON p.Rec = m.prev_rec
+    WHERE DATE(c.Rec) = p_date
+  ) AS x
+    ON x.Rec = t.Rec
+  /* 테이블의 완전 첫 행(직전 자체가 없음)은 제외 */
+  SET
+    t.Temp1  = CASE
+                 WHEN x.c1 IS NULL THEN x.p1
+                 WHEN x.p1 IS NULL THEN x.c1
+                 WHEN (x.p1 = 0 AND x.c1 <> 0) THEN x.p1
+                 WHEN (x.c1 / NULLIF(x.p1,0) >= 10) OR (x.c1 / NULLIF(x.p1,0) <= 0.1) THEN x.p1
+                 ELSE x.c1
+               END,
+    t.Temp2  = CASE
+                 WHEN x.c2 IS NULL THEN x.p2
+                 WHEN x.p2 IS NULL THEN x.c2
+                 WHEN (x.p2 = 0 AND x.c2 <> 0) THEN x.p2
+                 WHEN (x.c2 / NULLIF(x.p2,0) >= 10) OR (x.c2 / NULLIF(x.p2,0) <= 0.1) THEN x.p2
+                 ELSE x.c2
+               END,
+    t.Temp3  = CASE
+                 WHEN x.c3 IS NULL THEN x.p3
+                 WHEN x.p3 IS NULL THEN x.c3
+                 WHEN (x.p3 = 0 AND x.c3 <> 0) THEN x.p3
+                 WHEN (x.c3 / NULLIF(x.p3,0) >= 10) OR (x.c3 / NULLIF(x.p3,0) <= 0.1) THEN x.p3
+                 ELSE x.c3
+               END,
+    t.Temp4  = CASE
+                 WHEN x.c4 IS NULL THEN x.p4
+                 WHEN x.p4 IS NULL THEN x.c4
+                 WHEN (x.p4 = 0 AND x.c4 <> 0) THEN x.p4
+                 WHEN (x.c4 / NULLIF(x.p4,0) >= 10) OR (x.c4 / NULLIF(x.p4,0) <= 0.1) THEN x.p4
+                 ELSE x.c4
+               END,
+    t.Temp5  = CASE
+                 WHEN x.c5 IS NULL THEN x.p5
+                 WHEN x.p5 IS NULL THEN x.c5
+                 WHEN (x.p5 = 0 AND x.c5 <> 0) THEN x.p5
+                 WHEN (x.c5 / NULLIF(x.p5,0) >= 10) OR (x.c5 / NULLIF(x.p5,0) <= 0.1) THEN x.p5
+                 ELSE x.c5
+               END,
+    t.Temp6  = CASE
+                 WHEN x.c6 IS NULL THEN x.p6
+                 WHEN x.p6 IS NULL THEN x.c6
+                 WHEN (x.p6 = 0 AND x.c6 <> 0) THEN x.p6
+                 WHEN (x.c6 / NULLIF(x.p6,0) >= 10) OR (x.c6 / NULLIF(x.p6,0) <= 0.1) THEN x.p6
+                 ELSE x.c6
+               END,
+    t.Temp7  = CASE
+                 WHEN x.c7 IS NULL THEN x.p7
+                 WHEN x.p7 IS NULL THEN x.c7
+                 WHEN (x.p7 = 0 AND x.c7 <> 0) THEN x.p7
+                 WHEN (x.c7 / NULLIF(x.p7,0) >= 10) OR (x.c7 / NULLIF(x.p7,0) <= 0.1) THEN x.p7
+                 ELSE x.c7
+               END,
+    t.Temp8  = CASE
+                 WHEN x.c8 IS NULL THEN x.p8
+                 WHEN x.p8 IS NULL THEN x.c8
+                 WHEN (x.p8 = 0 AND x.c8 <> 0) THEN x.p8
+                 WHEN (x.c8 / NULLIF(x.p8,0) >= 10) OR (x.c8 / NULLIF(x.p8,0) <= 0.1) THEN x.p8
+                 ELSE x.c8
+               END,
+    t.Temp9  = CASE
+                 WHEN x.c9 IS NULL THEN x.p9
+                 WHEN x.p9 IS NULL THEN x.c9
+                 WHEN (x.p9 = 0 AND x.c9 <> 0) THEN x.p9
+                 WHEN (x.c9 / NULLIF(x.p9,0) >= 10) OR (x.c9 / NULLIF(x.p9,0) <= 0.1) THEN x.p9
+                 ELSE x.c9
+               END,
+    t.Temp10 = CASE
+                 WHEN x.c10 IS NULL THEN x.p10
+                 WHEN x.p10 IS NULL THEN x.c10
+                 WHEN (x.p10 = 0 AND x.c10 <> 0) THEN x.p10
+                 WHEN (x.c10 / NULLIF(x.p10,0) >= 10) OR (x.c10 / NULLIF(x.p10,0) <= 0.1) THEN x.p10
+                 ELSE x.c10
+               END
+  WHERE DATE(t.Rec) = p_date
+    AND x.prev_rec IS NOT NULL;  -- 테이블의 첫 행 보호
+
+  COMMIT;
+END;
+DROP PROCEDURE IF EXISTS yj2503.UpdateRecordToNull;
+CREATE PROCEDURE yj2503.`UpdateRecordToNull`(
+    IN tableName VARCHAR(64),
+    IN recTimestamp TIMESTAMP
+)
+BEGIN
+    SET @sql = CONCAT('UPDATE ', tableName, ' SET ',
+        'V1n = NULL, ',
+        'V2n = NULL, ',
+        'V3n = NULL, ',
+        'I1 = NULL, ',
+        'I2 = NULL, ',
+        'I3 = NULL, ',
+        'Act1 = NULL, ',
+        'Act2 = NULL, ',
+        'Act3 = NULL, ',
+        'Rec1 = NULL, ',
+        'Rec2 = NULL, ',
+        'Rec3 = NULL, ',
+        'App1 = NULL, ',
+        'App2 = NULL, ',
+        'App3 = NULL, ',
+        'pf1 = NULL, ',
+        'pf2 = NULL, ',
+        'pf3 = NULL, ',
+        'Ang1 = NULL, ',
+        'Ang2 = NULL, ',
+        'Ang3 = NULL, ',
+        'V12 = NULL, ',
+        'V23 = NULL, ',
+        'V31 = NULL, ',
+        'Freq = NULL, ',
+        'TotAct = NULL, ',
+        'TotRec = NULL, ',
+        'TotApp = NULL, ',
+        'TotPF = NULL, ',
+        'TotAng = NULL, ',
+        'SumI = NULL, ',
+        'AvgVLN = NULL, ',
+        'AvgVLL = NULL, ',
+        'AvgI = NULL, ',
+        'INeut = NULL, ',
+        'ThdV1 = NULL, ',
+        'ThdV2 = NULL, ',
+        'ThdV3 = NULL, ',
+        'ThdI1 = NULL, ',
+        'ThdI2 = NULL, ',
+        'ThdI3 = NULL, ',
+        'ThdVAvg = NULL, ',
+        'ThdIAvg = NULL, ',
+        'TotActEng = NULL, ',
+        'TotRecEng = NULL, ',
+        'TotAppEng = NULL ',
+        'WHERE Rec = ?');
+
+    PREPARE stmt FROM @sql;
+    SET @rec = recTimestamp;
+    EXECUTE stmt USING @rec;
+    DEALLOCATE PREPARE stmt;
+END;
